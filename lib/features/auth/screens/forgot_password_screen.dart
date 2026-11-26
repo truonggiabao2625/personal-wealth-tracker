@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../data/auth_repository.dart';
 import '../validators.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_layout.dart';
+import '../widgets/loading_button.dart';
 
 /// CN3 – Quên mật khẩu: gửi thư đặt lại mật khẩu qua email.
 /// Firebase bật chống dò email nên không báo lỗi khi email chưa đăng ký;
@@ -55,49 +58,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Quên mật khẩu')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Nhập email bạn đã đăng ký. Chúng tôi sẽ gửi đường dẫn '
-                  'để bạn đặt mật khẩu mới.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
-                  validator: validateEmail,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _loading ? null : _submit,
-                  child: _loading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Gửi thư đặt lại'),
-                ),
-              ],
+    return AuthLayout(
+      showBack: true,
+      children: [
+        const AuthHeader(
+          icon: Icons.lock_reset_rounded,
+          title: 'Quên mật khẩu?',
+          subtitle: 'Nhập email bạn đã đăng ký. Chúng tôi sẽ gửi đường dẫn '
+              'để bạn đặt mật khẩu mới.',
+        ),
+        Form(
+          key: _formKey,
+          child: TextFormField(
+            controller: _emailController,
+            decoration: const InputDecoration(
+              labelText: 'Email',
+              prefixIcon: Icon(Icons.alternate_email_rounded),
             ),
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _submit(),
+            validator: validateEmail,
           ),
         ),
-      ),
+        const SizedBox(height: 28),
+        LoadingButton(
+          label: 'Gửi thư đặt lại',
+          loading: _loading,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }

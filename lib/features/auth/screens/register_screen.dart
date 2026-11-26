@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../data/auth_repository.dart';
 import '../validators.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_layout.dart';
+import '../widgets/loading_button.dart';
+import '../widgets/password_field.dart';
 
 /// CN1 – Đăng ký tài khoản bằng email.
 /// Đăng ký xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
@@ -19,8 +23,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _loading = false;
-  bool _hidePassword = true;
-  bool _hideConfirm = true;
 
   @override
   void dispose() {
@@ -52,93 +54,69 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _loading = false);
   }
 
-  IconButton _toggleButton(bool hidden, VoidCallback onPressed) {
-    return IconButton(
-      tooltip: hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-      icon: Icon(
-          hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-      onPressed: onPressed,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Đăng ký')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Họ tên',
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  validator: validateName,
+    return AuthLayout(
+      showBack: true,
+      children: [
+        const AuthHeader(
+          icon: Icons.person_add_alt_1_rounded,
+          title: 'Tạo tài khoản',
+          subtitle: 'Bắt đầu theo dõi tài sản tích lũy của bạn chỉ trong '
+              'một phút.',
+        ),
+        Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Họ tên',
+                  prefixIcon: Icon(Icons.person_outline_rounded),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                  ),
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  validator: validateEmail,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                validator: validateName,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.alternate_email_rounded),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _hidePassword,
-                  decoration: InputDecoration(
-                    labelText: 'Mật khẩu',
-                    helperText: 'Ít nhất 6 ký tự',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: _toggleButton(_hidePassword,
-                        () => setState(() => _hidePassword = !_hidePassword)),
-                  ),
-                  textInputAction: TextInputAction.next,
-                  validator: validatePassword,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _confirmController,
-                  obscureText: _hideConfirm,
-                  decoration: InputDecoration(
-                    labelText: 'Nhập lại mật khẩu',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: _toggleButton(_hideConfirm,
-                        () => setState(() => _hideConfirm = !_hideConfirm)),
-                  ),
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _submit(),
-                  validator: (value) =>
-                      validateConfirmPassword(value, _passwordController.text),
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _loading ? null : _submit,
-                  child: _loading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Đăng ký'),
-                ),
-              ],
-            ),
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 16),
+              PasswordField(
+                controller: _passwordController,
+                label: 'Mật khẩu',
+                helperText: 'Ít nhất 6 ký tự',
+                validator: validatePassword,
+              ),
+              const SizedBox(height: 16),
+              PasswordField(
+                controller: _confirmController,
+                label: 'Nhập lại mật khẩu',
+                validator: (value) =>
+                    validateConfirmPassword(value, _passwordController.text),
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _submit(),
+              ),
+            ],
           ),
         ),
-      ),
+        const SizedBox(height: 28),
+        LoadingButton(
+          label: 'Tạo tài khoản',
+          loading: _loading,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }

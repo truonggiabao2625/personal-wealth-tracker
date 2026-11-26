@@ -11,7 +11,7 @@ class FinVaultApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'FinVault',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.dark,
       routerConfig: appRouter,
     );
   }
