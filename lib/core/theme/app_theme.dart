@@ -9,5 +9,9 @@ class AppTheme {
 
   static final ThemeData light = ThemeData(
     colorScheme: ColorScheme.fromSeed(seedColor: _seed),
+    // Ô nhập có viền, dùng chung cho mọi form.
+    inputDecorationTheme: const InputDecorationThemeData(
+      border: OutlineInputBorder(),
+    ),
   );
 }
