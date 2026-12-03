@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chính sách quyền riêng tư – FinVault</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="brand"><div class="logo">F</div><span>FinVault</span></header>
+  <h1>Chính sách quyền riêng tư</h1>
+  <p class="muted">Có hiệu lực từ ngày 03/12/2026</p>
+
+  <p>Chính sách này giải thích ứng dụng <strong>FinVault</strong> (mã ứng dụng <code>io.github.truonggiabao2625.finvault</code>, sau đây gọi là “ứng dụng”) thu thập những dữ liệu nào, dùng vào việc gì, lưu ở đâu và bạn có những quyền gì với dữ liệu của mình. FinVault do nhóm sinh viên phát triển trong khuôn khổ đồ án môn Lập trình di động.</p>
+
+  <div class="card">
+    <strong>Tóm tắt</strong>
+    <ul>
+      <li>Ứng dụng chỉ lưu những gì bạn tự nhập: tài khoản đăng nhập và số liệu tài sản của bạn.</li>
+      <li>Không có quảng cáo, không bán hay chia sẻ dữ liệu cho bên thứ ba để quảng cáo hoặc tiếp thị.</li>
+      <li>Ứng dụng không kết nối với ngân hàng, ví hay sàn giao dịch nào và không chuyển tiền.</li>
+      <li>Bạn có thể xóa tài khoản và toàn bộ dữ liệu ngay trong ứng dụng.</li>
+    </ul>
+  </div>
+
+  <h2>1. Dữ liệu chúng tôi thu thập</h2>
+  <table>
+    <tr><th>Loại dữ liệu</th><th>Cụ thể</th><th>Mục đích</th></tr>
+    <tr><td>Thông tin tài khoản</td><td>Họ tên, địa chỉ email, mật khẩu</td><td>Tạo tài khoản, đăng nhập, khôi phục mật khẩu. Mật khẩu do Firebase Authentication mã hóa; nhóm phát triển không xem được mật khẩu của bạn.</td></tr>
+    <tr><td>Dữ liệu tài chính do bạn tự nhập</td><td>Tên, loại, giá trị và ghi chú của tài sản; giao dịch nạp/rút/điều chỉnh giá; mục tiêu tích lũy; lịch sử tổng giá trị tài sản theo ngày</td><td>Hiển thị danh sách, báo cáo, biểu đồ và gợi ý số tiền cần để dành. Đây là số liệu bạn tự khai báo, không phải thông tin tài khoản ngân hàng.</td></tr>
+    <tr><td>Dữ liệu kỹ thuật</td><td>Mã định danh người dùng do Firebase tạo, thời điểm tạo tài khoản, thời điểm cập nhật dữ liệu</td><td>Gắn dữ liệu với đúng tài khoản và đồng bộ giữa các lần đăng nhập.</td></tr>
+  </table>
+  <p>Ứng dụng <strong>không</strong> thu thập vị trí, danh bạ, ảnh, số điện thoại, số tài khoản ngân hàng, số thẻ hay giấy tờ tùy thân, và không dùng công cụ quảng cáo.</p>
+
+  <h2>2. Dữ liệu được lưu ở đâu</h2>
+  <p>Dữ liệu được lưu trên dịch vụ <strong>Google Firebase</strong> (Firebase Authentication và Cloud Firestore) của Google LLC. Máy chủ có thể đặt ở ngoài Việt Nam. Dữ liệu được truyền qua kết nối mã hóa (HTTPS/TLS). Luật bảo mật của cơ sở dữ liệu chỉ cho phép chính chủ tài khoản đã đăng nhập đọc và ghi dữ liệu của mình.</p>
+  <p>Ứng dụng có lưu tạm một bản sao dữ liệu trên điện thoại để dùng được khi mất mạng; bản sao này nằm trong vùng riêng của ứng dụng và bị xóa khi bạn gỡ ứng dụng.</p>
+
+  <h2>3. Bên thứ ba</h2>
+  <p>Ứng dụng dùng các dịch vụ sau của Google để hoạt động. Các dịch vụ này xử lý dữ liệu theo chính sách riêng của Google:</p>
+  <ul>
+    <li><strong>Firebase Authentication</strong> – đăng nhập, quản lý tài khoản.</li>
+    <li><strong>Cloud Firestore</strong> – lưu dữ liệu tài sản, giao dịch, mục tiêu.</li>
+    <li><strong>Google Fonts</strong> – tải phông chữ hiển thị; khi tải, Google nhận được địa chỉ IP của thiết bị như mọi yêu cầu Internet thông thường.</li>
+  </ul>
+  <p>Xem thêm: <a href="https://policies.google.com/privacy?hl=vi">Chính sách quyền riêng tư của Google</a> và <a href="https://firebase.google.com/support/privacy">Quyền riêng tư và bảo mật trong Firebase</a>.</p>
+  <p>Chúng tôi không bán, cho thuê hay chia sẻ dữ liệu của bạn với bên nào khác, trừ khi pháp luật yêu cầu.</p>
+
+  <h2>4. Thời gian lưu trữ</h2>
+  <p>Dữ liệu được giữ cho tới khi bạn xóa từng mục trong ứng dụng hoặc xóa tài khoản. Khi xóa tài khoản, toàn bộ tài sản, giao dịch, mục tiêu, lịch sử tài sản, hồ sơ và tài khoản đăng nhập bị xóa vĩnh viễn ngay lập tức và không thể khôi phục.</p>
+
+  <h2>5. Quyền của bạn</h2>
+  <ul>
+    <li><strong>Xem và sửa:</strong> mọi dữ liệu bạn nhập đều xem và sửa được trực tiếp trong ứng dụng.</li>
+    <li><strong>Xóa từng mục:</strong> xóa tài sản, mục tiêu ngay trong ứng dụng.</li>
+    <li><strong>Xóa tài khoản và toàn bộ dữ liệu:</strong> vào <em>Cài đặt → Xóa tài khoản</em>, hoặc làm theo <a href="xoa-tai-khoan.html">hướng dẫn xóa tài khoản</a> nếu bạn không còn cài ứng dụng.</li>
+  </ul>
+
+  <h2>6. Trẻ em</h2>
+  <p>Ứng dụng không hướng tới trẻ em dưới 13 tuổi và không cố ý thu thập dữ liệu của trẻ em. Nếu bạn biết một trẻ em đã tạo tài khoản, hãy liên hệ để chúng tôi xóa.</p>
+
+  <h2>7. Thay đổi chính sách</h2>
+  <p>Khi ứng dụng có thêm tính năng làm thay đổi cách thu thập dữ liệu, chúng tôi sẽ cập nhật trang này và ghi lại ngày có hiệu lực ở đầu trang.</p>
+
+  <h2>8. Liên hệ</h2>
+  <p>Mọi câu hỏi về quyền riêng tư, vui lòng gửi email tới: <a href="mailto:finvault.app.vn@gmail.com">finvault.app.vn@gmail.com</a></p>
+
+  <footer class="muted"><a href="index.html">← Trang chủ FinVault</a></footer>
+</main>
+</body>
+</html>
