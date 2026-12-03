@@ -4,9 +4,10 @@ import 'package:flutter/services.dart';
 
 import '../../../shared/widgets/responsive_center.dart';
 import '../../auth/data/auth_repository.dart';
+import '../widgets/delete_account_dialog.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
-/// Hiện đã có: thông tin người đăng nhập và Đăng xuất (TV1).
+/// Hiện đã có: thông tin người đăng nhập, Đăng xuất và Xóa tài khoản (TV1).
 /// TV4 thêm các mục tiện ích bằng `_SectionTitle` + `Card` giống nhóm "Tài khoản".
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -66,15 +67,31 @@ class SettingsScreen extends StatelessWidget {
                     const _SectionTitle('Tài khoản'),
                     Card(
                       clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        leading:
-                            Icon(Icons.logout_rounded, color: colors.error),
-                        title: Text(
-                          'Đăng xuất',
-                          style: TextStyle(color: colors.error),
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => _confirmSignOut(context),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.logout_rounded),
+                            title: const Text('Đăng xuất'),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => _confirmSignOut(context),
+                          ),
+                          const Divider(indent: 56),
+                          ListTile(
+                            leading: Icon(
+                              Icons.delete_forever_rounded,
+                              color: colors.error,
+                            ),
+                            title: Text(
+                              'Xóa tài khoản',
+                              style: TextStyle(color: colors.error),
+                            ),
+                            subtitle: const Text(
+                              'Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu',
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => showDeleteAccountDialog(context),
+                          ),
+                        ],
                       ),
                     ),
                   ],
