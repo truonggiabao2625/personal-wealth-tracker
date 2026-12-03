@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/constants/app_links.dart';
+import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../auth/data/auth_repository.dart';
 import '../widgets/delete_account_dialog.dart';
@@ -62,6 +64,28 @@ class SettingsScreen extends StatelessWidget {
                       name: name,
                       email: email,
                       verified: user?.emailVerified ?? false,
+                    ),
+                    const SizedBox(height: 28),
+                    const _SectionTitle('Thông tin'),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.privacy_tip_outlined),
+                            title: const Text('Chính sách quyền riêng tư'),
+                            trailing: const Icon(Icons.open_in_new_rounded),
+                            onTap: () =>
+                                openLink(context, AppLinks.privacyPolicy),
+                          ),
+                          const Divider(indent: 56),
+                          const ListTile(
+                            leading: Icon(Icons.mail_outline_rounded),
+                            title: Text('Liên hệ hỗ trợ'),
+                            subtitle: Text(AppLinks.contactEmail),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 28),
                     const _SectionTitle('Tài khoản'),
