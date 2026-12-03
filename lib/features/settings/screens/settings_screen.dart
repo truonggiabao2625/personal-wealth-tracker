@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../../shared/widgets/responsive_center.dart';
 import '../../auth/data/auth_repository.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
@@ -10,6 +12,7 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   Future<void> _confirmSignOut(BuildContext context) async {
+    HapticFeedback.lightImpact();
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -50,19 +53,31 @@ class SettingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              _ProfileCard(name: name, email: email),
-              const SizedBox(height: 28),
-              const _SectionTitle('Tài khoản'),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  leading: Icon(Icons.logout_rounded, color: colors.error),
-                  title: Text(
-                    'Đăng xuất',
-                    style: TextStyle(color: colors.error),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _confirmSignOut(context),
+              ResponsiveCenter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _ProfileCard(
+                      name: name,
+                      email: email,
+                      verified: user?.emailVerified ?? false,
+                    ),
+                    const SizedBox(height: 28),
+                    const _SectionTitle('Tài khoản'),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        leading:
+                            Icon(Icons.logout_rounded, color: colors.error),
+                        title: Text(
+                          'Đăng xuất',
+                          style: TextStyle(color: colors.error),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => _confirmSignOut(context),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -75,10 +90,15 @@ class SettingsScreen extends StatelessWidget {
 
 /// Thẻ hồ sơ: ảnh đại diện chữ cái đầu, họ tên và email.
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.name, required this.email});
+  const _ProfileCard({
+    required this.name,
+    required this.email,
+    required this.verified,
+  });
 
   final String name;
   final String email;
+  final bool verified;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +150,27 @@ class _ProfileCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (verified) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 15,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Đã xác thực email',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
