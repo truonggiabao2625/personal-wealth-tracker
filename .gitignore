@@ -50,3 +50,8 @@ app.*.map.json
 # Cấu hình công cụ AI cá nhân
 .agents/
 skills-lock.json
+
+# Khóa ký ứng dụng: tuyệt đối không commit
+*.jks
+*.keystore
+key.properties
