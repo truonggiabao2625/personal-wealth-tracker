@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Lỗi tài khoản đã được dịch sang tiếng Việt để hiện cho người dùng.
@@ -12,8 +13,10 @@ class AuthFailure implements Exception {
 
 /// CN1, CN2, CN3 – Lớp bọc Firebase Auth: đăng ký, đăng nhập, quên mật khẩu,
 /// đăng xuất. Màn hình chỉ gọi lớp này, không gọi thẳng FirebaseAuth.
+/// Khi đăng ký còn tạo hồ sơ `users/{uid}`: { name, email, createdAt }.
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   User? get currentUser => _auth.currentUser;
 
@@ -35,16 +38,32 @@ class AuthRepository {
     }
   }
 
-  /// CN1 – Đăng ký: tạo tài khoản rồi lưu họ tên.
+  /// CN1 – Đăng ký: tạo tài khoản, lưu họ tên, rồi tạo hồ sơ
+  /// `users/{uid}` trên Firestore (dữ liệu của người dùng nằm dưới đây).
   Future<void> register(String name, String email, String password) async {
+    final User user;
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      await credential.user?.updateDisplayName(name.trim());
+      user = credential.user!;
+      await user.updateDisplayName(name.trim());
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(_messageFor(e.code));
+    }
+
+    try {
+      await _firestore.collection('users').doc(user.uid).set({
+        'name': name.trim(),
+        'email': user.email,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException {
+      // Tài khoản đã tạo xong, chỉ hồ sơ chưa lưu được.
+      throw const AuthFailure(
+        'Đã tạo tài khoản nhưng chưa lưu được hồ sơ. Vui lòng thử lại sau.',
+      );
     }
   }
 

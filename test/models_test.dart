@@ -31,6 +31,48 @@ void main() {
     });
   });
 
+  group('Chuyển đổi Firestore', () {
+    test('Asset toMap rồi fromMap giữ nguyên', () {
+      final asset = Asset(
+        id: 'a1',
+        name: 'Tiết kiệm',
+        type: AssetType.savings,
+        value: 1500000,
+        updatedAt: DateTime(2026, 12, 1),
+        note: '6 tháng',
+      );
+      final copy = Asset.fromMap('a1', asset.toMap());
+      expect(copy.name, 'Tiết kiệm');
+      expect(copy.type, AssetType.savings);
+      expect(copy.value, 1500000);
+      expect(copy.updatedAt, DateTime(2026, 12, 1));
+      expect(copy.note, '6 tháng');
+    });
+
+    test('Asset.fromMap: loại lạ thành Khác, số thực đổi sang int', () {
+      final asset = Asset.fromMap('a', {'type': 'xyz', 'value': 12.0});
+      expect(asset.type, AssetType.other);
+      expect(asset.value, 12);
+    });
+
+    test('Goal toMap rồi fromMap giữ hạn chót (có hoặc không)', () {
+      final goal = Goal(
+        id: 'g',
+        name: 'Mua xe',
+        target: 500,
+        saved: 100,
+        deadline: DateTime(2027, 6, 1),
+      );
+      final copy = Goal.fromMap('g', goal.toMap());
+      expect(copy.target, 500);
+      expect(copy.saved, 100);
+      expect(copy.deadline, DateTime(2027, 6, 1));
+
+      const noDeadline = Goal(id: 'h', name: 'Quỹ', target: 1, saved: 0);
+      expect(Goal.fromMap('h', noDeadline.toMap()).deadline, isNull);
+    });
+  });
+
   group('Goal', () {
     final now = DateTime(2026, 11, 27);
 
@@ -94,15 +136,57 @@ void main() {
     AssetTransaction tx(TransactionType type, int amount, DateTime date) =>
         AssetTransaction(
           id: 't',
+          assetId: 'a',
           assetName: 'x',
           type: type,
           amount: amount,
           date: date,
         );
 
-    test('signedAmount: nạp dương, rút âm', () {
+    test('signedAmount: nạp dương, rút âm, điều chỉnh giữ dấu', () {
       expect(tx(TransactionType.deposit, 10, DateTime(2026)).signedAmount, 10);
       expect(tx(TransactionType.withdraw, 10, DateTime(2026)).signedAmount, -10);
+      expect(tx(TransactionType.adjust, -7, DateTime(2026)).signedAmount, -7);
+      expect(tx(TransactionType.adjust, 7, DateTime(2026)).signedAmount, 7);
+    });
+
+    test('isCashFlow: chỉ nạp/rút là tiền thật', () {
+      expect(tx(TransactionType.deposit, 1, DateTime(2026)).isCashFlow, isTrue);
+      expect(tx(TransactionType.withdraw, 1, DateTime(2026)).isCashFlow, isTrue);
+      expect(tx(TransactionType.adjust, 1, DateTime(2026)).isCashFlow, isFalse);
+    });
+
+    test('netFlowInMonth bỏ qua điều chỉnh giá', () {
+      final items = [
+        tx(TransactionType.deposit, 100, DateTime(2026, 11, 2)),
+        tx(TransactionType.adjust, 5000, DateTime(2026, 11, 3)),
+      ];
+      expect(netFlowInMonth(items, DateTime(2026, 11, 27)), 100);
+    });
+
+    test('toMap rồi fromMap giữ nguyên dữ liệu', () {
+      final original = AssetTransaction(
+        id: 't9',
+        assetId: 'a1',
+        assetName: 'Vàng',
+        type: TransactionType.adjust,
+        amount: -250,
+        date: DateTime(2026, 12, 3, 9, 30),
+        note: 'Giá giảm',
+      );
+      final copy = AssetTransaction.fromMap('t9', original.toMap());
+      expect(copy.assetId, 'a1');
+      expect(copy.type, TransactionType.adjust);
+      expect(copy.amount, -250);
+      expect(copy.date, DateTime(2026, 12, 3, 9, 30));
+      expect(copy.note, 'Giá giảm');
+    });
+
+    test('fromMap: loại lạ hoặc thiếu trường không làm lỗi', () {
+      final item = AssetTransaction.fromMap('x', {'type': 'abc'});
+      expect(item.type, TransactionType.deposit);
+      expect(item.amount, 0);
+      expect(item.assetName, '');
     });
 
     test('netFlowInMonth chỉ tính giao dịch trong tháng', () {

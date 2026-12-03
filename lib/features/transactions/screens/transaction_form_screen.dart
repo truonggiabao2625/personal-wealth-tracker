@@ -1,16 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/vnd_input_formatter.dart';
-import '../../../data/mock_data.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../data/models/asset.dart';
 import '../../../data/models/asset_transaction.dart';
+import '../../../data/repositories/asset_repository.dart';
+import '../../../data/repositories/firestore_helpers.dart';
+import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 
 /// TV2: thêm giao dịch nạp/rút cho một tài sản (ghi số CN theo đề).
-/// Hiện chỉ dựng giao diện, bấm Lưu chưa ghi dữ liệu thật.
+/// Lưu xong, giá trị tài sản được cộng (nạp) hoặc trừ (rút) tương ứng.
 class TransactionFormScreen extends StatefulWidget {
   const TransactionFormScreen({super.key});
 
@@ -27,9 +33,31 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   DateTime _date = DateTime.now();
   bool _dirty = false;
   bool _allowPop = false;
+  bool _saving = false;
+
+  /// null nghĩa là đang tải danh sách tài sản.
+  List<Asset>? _assets;
+  late final StreamSubscription<List<Asset>> _assetsSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _assetsSub = assetRepository.watchAll().listen(
+          (assets) => setState(() => _assets = assets),
+          onError: (_) => setState(() => _assets = const []),
+        );
+  }
+
+  Asset? get _selectedAsset {
+    for (final asset in _assets ?? const <Asset>[]) {
+      if (asset.id == _assetId) return asset;
+    }
+    return null;
+  }
 
   @override
   void dispose() {
+    _assetsSub.cancel();
     _amountController.dispose();
     _noteController.dispose();
     super.dispose();
@@ -49,16 +77,58 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     );
     if (!mounted || picked == null) return;
     setState(() {
-      _date = picked;
+      // Giữ giờ hiện tại để giao dịch trong cùng ngày vẫn đúng thứ tự.
+      _date = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        now.hour,
+        now.minute,
+      );
       _dirty = true;
     });
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    _allowPop = true;
-    showSampleSaved(context, 'Đã thêm giao dịch');
-    context.pop();
+  /// Số tiền hợp lệ, và khi rút thì không được quá giá trị tài sản.
+  String? _validateAmount(String? value) {
+    final error = validateAmount(value);
+    if (error != null) return error;
+    final asset = _selectedAsset;
+    final amount = parseVnd(value ?? '') ?? 0;
+    if (_type == TransactionType.withdraw &&
+        asset != null &&
+        amount > asset.value) {
+      return 'Chỉ rút được tối đa ${formatVnd(asset.value)}';
+    }
+    return null;
+  }
+
+  Future<void> _save() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    final asset = _selectedAsset;
+    if (asset == null) return;
+    setState(() => _saving = true);
+    try {
+      await transactionRepository.add(
+        AssetTransaction(
+          id: '',
+          assetId: asset.id,
+          assetName: asset.name,
+          type: _type,
+          amount: parseVnd(_amountController.text) ?? 0,
+          date: _date,
+          note: _noteController.text.trim(),
+        ),
+      );
+      if (!mounted) return;
+      _allowPop = true;
+      showSaved(context, 'Đã thêm giao dịch');
+      context.pop();
+    } on DataFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e.message);
+    }
   }
 
   Future<void> _handleBack() async {
@@ -80,6 +150,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
         bottomNavigationBar: BottomSaveBar(
           label: 'Lưu giao dịch',
           onSave: _save,
+          loading: _saving,
         ),
         body: Form(
           key: _formKey,
@@ -116,15 +187,26 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                     const SizedBox(height: 20),
                     DropdownButtonFormField<String>(
                       initialValue: _assetId,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Tài sản',
                         prefixIcon: Icon(Icons.account_balance_wallet_outlined),
                       ),
+                      hint: Text(
+                        _assets == null
+                            ? 'Đang tải tài sản...'
+                            : _assets!.isEmpty
+                                ? 'Chưa có tài sản, hãy thêm tài sản trước'
+                                : 'Chọn tài sản',
+                      ),
                       items: [
-                        for (final asset in mockAssets)
+                        for (final asset in _assets ?? const <Asset>[])
                           DropdownMenuItem(
                             value: asset.id,
-                            child: Text(asset.name),
+                            child: Text(
+                              '${asset.name} · ${formatVnd(asset.value)}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                       ],
                       onChanged: (v) {
@@ -151,7 +233,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                         VndInputFormatter(),
                       ],
                       onChanged: (_) => _markDirty(),
-                      validator: validateAmount,
+                      validator: _validateAmount,
                     ),
                     const SizedBox(height: 10),
                     QuickAmountChips(

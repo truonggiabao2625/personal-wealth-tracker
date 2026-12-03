@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,20 +7,23 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../data/mock_data.dart';
 import '../../../data/models/asset.dart';
 import '../../../data/models/asset_transaction.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/repositories/asset_repository.dart';
+import '../../../data/repositories/goal_repository.dart';
+import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../../shared/widgets/stream_view.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../goals/widgets/goal_progress_bar.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 
 /// TV3: dashboard tài sản ròng, biểu đồ, báo cáo (CN15–18).
-/// Hiện đang dùng DỮ LIỆU MẪU trong `data/mock_data.dart`.
+/// Dữ liệu lấy từ Firestore: tài sản, giao dịch và mục tiêu của người dùng.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -28,6 +32,44 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  // Ba nguồn dữ liệu; null nghĩa là đang tải.
+  List<Asset>? _assets;
+  List<AssetTransaction>? _transactions;
+  List<Goal>? _goals;
+  bool _hasError = false;
+  final _subscriptions = <StreamSubscription<Object?>>[];
+
+  @override
+  void initState() {
+    super.initState();
+    void onError(Object _) {
+      if (mounted) setState(() => _hasError = true);
+    }
+
+    _subscriptions.addAll([
+      assetRepository.watchAll().listen(
+            (v) => setState(() => _assets = v),
+            onError: onError,
+          ),
+      transactionRepository.watchAll().listen(
+            (v) => setState(() => _transactions = v),
+            onError: onError,
+          ),
+      goalRepository.watchAll().listen(
+            (v) => setState(() => _goals = v),
+            onError: onError,
+          ),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    super.dispose();
+  }
+
   Future<void> _onRefresh() async {
     HapticFeedback.lightImpact();
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -84,10 +126,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final assets = mockAssets;
-    final goals = mockGoals.where((g) => !g.isDone).toList();
-    final recent = [...mockTransactions]
-      ..sort((a, b) => b.date.compareTo(a.date));
+    if (_hasError) return const Scaffold(body: LoadErrorView());
+    final assets = _assets;
+    final transactions = _transactions;
+    final allGoals = _goals;
+    if (assets == null || transactions == null || allGoals == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final goals = allGoals.where((g) => !g.isDone).toList();
+    // Repository đã sắp xếp mới nhất lên đầu.
+    final recent = transactions;
 
     return Scaffold(
       body: SafeArea(
@@ -109,7 +157,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 18),
                     _NetWorthCard(
                       total: totalValue(assets),
-                      monthFlow: netFlowInMonth(mockTransactions, DateTime.now()),
+                      monthFlow: netFlowInMonth(transactions, DateTime.now()),
                       assetCount: assets.length,
                     ),
                     const SizedBox(height: 14),
