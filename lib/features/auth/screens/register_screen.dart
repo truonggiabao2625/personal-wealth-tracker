@@ -67,47 +67,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Họ tên',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Họ tên',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                  textCapitalization: TextCapitalization.words,
+                  autofillHints: const [AutofillHints.name],
+                  textInputAction: TextInputAction.next,
+                  validator: validateName,
                 ),
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                validator: validateName,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.alternate_email_rounded),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.alternate_email_rounded),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  textInputAction: TextInputAction.next,
+                  validator: validateEmail,
                 ),
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                validator: validateEmail,
-              ),
-              const SizedBox(height: 16),
-              PasswordField(
-                controller: _passwordController,
-                label: 'Mật khẩu',
-                helperText: 'Ít nhất 6 ký tự',
-                validator: validatePassword,
-              ),
-              const SizedBox(height: 16),
-              PasswordField(
-                controller: _confirmController,
-                label: 'Nhập lại mật khẩu',
-                validator: (value) =>
-                    validateConfirmPassword(value, _passwordController.text),
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ],
+                const SizedBox(height: 16),
+                PasswordField(
+                  controller: _passwordController,
+                  label: 'Mật khẩu',
+                  helperText: 'Ít nhất 6 ký tự',
+                  validator: validatePassword,
+                ),
+                const SizedBox(height: 16),
+                PasswordField(
+                  controller: _confirmController,
+                  label: 'Nhập lại mật khẩu',
+                  validator: (value) =>
+                      validateConfirmPassword(value, _passwordController.text),
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 28),

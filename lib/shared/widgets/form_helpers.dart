@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+
+// Các mảnh giao diện dùng chung cho form thêm/sửa (tài sản, giao dịch,
+// mục tiêu).
+
+/// Báo đã lưu kèm phản hồi xúc giác nhẹ và icon xác nhận.
+/// Khi còn dùng dữ liệu mẫu thì nói rõ là chưa lưu thật.
+void showSampleSaved(BuildContext context, String message) {
+  HapticFeedback.mediumImpact();
+  final appColors = AppColors.of(context);
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Row(
+        children: [
+          Icon(Icons.check_circle_rounded, color: appColors.gain, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text('$message (dữ liệu mẫu, chưa lưu thật)'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Hộp thoại xác nhận xóa. Trả true nếu người dùng chọn Xóa.
+Future<bool> confirmDelete(BuildContext context, String itemName) async {
+  HapticFeedback.heavyImpact();
+  final colors = Theme.of(context).colorScheme;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: Icon(Icons.delete_outline_rounded, color: colors.error),
+      title: const Text('Xóa?'),
+      content: Text('Xóa "$itemName"? Không thể hoàn tác.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Xóa'),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
+/// Hộp thoại xác nhận thoát khi biểu mẫu đang có thay đổi chưa lưu.
+Future<bool> confirmDiscardChanges(BuildContext context) async {
+  final colors = Theme.of(context).colorScheme;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: Icon(Icons.edit_off_rounded, color: colors.primary),
+      title: const Text('Bỏ thay đổi?'),
+      content: const Text(
+        'Thông tin bạn vừa nhập chưa được lưu. Bạn có chắc muốn thoát?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Ở lại'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Thoát'),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
+/// Mở lịch chọn ngày với chữ tiếng Việt trên các nút.
+Future<DateTime?> pickDate(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime first,
+  required DateTime last,
+}) {
+  return showDatePicker(
+    context: context,
+    initialDate: initial,
+    firstDate: first,
+    lastDate: last,
+    helpText: 'Chọn ngày',
+    cancelText: 'Hủy',
+    confirmText: 'Chọn',
+    fieldLabelText: 'Ngày',
+    fieldHintText: 'tháng/ngày/năm',
+    errorFormatText: 'Ngày không hợp lệ',
+    errorInvalidText: 'Ngày nằm ngoài phạm vi',
+  );
+}
+
+/// Ô hiển thị ngày đã chọn, bấm vào để mở lịch. [onClear] để xóa ngày.
+class DateField extends StatelessWidget {
+  const DateField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.onClear,
+    this.emptyText = 'Chưa chọn',
+  });
+
+  final String label;
+  final DateTime? value;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
+  final String emptyText;
+
+  @override
+  Widget build(BuildContext context) {
+    final date = value;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.event_rounded),
+          suffixIcon: date != null && onClear != null
+              ? IconButton(
+                  tooltip: 'Bỏ chọn ngày',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    onClear!();
+                  },
+                )
+              : Icon(Icons.chevron_right_rounded, color: muted),
+        ),
+        child: Text(
+          date == null ? emptyText : formatDate(date),
+          style: date == null
+              ? Theme.of(context).textTheme.bodyLarge?.copyWith(color: muted)
+              : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// Hàng nút chọn nhanh mức tiền phổ biến (cộng dồn vào ô nhập số tiền).
+class QuickAmountChips extends StatelessWidget {
+  const QuickAmountChips({
+    super.key,
+    required this.controller,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final VoidCallback? onChanged;
+
+  static const _presets = <(String label, int amount)>[
+    ('+500K', 500000),
+    ('+1 tr', 1000000),
+    ('+5 tr', 5000000),
+    ('+10 tr', 10000000),
+    ('+50 tr', 50000000),
+  ];
+
+  void _addAmount(int delta) {
+    HapticFeedback.selectionClick();
+    final current = parseVnd(controller.text) ?? 0;
+    final next = current + delta;
+    final formatted = formatThousands(next);
+    controller.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+    onChanged?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < _presets.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            ActionChip(
+              label: Text(_presets[i].$1),
+              onPressed: () => _addAmount(_presets[i].$2),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Nút Lưu cố định ở đáy màn hình form, có viền phân tách nhẹ và
+/// giới hạn độ rộng trên màn hình lớn.
+class BottomSaveBar extends StatelessWidget {
+  const BottomSaveBar({super.key, required this.label, required this.onSave});
+
+  final String label;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerLow,
+      child: SafeArea(
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: colors.outlineVariant)),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    onSave();
+                  },
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(label),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

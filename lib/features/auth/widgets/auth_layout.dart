@@ -12,6 +12,7 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -43,9 +44,25 @@ class AuthLayout extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: reduceMotion ? 1.0 : 0.0, end: 1.0),
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, t, child) {
+                      return Opacity(
+                        opacity: t,
+                        child: Transform.translate(
+                          offset: Offset(0, (1 - t) * 14),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
+                    ),
                   ),
                 ),
               ),
