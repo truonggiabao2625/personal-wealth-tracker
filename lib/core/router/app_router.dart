@@ -1,17 +1,28 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../data/models/asset.dart';
+import '../../data/models/goal.dart';
+import '../../features/assets/screens/asset_form_screen.dart';
 import '../../features/assets/screens/assets_screen.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/screens/forgot_password_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
+import '../../features/goals/screens/goal_form_screen.dart';
 import '../../features/goals/screens/goals_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
+import '../../features/transactions/screens/transaction_form_screen.dart';
+import '../../features/transactions/screens/transactions_screen.dart';
+import '../../shared/widgets/animated_branch_container.dart';
 import '../../shared/widgets/home_shell.dart';
+
+/// Navigator gốc: các màn con (form, lịch sử) mở toàn màn hình,
+/// che thanh tab bên dưới.
+final _rootKey = GlobalKey<NavigatorState>();
 
 /// Các trang dành cho người chưa đăng nhập.
 const _authPaths = {'/dang-nhap', '/dang-ky', '/quen-mat-khau'};
@@ -33,6 +44,7 @@ class _AuthRefresh extends ChangeNotifier {
 
 /// Toàn bộ đường dẫn màn hình của app.
 final appRouter = GoRouter(
+  navigatorKey: _rootKey,
   initialLocation: '/tong-quan',
   refreshListenable: _AuthRefresh(),
   redirect: (context, state) {
@@ -56,26 +68,73 @@ final appRouter = GoRouter(
       path: '/quen-mat-khau',
       builder: (context, state) => const ForgotPasswordScreen(),
     ),
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (context, state, navigationShell) =>
           HomeShell(navigationShell: navigationShell),
+      navigatorContainerBuilder: (context, navigationShell, children) =>
+          AnimatedBranchContainer(
+        currentIndex: navigationShell.currentIndex,
+        children: children,
+      ),
       branches: [
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/tong-quan',
             builder: (context, state) => const DashboardScreen(),
+            routes: [
+              GoRoute(
+                path: 'giao-dich',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) => const TransactionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'them',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) => const TransactionFormScreen(),
+                  ),
+                ],
+              ),
+            ],
           ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/tai-san',
             builder: (context, state) => const AssetsScreen(),
+            routes: [
+              GoRoute(
+                path: 'them',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) => const AssetFormScreen(),
+              ),
+              GoRoute(
+                // Tài sản cần sửa truyền qua `extra`.
+                path: 'sua',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) =>
+                    AssetFormScreen(asset: state.extra as Asset?),
+              ),
+            ],
           ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
             path: '/muc-tieu',
             builder: (context, state) => const GoalsScreen(),
+            routes: [
+              GoRoute(
+                path: 'them',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) => const GoalFormScreen(),
+              ),
+              GoRoute(
+                // Mục tiêu cần sửa truyền qua `extra`.
+                path: 'sua',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) =>
+                    GoalFormScreen(goal: state.extra as Goal?),
+              ),
+            ],
           ),
         ]),
         StatefulShellBranch(routes: [

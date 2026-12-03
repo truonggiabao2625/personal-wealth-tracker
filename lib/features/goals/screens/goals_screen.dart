@@ -1,14 +1,342 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
+import '../../../data/mock_data.dart';
+import '../../../data/models/goal.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/section_header.dart';
+import '../widgets/goal_progress_bar.dart';
 
 /// TV3: mục tiêu tích lũy và số tiền cần để dành (CN19–20).
-class GoalsScreen extends StatelessWidget {
+/// Hiện đang dùng DỮ LIỆU MẪU trong `data/mock_data.dart`.
+class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
 
   @override
+  State<GoalsScreen> createState() => _GoalsScreenState();
+}
+
+class _GoalsScreenState extends State<GoalsScreen> {
+  Future<void> _onRefresh() async {
+    HapticFeedback.lightImpact();
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final active = mockGoals.where((g) => !g.isDone).toList();
+    final done = mockGoals.where((g) => g.isDone).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Mục tiêu')),
-      body: const Center(child: Text('Đang xây dựng')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          context.push('/muc-tieu/them');
+        },
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Thêm mục tiêu'),
+      ),
+      body: mockGoals.isEmpty
+          ? Center(
+              child: EmptyState(
+                icon: Icons.flag_outlined,
+                title: 'Chưa có mục tiêu nào',
+                message: 'Đặt mục tiêu để biết mỗi tháng cần để dành bao nhiêu.',
+                actionLabel: 'Thêm mục tiêu',
+                onAction: () => context.push('/muc-tieu/them'),
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _onRefresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                children: [
+                  ResponsiveCenter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _SummaryCard(
+                          goals: mockGoals,
+                          doneCount: done.length,
+                        ),
+                        if (active.isNotEmpty) ...[
+                          const SizedBox(height: 28),
+                          SectionHeader(
+                            title: 'Đang thực hiện (${active.length})',
+                          ),
+                          for (final goal in active)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _GoalCard(goal: goal),
+                            ),
+                        ],
+                        if (done.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          SectionHeader(
+                            title: 'Đã hoàn thành (${done.length})',
+                          ),
+                          for (final goal in done)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _GoalCard(goal: goal),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// Tổng quan các mục tiêu: đã tích lũy / tổng cần, tiến độ chung có chuyển động.
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.goals, required this.doneCount});
+
+  final List<Goal> goals;
+  final int doneCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    var saved = 0;
+    var target = 0;
+    for (final g in goals) {
+      saved += g.saved > g.target ? g.target : g.saved;
+      target += g.target;
+    }
+    final progress = target == 0 ? 0.0 : (saved / target).clamp(0.0, 1.0);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colors.primary.withValues(alpha: 0.35)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.primary.withValues(alpha: 0.16),
+            colors.surfaceContainer,
+          ],
+        ),
+      ),
+      child: Row(
+        children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: reduceMotion ? progress : 0, end: progress),
+            duration:
+                reduceMotion ? Duration.zero : const Duration(milliseconds: 650),
+            curve: Curves.easeOutCubic,
+            builder: (context, animatedProgress, _) {
+              return SizedBox(
+                width: 78,
+                height: 78,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: animatedProgress,
+                      strokeWidth: 7,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: colors.surfaceContainerHighest,
+                    ),
+                    Center(
+                      child: Text(
+                        '${(animatedProgress * 100).round()}%',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Đã tích lũy',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(formatVnd(saved),
+                      style: theme.textTheme.titleLarge),
+                ),
+                Text(
+                  'trên ${formatVnd(target)}',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$doneCount/${goals.length} mục tiêu hoàn thành',
+                  style: theme.textTheme.labelMedium
+                      ?.copyWith(color: colors.primary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// CN19/CN20 – Thẻ một mục tiêu: tiến độ, hạn chót, số cần để dành mỗi tháng.
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({required this.goal});
+
+  final Goal goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final muted = colors.onSurfaceVariant;
+    final gain = AppColors.of(context).gain;
+    final now = DateTime.now();
+    final perMonth = goal.monthlyNeeded(now);
+    final deadline = goal.deadline;
+    final accent = goal.isDone ? gain : colors.primary;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          context.push('/muc-tieu/sua', extra: goal);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      goal.isDone
+                          ? Icons.emoji_events_rounded
+                          : Icons.flag_rounded,
+                      color: accent,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          goal.name,
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          deadline == null
+                              ? 'Không đặt hạn'
+                              : 'Hạn chót ${formatDate(deadline)}',
+                          style:
+                              theme.textTheme.bodySmall?.copyWith(color: muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      goal.isDone
+                          ? 'Hoàn thành'
+                          : '${(goal.progress * 100).round()}%',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: accent,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              GoalProgressBar(progress: goal.progress),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${formatVnd(goal.saved)} / ${formatVnd(goal.target)}',
+                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                  ),
+                  if (!goal.isDone)
+                    Text(
+                      'Còn ${formatVnd(goal.remaining)}',
+                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
+                    ),
+                ],
+              ),
+              if (!goal.isDone) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.lightbulb_outline_rounded,
+                          size: 18, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          perMonth == null
+                              ? 'Còn thiếu ${formatVnd(goal.remaining)}'
+                              : 'Cần để dành ${formatVnd(perMonth)}/tháng '
+                                  'trong ${goal.monthsLeft(now)} tháng để kịp hạn',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

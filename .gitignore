@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Cấu hình công cụ AI cá nhân
+.agents/
+skills-lock.json
