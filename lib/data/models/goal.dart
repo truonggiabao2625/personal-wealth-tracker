@@ -1,3 +1,5 @@
+import 'model_utils.dart';
+
 /// Mục tiêu tích lũy (CN19–20). Số tiền tính bằng đồng (VND).
 class Goal {
   const Goal({
@@ -13,6 +15,27 @@ class Goal {
   final int target;
   final int saved;
   final DateTime? deadline;
+
+  /// Đọc từ document `users/{uid}/goals/{id}`.
+  factory Goal.fromMap(String id, Map<String, dynamic> map) {
+    return Goal(
+      id: id,
+      name: readString(map['name']),
+      target: readInt(map['target']),
+      saved: readInt(map['saved']),
+      deadline: readOptionalDate(map['deadline']),
+    );
+  }
+
+  /// Dữ liệu ghi lên Firestore (không gồm [id]).
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'target': target,
+      'saved': saved,
+      'deadline': deadline,
+    };
+  }
 
   /// Tỉ lệ hoàn thành từ 0 đến 1.
   double get progress {

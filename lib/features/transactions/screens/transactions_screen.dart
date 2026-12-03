@@ -4,14 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../data/mock_data.dart';
 import '../../../data/models/asset_transaction.dart';
+import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/stream_view.dart';
 import '../widgets/transaction_tile.dart';
 
 /// TV2: lịch sử giao dịch nạp/rút, nhóm theo ngày, lọc theo loại (ghi số CN theo đề).
-/// Hiện đang dùng DỮ LIỆU MẪU trong `data/mock_data.dart`.
+/// Dữ liệu đọc từ Firestore `users/{uid}/transactions`, mới nhất lên đầu.
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -21,6 +22,8 @@ class TransactionsScreen extends StatefulWidget {
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
   TransactionType? _filter;
+  final Stream<List<AssetTransaction>> _stream =
+      transactionRepository.watchAll();
 
   Future<void> _onRefresh() async {
     HapticFeedback.lightImpact();
@@ -30,28 +33,34 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final all = [...mockTransactions]
-      ..sort((a, b) => b.date.compareTo(a.date));
+    return StreamView<List<AssetTransaction>>(
+      stream: _stream,
+      title: 'Lịch sử giao dịch',
+      builder: _buildLoaded,
+    );
+  }
 
+  Widget _buildLoaded(BuildContext context, List<AssetTransaction> all) {
+    final now = DateTime.now();
+
+    // Đếm theo loại; tiền vào/ra trong tháng chỉ tính nạp và rút,
+    // không tính điều chỉnh giá.
+    final counts = <TransactionType, int>{};
     var monthIn = 0;
     var monthOut = 0;
-    var depositCount = 0;
-    var withdrawCount = 0;
     for (final item in all) {
-      if (item.type == TransactionType.deposit) {
-        depositCount++;
-      } else {
-        withdrawCount++;
-      }
+      counts[item.type] = (counts[item.type] ?? 0) + 1;
       if (item.date.year == now.year && item.date.month == now.month) {
         if (item.type == TransactionType.deposit) {
           monthIn += item.amount;
-        } else {
+        } else if (item.type == TransactionType.withdraw) {
           monthOut += item.amount;
         }
       }
     }
+    final depositCount = counts[TransactionType.deposit] ?? 0;
+    final withdrawCount = counts[TransactionType.withdraw] ?? 0;
+    final adjustCount = counts[TransactionType.adjust] ?? 0;
 
     final items = _filter == null
         ? all
@@ -189,6 +198,24 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             setState(() => _filter = TransactionType.withdraw);
                           },
                         ),
+                        if (adjustCount > 0) ...[
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            avatar: Icon(
+                              Icons.show_chart_rounded,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                            label: Text('Điều chỉnh giá ($adjustCount)'),
+                            selected: _filter == TransactionType.adjust,
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              setState(
+                                () => _filter = TransactionType.adjust,
+                              );
+                            },
+                          ),
+                        ],
                       ],
                     ),
                   ),
