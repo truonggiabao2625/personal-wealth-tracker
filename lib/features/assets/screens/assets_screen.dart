@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/formatters.dart';
-import '../../../data/mock_data.dart';
 import '../../../data/models/asset.dart';
+import '../../../data/repositories/asset_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/stream_view.dart';
 import '../widgets/asset_type_style.dart';
 
 enum _AssetSort {
@@ -19,7 +20,7 @@ enum _AssetSort {
 }
 
 /// TV2: danh sách tài sản, thêm/sửa/xóa, phân loại, tìm kiếm và sắp xếp (CN7–9, 13).
-/// Hiện đang dùng DỮ LIỆU MẪU trong `data/mock_data.dart`.
+/// Dữ liệu đọc từ Firestore `users/{uid}/assets`, tự cập nhật khi thay đổi.
 class AssetsScreen extends StatefulWidget {
   const AssetsScreen({super.key});
 
@@ -34,6 +35,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
   bool _searching = false;
   String _query = '';
   final _searchController = TextEditingController();
+  final Stream<List<Asset>> _assetsStream = assetRepository.watchAll();
 
   @override
   void dispose() {
@@ -75,9 +77,16 @@ class _AssetsScreenState extends State<AssetsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return StreamView<List<Asset>>(
+      stream: _assetsStream,
+      title: 'Tài sản',
+      builder: _buildLoaded,
+    );
+  }
+
+  Widget _buildLoaded(BuildContext context, List<Asset> all) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final all = mockAssets;
     final total = totalValue(all);
     final types = allocationByType(all).map((e) => e.key).toList();
     final countsByType = <AssetType, int>{};

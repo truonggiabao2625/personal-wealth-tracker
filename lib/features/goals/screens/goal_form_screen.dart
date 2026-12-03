@@ -6,13 +6,14 @@ import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/vnd_input_formatter.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/repositories/firestore_helpers.dart';
+import '../../../data/repositories/goal_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../widgets/goal_progress_bar.dart';
 
 /// CN19 – Thêm/sửa/xóa mục tiêu tích lũy; CN20 – xem trước số tiền cần
 /// để dành mỗi tháng. Truyền [goal] để sửa; để null là thêm mới.
-/// Hiện chỉ dựng giao diện, bấm Lưu/Xóa chưa ghi dữ liệu thật.
 class GoalFormScreen extends StatefulWidget {
   const GoalFormScreen({super.key, this.goal});
 
@@ -30,6 +31,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   DateTime? _deadline;
   bool _dirty = false;
   bool _allowPop = false;
+  bool _saving = false;
 
   bool get _isEdit => widget.goal != null;
 
@@ -74,22 +76,49 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     });
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    _allowPop = true;
-    showSampleSaved(
-      context,
-      _isEdit ? 'Đã cập nhật mục tiêu' : 'Đã thêm mục tiêu',
+  Future<void> _save() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    final goal = Goal(
+      id: widget.goal?.id ?? '',
+      name: _nameController.text.trim(),
+      target: parseVnd(_targetController.text) ?? 0,
+      saved: parseVnd(_savedController.text) ?? 0,
+      deadline: _deadline,
     );
-    context.pop();
+    try {
+      if (_isEdit) {
+        await goalRepository.update(goal);
+      } else {
+        await goalRepository.add(goal);
+      }
+      if (!mounted) return;
+      _allowPop = true;
+      showSaved(context, _isEdit ? 'Đã cập nhật mục tiêu' : 'Đã thêm mục tiêu');
+      context.pop();
+    } on DataFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e.message);
+    }
   }
 
   Future<void> _delete() async {
-    final ok = await confirmDelete(context, widget.goal!.name);
+    final goal = widget.goal!;
+    final ok = await confirmDelete(context, goal.name);
     if (!mounted || !ok) return;
-    _allowPop = true;
-    showSampleSaved(context, 'Đã xóa mục tiêu');
-    context.pop();
+    setState(() => _saving = true);
+    try {
+      await goalRepository.delete(goal);
+      if (!mounted) return;
+      _allowPop = true;
+      showSaved(context, 'Đã xóa mục tiêu');
+      context.pop();
+    } on DataFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e.message);
+    }
   }
 
   Future<void> _handleBack() async {

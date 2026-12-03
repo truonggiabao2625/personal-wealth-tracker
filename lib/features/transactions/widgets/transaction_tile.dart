@@ -5,6 +5,30 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset_transaction.dart';
 
+/// Màu, icon và dấu của một giao dịch: nạp xanh, rút đỏ, điều chỉnh giá
+/// theo chiều tăng/giảm.
+({Color color, IconData icon, String amountText}) _styleOf(
+  BuildContext context,
+  AssetTransaction item,
+) {
+  final appColors = AppColors.of(context);
+  final positive = item.signedAmount >= 0;
+  final IconData icon;
+  switch (item.type) {
+    case TransactionType.deposit:
+      icon = Icons.south_west_rounded;
+    case TransactionType.withdraw:
+      icon = Icons.north_east_rounded;
+    case TransactionType.adjust:
+      icon = positive ? Icons.trending_up_rounded : Icons.trending_down_rounded;
+  }
+  return (
+    color: positive ? appColors.gain : appColors.loss,
+    icon: icon,
+    amountText: '${positive ? '+' : '−'}${formatVnd(item.signedAmount.abs())}',
+  );
+}
+
 /// Một dòng giao dịch: icon vào/ra, tên tài sản, ghi chú, số tiền có dấu.
 /// Dùng ở màn Tổng quan và Lịch sử giao dịch; bấm vào để xem chi tiết.
 class TransactionTile extends StatelessWidget {
@@ -22,9 +46,8 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final appColors = AppColors.of(context);
-    final isIn = item.type == TransactionType.deposit;
-    final color = isIn ? appColors.gain : appColors.loss;
+    final style = _styleOf(context, item);
+    final color = style.color;
 
     final details = [
       item.note.isNotEmpty ? item.note : item.type.label,
@@ -45,16 +68,12 @@ class TransactionTile extends StatelessWidget {
           color: color.withValues(alpha: 0.14),
           shape: BoxShape.circle,
         ),
-        child: Icon(
-          isIn ? Icons.south_west_rounded : Icons.north_east_rounded,
-          color: color,
-          size: 20,
-        ),
+        child: Icon(style.icon, color: color, size: 20),
       ),
       title: Text(item.assetName, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
-        '${isIn ? '+' : '−'}${formatVnd(item.amount)}',
+        style.amountText,
         style: theme.textTheme.titleSmall?.copyWith(color: color),
       ),
     );
@@ -65,9 +84,8 @@ class TransactionTile extends StatelessWidget {
 void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
   final theme = Theme.of(context);
   final colors = theme.colorScheme;
-  final appColors = AppColors.of(context);
-  final isIn = item.type == TransactionType.deposit;
-  final color = isIn ? appColors.gain : appColors.loss;
+  final style = _styleOf(context, item);
+  final color = style.color;
 
   showModalBottomSheet<void>(
     context: context,
@@ -87,10 +105,7 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                     color: color.withValues(alpha: 0.16),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    isIn ? Icons.south_west_rounded : Icons.north_east_rounded,
-                    color: color,
-                  ),
+                  child: Icon(style.icon, color: color),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -106,7 +121,7 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${isIn ? '+' : '−'}${formatVnd(item.amount)}',
+                        style.amountText,
                         style: theme.textTheme.headlineSmall
                             ?.copyWith(color: color),
                       ),

@@ -4,15 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../data/mock_data.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/repositories/goal_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../../shared/widgets/stream_view.dart';
 import '../widgets/goal_progress_bar.dart';
 
 /// TV3: mục tiêu tích lũy và số tiền cần để dành (CN19–20).
-/// Hiện đang dùng DỮ LIỆU MẪU trong `data/mock_data.dart`.
+/// Dữ liệu đọc từ Firestore `users/{uid}/goals`, tự cập nhật khi thay đổi.
 class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
 
@@ -21,6 +22,8 @@ class GoalsScreen extends StatefulWidget {
 }
 
 class _GoalsScreenState extends State<GoalsScreen> {
+  final Stream<List<Goal>> _goalsStream = goalRepository.watchAll();
+
   Future<void> _onRefresh() async {
     HapticFeedback.lightImpact();
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -29,8 +32,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final active = mockGoals.where((g) => !g.isDone).toList();
-    final done = mockGoals.where((g) => g.isDone).toList();
+    return StreamView<List<Goal>>(
+      stream: _goalsStream,
+      title: 'Mục tiêu',
+      builder: _buildLoaded,
+    );
+  }
+
+  Widget _buildLoaded(BuildContext context, List<Goal> goals) {
+    final active = goals.where((g) => !g.isDone).toList();
+    final done = goals.where((g) => g.isDone).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mục tiêu')),
@@ -42,7 +53,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Thêm mục tiêu'),
       ),
-      body: mockGoals.isEmpty
+      body: goals.isEmpty
           ? Center(
               child: EmptyState(
                 icon: Icons.flag_outlined,
@@ -63,7 +74,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _SummaryCard(
-                          goals: mockGoals,
+                          goals: goals,
                           doneCount: done.length,
                         ),
                         if (active.isNotEmpty) ...[

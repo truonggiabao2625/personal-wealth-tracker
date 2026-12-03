@@ -1,18 +1,29 @@
+import 'model_utils.dart';
+
 /// Loại giao dịch trên một tài sản.
 enum TransactionType {
+  /// Tiền mới bỏ vào tài sản.
   deposit('Nạp thêm'),
-  withdraw('Rút ra');
+
+  /// Tiền lấy ra khỏi tài sản.
+  withdraw('Rút ra'),
+
+  /// Giá trị đổi do thị trường (vàng, cổ phiếu lên/xuống, lãi tiết kiệm),
+  /// không phải tiền vào/ra. Tạo tự động khi sửa giá trị tài sản.
+  adjust('Điều chỉnh giá');
 
   const TransactionType(this.label);
 
   final String label;
 }
 
-/// Một lần nạp thêm hoặc rút ra khỏi tài sản (TV2 – ghi số CN theo đề).
+/// Một thay đổi trên tài sản: nạp thêm, rút ra hoặc điều chỉnh giá
+/// (TV2 – ghi số CN theo đề).
 /// Đặt tên AssetTransaction để không trùng `Transaction` của Firestore.
 class AssetTransaction {
   const AssetTransaction({
     required this.id,
+    required this.assetId,
     required this.assetName,
     required this.type,
     required this.amount,
@@ -21,24 +32,68 @@ class AssetTransaction {
   });
 
   final String id;
+  final String assetId;
+
+  /// Tên tài sản lúc giao dịch, để hiển thị mà không phải đọc lại tài sản.
   final String assetName;
   final TransactionType type;
 
-  /// Số tiền luôn dương; chiều tăng/giảm xem ở [type].
+  /// Nạp/rút: luôn dương, chiều xem ở [type].
+  /// Điều chỉnh giá: có dấu (âm là giá giảm).
   final int amount;
   final DateTime date;
   final String note;
 
-  /// Số tiền có dấu: nạp là dương, rút là âm.
-  int get signedAmount =>
-      type == TransactionType.deposit ? amount : -amount;
+  /// Số tiền có dấu: nạp là dương, rút là âm, điều chỉnh giữ nguyên dấu.
+  int get signedAmount {
+    switch (type) {
+      case TransactionType.deposit:
+        return amount;
+      case TransactionType.withdraw:
+        return -amount;
+      case TransactionType.adjust:
+        return amount;
+    }
+  }
+
+  /// true nếu là tiền thật vào/ra (nạp hoặc rút), false nếu chỉ đổi giá.
+  bool get isCashFlow => type != TransactionType.adjust;
+
+  /// Đọc từ document `users/{uid}/transactions/{id}`.
+  factory AssetTransaction.fromMap(String id, Map<String, dynamic> map) {
+    return AssetTransaction(
+      id: id,
+      assetId: readString(map['assetId']),
+      assetName: readString(map['assetName']),
+      type: TransactionType.values.asNameMap()[map['type']] ??
+          TransactionType.deposit,
+      amount: readInt(map['amount']),
+      date: readDate(map['date']),
+      note: readString(map['note']),
+    );
+  }
+
+  /// Dữ liệu ghi lên Firestore (không gồm [id]).
+  Map<String, dynamic> toMap() {
+    return {
+      'assetId': assetId,
+      'assetName': assetName,
+      'type': type.name,
+      'amount': amount,
+      'date': date,
+      'note': note,
+    };
+  }
 }
 
-/// Tổng tiền vào trừ tiền ra trong cùng tháng với [now].
+/// Tiền vào trừ tiền ra trong cùng tháng với [now].
+/// Không tính điều chỉnh giá, vì đó không phải tiền thật vào/ra.
 int netFlowInMonth(List<AssetTransaction> items, DateTime now) {
   var sum = 0;
   for (final item in items) {
-    if (item.date.year == now.year && item.date.month == now.month) {
+    if (item.isCashFlow &&
+        item.date.year == now.year &&
+        item.date.month == now.month) {
       sum += item.signedAmount;
     }
   }

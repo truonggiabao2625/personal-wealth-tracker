@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Luật bảo mật Cloud Firestore cho FinVault.
+// Mỗi người chỉ đọc/ghi được dữ liệu của chính mình dưới users/{uid}/...
+// Mọi đường dẫn khác đều bị chặn.
+//
+// Cách áp dụng: Firebase Console → Firestore Database → Rules,
+// dán toàn bộ file này vào rồi bấm Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Hồ sơ người dùng: tạo lúc đăng ký (CN1).
+    match /users/{uid} {
+      allow read, update, delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['name', 'email', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+
+      // Dữ liệu con: tài sản, giao dịch, mục tiêu... (TV2, TV3).
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}

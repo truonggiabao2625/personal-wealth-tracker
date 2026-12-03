@@ -6,13 +6,15 @@ import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/vnd_input_formatter.dart';
 import '../../../data/models/asset.dart';
+import '../../../data/repositories/asset_repository.dart';
+import '../../../data/repositories/firestore_helpers.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../widgets/asset_type_style.dart';
 
 /// CN7 – Thêm tài sản, CN8 – Sửa tài sản, CN9 – Xóa tài sản.
 /// Truyền [asset] để sửa; để null là thêm mới.
-/// Hiện chỉ dựng giao diện, bấm Lưu/Xóa chưa ghi dữ liệu thật.
+/// Sửa giá trị sẽ tự ghi một giao dịch "Điều chỉnh giá" cho phần chênh lệch.
 class AssetFormScreen extends StatefulWidget {
   const AssetFormScreen({super.key, this.asset});
 
@@ -30,6 +32,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
   late AssetType _type;
   bool _dirty = false;
   bool _allowPop = false;
+  bool _saving = false;
 
   bool get _isEdit => widget.asset != null;
 
@@ -57,22 +60,58 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
     if (!_dirty) setState(() => _dirty = true);
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    _allowPop = true;
-    showSampleSaved(
-      context,
-      _isEdit ? 'Đã cập nhật tài sản' : 'Đã thêm tài sản',
-    );
-    context.pop();
+  Future<void> _save() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    final name = _nameController.text.trim();
+    final value = parseVnd(_valueController.text) ?? 0;
+    final note = _noteController.text.trim();
+    try {
+      final old = widget.asset;
+      if (old == null) {
+        await assetRepository.add(
+          Asset(
+            id: '',
+            name: name,
+            type: _type,
+            value: value,
+            updatedAt: DateTime.now(),
+            note: note,
+          ),
+        );
+      } else {
+        await assetRepository.update(
+          before: old,
+          after: old.copyWith(name: name, type: _type, value: value, note: note),
+        );
+      }
+      if (!mounted) return;
+      _allowPop = true;
+      showSaved(context, _isEdit ? 'Đã cập nhật tài sản' : 'Đã thêm tài sản');
+      context.pop();
+    } on DataFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e.message);
+    }
   }
 
   Future<void> _delete() async {
-    final ok = await confirmDelete(context, widget.asset!.name);
+    final asset = widget.asset!;
+    final ok = await confirmDelete(context, asset.name);
     if (!mounted || !ok) return;
-    _allowPop = true;
-    showSampleSaved(context, 'Đã xóa tài sản');
-    context.pop();
+    setState(() => _saving = true);
+    try {
+      await assetRepository.delete(asset);
+      if (!mounted) return;
+      _allowPop = true;
+      showSaved(context, 'Đã xóa tài sản và các giao dịch của nó');
+      context.pop();
+    } on DataFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e.message);
+    }
   }
 
   Future<void> _handleBack() async {
@@ -100,13 +139,14 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                 tooltip: 'Xóa tài sản',
                 icon: Icon(Icons.delete_outline_rounded,
                     color: theme.colorScheme.error),
-                onPressed: _delete,
+                onPressed: _saving ? null : _delete,
               ),
           ],
         ),
         bottomNavigationBar: BottomSaveBar(
           label: _isEdit ? 'Lưu thay đổi' : 'Thêm tài sản',
           onSave: _save,
+          loading: _saving,
         ),
         body: Form(
           key: _formKey,
