@@ -6,6 +6,34 @@ final _vnd = NumberFormat.currency(
   decimalDigits: 0,
 );
 
+final _thousands = NumberFormat.decimalPattern('vi_VN');
+final _date = DateFormat('dd/MM/yyyy');
+
 /// Định dạng tiền Việt: 1500000 -> "1.500.000 ₫".
 /// Mọi màn hình hiển thị tiền đều dùng hàm này để thống nhất.
 String formatVnd(num amount) => _vnd.format(amount);
+
+/// Số có dấu chấm ngăn hàng nghìn, không kèm ký hiệu: 1500000 -> "1.500.000".
+/// Dùng cho ô nhập số tiền.
+String formatThousands(int value) => _thousands.format(value);
+
+/// Đọc số tiền người dùng nhập ("1.500.000", "1500000 ₫"...) thành số nguyên.
+/// Bỏ mọi ký tự không phải chữ số; trả null nếu không có chữ số nào.
+int? parseVnd(String text) {
+  final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.isEmpty) return null;
+  return int.tryParse(digits);
+}
+
+/// Ngày dạng 27/11/2026.
+String formatDate(DateTime date) => _date.format(date);
+
+/// Ngày tương đối cho danh sách: "Hôm nay", "Hôm qua", hoặc dd/MM/yyyy.
+String formatRelativeDate(DateTime date, DateTime now) {
+  final day = DateTime(date.year, date.month, date.day);
+  final today = DateTime(now.year, now.month, now.day);
+  final diff = today.difference(day).inDays;
+  if (diff == 0) return 'Hôm nay';
+  if (diff == 1) return 'Hôm qua';
+  return formatDate(date);
+}

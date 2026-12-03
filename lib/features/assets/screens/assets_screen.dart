@@ -1,14 +1,392 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
-/// TV2: danh sách tài sản, thêm/sửa/xóa, phân loại (CN7–9, 13).
-class AssetsScreen extends StatelessWidget {
+import '../../../core/utils/formatters.dart';
+import '../../../data/mock_data.dart';
+import '../../../data/models/asset.dart';
+import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/responsive_center.dart';
+import '../widgets/asset_type_style.dart';
+
+enum _AssetSort {
+  valueDesc('Giá trị cao nhất'),
+  recent('Mới cập nhật'),
+  nameAsc('Tên A–Z');
+
+  const _AssetSort(this.label);
+  final String label;
+}
+
+/// TV2: danh sách tài sản, thêm/sửa/xóa, phân loại, tìm kiếm và sắp xếp (CN7–9, 13).
+/// Hiện đang dùng DỮ LIỆU MẪU trong `data/mock_data.dart`.
+class AssetsScreen extends StatefulWidget {
   const AssetsScreen({super.key});
 
   @override
+  State<AssetsScreen> createState() => _AssetsScreenState();
+}
+
+class _AssetsScreenState extends State<AssetsScreen> {
+  /// Loại đang lọc; null nghĩa là "Tất cả".
+  AssetType? _filter;
+  _AssetSort _sort = _AssetSort.valueDesc;
+  bool _searching = false;
+  String _query = '';
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onRefresh() async {
+    HapticFeedback.lightImpact();
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (mounted) setState(() {});
+  }
+
+  List<Asset> _applyFiltersAndSort(List<Asset> all) {
+    final q = _query.trim().toLowerCase();
+    final filtered = all.where((a) {
+      if (_filter != null && a.type != _filter) return false;
+      if (q.isNotEmpty) {
+        final matchName = a.name.toLowerCase().contains(q);
+        final matchNote = a.note.toLowerCase().contains(q);
+        final matchType = a.type.label.toLowerCase().contains(q);
+        if (!matchName && !matchNote && !matchType) return false;
+      }
+      return true;
+    }).toList();
+
+    switch (_sort) {
+      case _AssetSort.valueDesc:
+        filtered.sort((a, b) => b.value.compareTo(a.value));
+      case _AssetSort.recent:
+        filtered.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      case _AssetSort.nameAsc:
+        filtered.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+    }
+    return filtered;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final all = mockAssets;
+    final total = totalValue(all);
+    final types = allocationByType(all).map((e) => e.key).toList();
+    final countsByType = <AssetType, int>{};
+    for (final a in all) {
+      countsByType[a.type] = (countsByType[a.type] ?? 0) + 1;
+    }
+    final shown = _applyFiltersAndSort(all);
+    final shownTotal = totalValue(shown);
+    final sharePercent = total == 0 ? 0 : (shownTotal * 100 / total).round();
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Tài sản')),
-      body: const Center(child: Text('Đang xây dựng')),
+      appBar: AppBar(
+        title: _searching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'Tìm tài sản hoặc ghi chú...',
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                onChanged: (v) => setState(() => _query = v),
+              )
+            : const Text('Tài sản'),
+        actions: [
+          IconButton(
+            tooltip: _searching ? 'Đóng tìm kiếm' : 'Tìm kiếm',
+            icon: Icon(
+              _searching ? Icons.close_rounded : Icons.search_rounded,
+            ),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              setState(() {
+                _searching = !_searching;
+                if (!_searching) {
+                  _query = '';
+                  _searchController.clear();
+                }
+              });
+            },
+          ),
+          PopupMenuButton<_AssetSort>(
+            tooltip: 'Sắp xếp',
+            icon: const Icon(Icons.sort_rounded),
+            initialValue: _sort,
+            onSelected: (value) {
+              HapticFeedback.selectionClick();
+              setState(() => _sort = value);
+            },
+            itemBuilder: (context) => [
+              for (final option in _AssetSort.values)
+                CheckedPopupMenuItem(
+                  value: option,
+                  checked: _sort == option,
+                  child: Text(option.label),
+                ),
+            ],
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          HapticFeedback.lightImpact();
+          context.push('/tai-san/them');
+        },
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Thêm tài sản'),
+      ),
+      body: RefreshIndicator(
+        onRefresh: _onRefresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 96),
+          children: [
+            ResponsiveCenter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Tổng giá trị theo bộ lọc hiện tại
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _filter == null
+                                        ? 'Tổng giá trị'
+                                        : 'Tổng ${_filter!.label}',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                                if (_filter != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _filter!
+                                          .color(context)
+                                          .withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      '$sharePercent% danh mục',
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
+                                        color: _filter!.color(context),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                formatVnd(shownTotal),
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${shown.length} tài sản · Sắp xếp: ${_sort.label}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // CN13 – Lọc theo loại
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          label: Text('Tất cả (${all.length})'),
+                          selected: _filter == null,
+                          onSelected: (_) {
+                            HapticFeedback.selectionClick();
+                            setState(() => _filter = null);
+                          },
+                        ),
+                        for (final type in types) ...[
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            avatar: Icon(type.icon, size: 18),
+                            label: Text(
+                              '${type.label} (${countsByType[type] ?? 0})',
+                            ),
+                            selected: _filter == type,
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              setState(() => _filter = type);
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (shown.isEmpty)
+                    EmptyState(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: all.isEmpty
+                          ? 'Chưa có tài sản nào'
+                          : 'Không tìm thấy tài sản phù hợp',
+                      message: all.isEmpty
+                          ? 'Bấm "Thêm tài sản" để bắt đầu theo dõi.'
+                          : 'Thử đổi từ khóa hoặc xóa bộ lọc hiện tại.',
+                      actionLabel:
+                          all.isEmpty ? 'Thêm tài sản' : 'Xem tất cả',
+                      onAction: all.isEmpty
+                          ? () => context.push('/tai-san/them')
+                          : () {
+                              setState(() {
+                                _filter = null;
+                                _query = '';
+                                _searchController.clear();
+                              });
+                            },
+                    )
+                  else
+                    for (final asset in shown)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: _AssetCard(asset: asset, total: total),
+                      ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// CN7/CN8 – Thẻ một tài sản; bấm vào để sửa.
+class _AssetCard extends StatelessWidget {
+  const _AssetCard({required this.asset, required this.total});
+
+  final Asset asset;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final muted = colors.onSurfaceVariant;
+    final accent = asset.type.color(context);
+    final ratio = total == 0 ? 0.0 : (asset.value / total).clamp(0.0, 1.0);
+    final percent = (ratio * 100).round();
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          context.push('/tai-san/sua', extra: asset);
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  AssetTypeIcon(type: asset.type),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          asset.name,
+                          style: theme.textTheme.titleSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${asset.type.label} · '
+                          '${formatRelativeDate(asset.updatedAt, DateTime.now())}',
+                          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        formatVnd(asset.value),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$percent%',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (asset.note.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  asset.note,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 4,
+                  backgroundColor: colors.surfaceContainerHighest,
+                  color: accent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

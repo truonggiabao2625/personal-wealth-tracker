@@ -45,30 +45,37 @@ class AppTheme {
     // (Không dùng beVietnamProTextTheme vì nó trả về TextTheme của
     // package material_ui, khác kiểu với flutter/material app đang dùng.)
     final t = base.textTheme;
-    TextStyle font(TextStyle? style, [FontWeight? weight, double? spacing]) {
+    const tabular = [FontFeature.tabularFigures()];
+    TextStyle font(
+      TextStyle? style, [
+      FontWeight? weight,
+      double? spacing,
+      bool useTabular = false,
+    ]) {
       return GoogleFonts.beVietnamPro(
         textStyle: style,
         fontWeight: weight,
         letterSpacing: spacing,
+        fontFeatures: useTabular ? tabular : null,
       );
     }
 
     final text = TextTheme(
-      displayLarge: font(t.displayLarge, FontWeight.w700, -1),
-      displayMedium: font(t.displayMedium, FontWeight.w700, -0.5),
-      displaySmall: font(t.displaySmall, FontWeight.w700),
-      headlineLarge: font(t.headlineLarge, FontWeight.w700, -0.5),
-      headlineMedium: font(t.headlineMedium, FontWeight.w700, -0.5),
-      headlineSmall: font(t.headlineSmall, FontWeight.w700),
-      titleLarge: font(t.titleLarge, FontWeight.w700),
-      titleMedium: font(t.titleMedium, FontWeight.w600),
-      titleSmall: font(t.titleSmall, FontWeight.w600),
+      displayLarge: font(t.displayLarge, FontWeight.w700, -1, true),
+      displayMedium: font(t.displayMedium, FontWeight.w700, -0.5, true),
+      displaySmall: font(t.displaySmall, FontWeight.w700, null, true),
+      headlineLarge: font(t.headlineLarge, FontWeight.w700, -0.5, true),
+      headlineMedium: font(t.headlineMedium, FontWeight.w700, -0.5, true),
+      headlineSmall: font(t.headlineSmall, FontWeight.w700, null, true),
+      titleLarge: font(t.titleLarge, FontWeight.w700, null, true),
+      titleMedium: font(t.titleMedium, FontWeight.w600, null, true),
+      titleSmall: font(t.titleSmall, FontWeight.w600, null, true),
       bodyLarge: font(t.bodyLarge),
-      bodyMedium: font(t.bodyMedium),
-      bodySmall: font(t.bodySmall),
+      bodyMedium: font(t.bodyMedium, null, null, true),
+      bodySmall: font(t.bodySmall, null, null, true),
       labelLarge: font(t.labelLarge, FontWeight.w600, 0.2),
-      labelMedium: font(t.labelMedium, FontWeight.w500),
-      labelSmall: font(t.labelSmall, FontWeight.w500),
+      labelMedium: font(t.labelMedium, FontWeight.w500, null, true),
+      labelSmall: font(t.labelSmall, FontWeight.w500, null, true),
     ).apply(
       bodyColor: colors.onSurface,
       displayColor: colors.onSurface,
@@ -87,6 +94,7 @@ class AppTheme {
     }
 
     return base.copyWith(
+      extensions: const [AppColors.dark],
       textTheme: text,
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarThemeData(
@@ -114,7 +122,50 @@ class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(textStyle: text.labelLarge),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 44),
+          textStyle: text.labelLarge,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        extendedTextStyle: text.labelLarge?.copyWith(fontSize: 15),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surfaceContainer,
+        selectedColor: colors.primary.withValues(alpha: 0.18),
+        side: BorderSide(color: colors.outlineVariant),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        labelStyle: text.labelLarge,
+        checkmarkColor: colors.primary,
+        showCheckmark: false,
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          selectedBackgroundColor: colors.primary.withValues(alpha: 0.18),
+          selectedForegroundColor: colors.primary,
+          side: BorderSide(color: colors.outlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: colors.outline,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
       ),
       // Ô nhập: nền xám tối, viền mờ, bấm vào thì viền vàng.
       inputDecorationTheme: InputDecorationThemeData(
@@ -181,6 +232,65 @@ class AppTheme {
         contentTextStyle:
             text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
       ),
+    );
+  }
+}
+
+/// Màu bổ sung ngoài ColorScheme: màu tăng/giảm và bảng màu biểu đồ.
+/// Lấy ra bằng `AppColors.of(context)`.
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.gain,
+    required this.loss,
+    required this.chart,
+  });
+
+  /// Số tiền tăng (nạp thêm, lãi).
+  final Color gain;
+
+  /// Số tiền giảm (rút ra, lỗ).
+  final Color loss;
+
+  /// Bảng màu phân biệt các phần trên biểu đồ (vd. từng loại tài sản).
+  final List<Color> chart;
+
+  static const dark = AppColors(
+    gain: Color(0xFF66BB6A),
+    loss: Color(0xFFEF5350),
+    chart: [
+      Color(0xFFFFC107), // vàng
+      Color(0xFF26C6DA), // xanh ngọc
+      Color(0xFF9575CD), // tím
+      Color(0xFFFF8A65), // cam san hô
+      Color(0xFF66BB6A), // xanh lá
+      Color(0xFFF06292), // hồng
+      Color(0xFF90A4AE), // xám xanh
+    ],
+  );
+
+  static AppColors of(BuildContext context) =>
+      Theme.of(context).extension<AppColors>() ?? dark;
+
+  /// Màu thứ [index] trong bảng màu biểu đồ (lặp lại nếu vượt quá).
+  Color chartColor(int index) => chart[index % chart.length];
+
+  @override
+  AppColors copyWith({Color? gain, Color? loss, List<Color>? chart}) {
+    return AppColors(
+      gain: gain ?? this.gain,
+      loss: loss ?? this.loss,
+      chart: chart ?? this.chart,
+    );
+  }
+
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    if (other == null) return this;
+    return AppColors(
+      gain: Color.lerp(gain, other.gain, t)!,
+      loss: Color.lerp(loss, other.loss, t)!,
+      chart: t < 0.5 ? chart : other.chart,
     );
   }
 }
