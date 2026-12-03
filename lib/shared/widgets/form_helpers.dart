@@ -8,8 +8,7 @@ import '../../core/utils/formatters.dart';
 // mục tiêu).
 
 /// Báo đã lưu kèm phản hồi xúc giác nhẹ và icon xác nhận.
-/// Khi còn dùng dữ liệu mẫu thì nói rõ là chưa lưu thật.
-void showSampleSaved(BuildContext context, String message) {
+void showSaved(BuildContext context, String message) {
   HapticFeedback.mediumImpact();
   final appColors = AppColors.of(context);
   ScaffoldMessenger.of(context).showSnackBar(
@@ -19,8 +18,25 @@ void showSampleSaved(BuildContext context, String message) {
           Icon(Icons.check_circle_rounded, color: appColors.gain, size: 20),
           const SizedBox(width: 10),
           Expanded(
-            child: Text('$message (dữ liệu mẫu, chưa lưu thật)'),
+            child: Text(message),
           ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Báo lỗi (vd. lưu thất bại) bằng SnackBar.
+void showError(BuildContext context, String message) {
+  HapticFeedback.heavyImpact();
+  final colors = Theme.of(context).colorScheme;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: colors.error, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text(message)),
         ],
       ),
     ),
@@ -210,12 +226,19 @@ class QuickAmountChips extends StatelessWidget {
 }
 
 /// Nút Lưu cố định ở đáy màn hình form, có viền phân tách nhẹ và
-/// giới hạn độ rộng trên màn hình lớn.
+/// giới hạn độ rộng trên màn hình lớn. [loading] = true thì khóa nút và
+/// hiện vòng quay để không bấm lưu hai lần.
 class BottomSaveBar extends StatelessWidget {
-  const BottomSaveBar({super.key, required this.label, required this.onSave});
+  const BottomSaveBar({
+    super.key,
+    required this.label,
+    required this.onSave,
+    this.loading = false,
+  });
 
   final String label;
   final VoidCallback onSave;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -235,11 +258,19 @@ class BottomSaveBar extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () {
-                    HapticFeedback.lightImpact();
-                    onSave();
-                  },
-                  icon: const Icon(Icons.check_rounded),
+                  onPressed: loading
+                      ? null
+                      : () {
+                          HapticFeedback.lightImpact();
+                          onSave();
+                        },
+                  icon: loading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_rounded),
                   label: Text(label),
                 ),
               ),

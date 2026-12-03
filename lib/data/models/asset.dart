@@ -1,3 +1,5 @@
+import 'model_utils.dart';
+
 /// Loại tài sản (CN13 – phân loại tài sản).
 enum AssetType {
   cash('Tiền mặt'),
@@ -31,6 +33,47 @@ class Asset {
   final int value;
   final DateTime updatedAt;
   final String note;
+
+  /// Đọc từ document `users/{uid}/assets/{id}`.
+  factory Asset.fromMap(String id, Map<String, dynamic> map) {
+    return Asset(
+      id: id,
+      name: readString(map['name']),
+      type: AssetType.values.asNameMap()[map['type']] ?? AssetType.other,
+      value: readInt(map['value']),
+      updatedAt: readDate(map['updatedAt']),
+      note: readString(map['note']),
+    );
+  }
+
+  /// Dữ liệu ghi lên Firestore (không gồm [id], vì id là tên document).
+  Map<String, dynamic> toMap() {
+    return {
+      'name': name,
+      'type': type.name,
+      'value': value,
+      'note': note,
+      'updatedAt': updatedAt,
+    };
+  }
+
+  Asset copyWith({
+    String? id,
+    String? name,
+    AssetType? type,
+    int? value,
+    DateTime? updatedAt,
+    String? note,
+  }) {
+    return Asset(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      value: value ?? this.value,
+      updatedAt: updatedAt ?? this.updatedAt,
+      note: note ?? this.note,
+    );
+  }
 }
 
 /// Tổng giá trị các tài sản.
