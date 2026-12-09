@@ -14,7 +14,31 @@
       },
       "oauth_client": [
         {
-          "client_id": "661483141271-vhr754meas4ahnuguddbr5lsajjgddn1.apps.googleusercontent.com",
+          "client_id": "661483141271-1krm5140l591haqi57jb0qg4tmpp2un4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.truonggiabao2625.finvault",
+            "certificate_hash": "5fe5d5bb790fcec9b93e13af70ef930b0bcc077a"
+          }
+        },
+        {
+          "client_id": "661483141271-osa9tapoqgf1hlmto8nkn0f2tdf0a87l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.truonggiabao2625.finvault",
+            "certificate_hash": "f6c13a40b487accc42e2fef53ba6263560b6f23f"
+          }
+        },
+        {
+          "client_id": "661483141271-q6l3q9gs1v62uit340h02sv42ht1pjr8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.truonggiabao2625.finvault",
+            "certificate_hash": "b7ba9635e4dfff23c8de80fe5a78b270883a0fae"
+          }
+        },
+        {
+          "client_id": "661483141271-rg292dp12vreecsvhr9iq0qj4rflina2.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -27,7 +51,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "661483141271-vhr754meas4ahnuguddbr5lsajjgddn1.apps.googleusercontent.com",
+              "client_id": "661483141271-rg292dp12vreecsvhr9iq0qj4rflina2.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
