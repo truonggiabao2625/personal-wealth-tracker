@@ -6,17 +6,11 @@ import '../../auth/data/auth_repository.dart';
 /// Mở hộp thoại xóa tài khoản. Xóa xong, router tự đưa về màn Đăng nhập.
 Future<void> showDeleteAccountDialog(BuildContext context) async {
   HapticFeedback.heavyImpact();
-  final messenger = ScaffoldMessenger.of(context);
-  final deleted = await showDialog<bool>(
+  await showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => const DeleteAccountDialog(),
   );
-  if (deleted == true) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Đã xóa tài khoản và toàn bộ dữ liệu.')),
-    );
-  }
 }
 
 /// Xóa tài khoản (yêu cầu của Google Play): cảnh báo những gì sẽ mất,
@@ -50,6 +44,9 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       setState(() => _error = 'Vui lòng nhập mật khẩu');
       return;
     }
+    // Lấy trước khi xóa: ScaffoldMessenger nằm ở gốc app nên vẫn còn
+    // sau khi router chuyển sang màn Đăng nhập.
+    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -58,9 +55,18 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       final deleted = await authRepository.deleteAccount(
         password: _hasPassword ? password : null,
       );
+      if (deleted) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Đã xóa tài khoản và toàn bộ dữ liệu.')),
+        );
+      }
       if (!mounted) return;
       if (deleted) {
-        Navigator.pop(context, true);
+        // Xóa xong, router có thể đã tự chuyển sang màn Đăng nhập và gỡ
+        // hộp thoại này. Chỉ tự đóng khi hộp thoại còn đang hiện trên cùng,
+        // nếu không sẽ đóng nhầm màn Đăng nhập và để lại màn hình đen.
+        final route = ModalRoute.of(context);
+        if (route != null && route.isCurrent) Navigator.pop(context);
       } else {
         // Người dùng đóng hộp chọn tài khoản Google: chưa xóa gì cả.
         setState(() => _loading = false);
