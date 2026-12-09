@@ -6,21 +6,16 @@ import '../../auth/data/auth_repository.dart';
 /// Mở hộp thoại xóa tài khoản. Xóa xong, router tự đưa về màn Đăng nhập.
 Future<void> showDeleteAccountDialog(BuildContext context) async {
   HapticFeedback.heavyImpact();
-  final messenger = ScaffoldMessenger.of(context);
-  final deleted = await showDialog<bool>(
+  await showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => const DeleteAccountDialog(),
   );
-  if (deleted == true) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Đã xóa tài khoản và toàn bộ dữ liệu.')),
-    );
-  }
 }
 
 /// Xóa tài khoản (yêu cầu của Google Play): cảnh báo những gì sẽ mất,
-/// bắt nhập lại mật khẩu, rồi xóa dữ liệu và tài khoản.
+/// bắt xác nhận lại (nhập mật khẩu, hoặc chọn lại tài khoản Google nếu
+/// đăng nhập bằng Google), rồi xóa dữ liệu và tài khoản.
 class DeleteAccountDialog extends StatefulWidget {
   const DeleteAccountDialog({super.key});
 
@@ -30,6 +25,9 @@ class DeleteAccountDialog extends StatefulWidget {
 
 class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
   final _passwordController = TextEditingController();
+
+  /// false nghĩa là tài khoản Google, không có mật khẩu để nhập.
+  final bool _hasPassword = authRepository.hasPassword;
   bool _obscure = true;
   bool _loading = false;
   String? _error;
@@ -42,18 +40,37 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
   Future<void> _delete() async {
     final password = _passwordController.text;
-    if (password.isEmpty) {
+    if (_hasPassword && password.isEmpty) {
       setState(() => _error = 'Vui lòng nhập mật khẩu');
       return;
     }
+    // Lấy trước khi xóa: ScaffoldMessenger nằm ở gốc app nên vẫn còn
+    // sau khi router chuyển sang màn Đăng nhập.
+    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      await authRepository.deleteAccount(password);
+      final deleted = await authRepository.deleteAccount(
+        password: _hasPassword ? password : null,
+      );
+      if (deleted) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Đã xóa tài khoản và toàn bộ dữ liệu.')),
+        );
+      }
       if (!mounted) return;
-      Navigator.pop(context, true);
+      if (deleted) {
+        // Xóa xong, router có thể đã tự chuyển sang màn Đăng nhập và gỡ
+        // hộp thoại này. Chỉ tự đóng khi hộp thoại còn đang hiện trên cùng,
+        // nếu không sẽ đóng nhầm màn Đăng nhập và để lại màn hình đen.
+        final route = ModalRoute.of(context);
+        if (route != null && route.isCurrent) Navigator.pop(context);
+      } else {
+        // Người dùng đóng hộp chọn tài khoản Google: chưa xóa gì cả.
+        setState(() => _loading = false);
+      }
     } on AuthFailure catch (e) {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
@@ -84,28 +101,43 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                 'của bạn sẽ bị xóa vĩnh viễn, không thể khôi phục.',
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: _passwordController,
-                obscureText: _obscure,
-                enabled: !_loading,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: 'Nhập mật khẩu để xác nhận',
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  errorText: _error,
-                  errorMaxLines: 3,
-                  suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
+              if (!_hasPassword) ...[
+                const Text(
+                  'Bấm "Xóa vĩnh viễn" rồi chọn lại tài khoản Google của bạn '
+                  'để xác nhận.',
                 ),
-                onSubmitted: (_) => _delete(),
-              ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _error!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.error,
+                    ),
+                  ),
+                ],
+              ] else
+                TextField(
+                  controller: _passwordController,
+                  obscureText: _obscure,
+                  enabled: !_loading,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: 'Nhập mật khẩu để xác nhận',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    errorText: _error,
+                    errorMaxLines: 3,
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  onSubmitted: (_) => _delete(),
+                ),
             ],
           ),
         ),
