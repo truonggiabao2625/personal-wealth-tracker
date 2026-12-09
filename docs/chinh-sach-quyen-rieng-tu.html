@@ -10,7 +10,7 @@
 <main>
   <header class="brand"><div class="logo">F</div><span>FinVault</span></header>
   <h1>Chính sách quyền riêng tư</h1>
-  <p class="muted">Có hiệu lực từ ngày 03/12/2026</p>
+  <p class="muted">Có hiệu lực từ ngày 09/12/2026</p>
 
   <p>Chính sách này giải thích ứng dụng <strong>FinVault</strong> (mã ứng dụng <code>io.github.truonggiabao2625.finvault</code>, sau đây gọi là “ứng dụng”) thu thập những dữ liệu nào, dùng vào việc gì, lưu ở đâu và bạn có những quyền gì với dữ liệu của mình. FinVault do nhóm sinh viên phát triển trong khuôn khổ đồ án môn Lập trình di động.</p>
 
@@ -27,7 +27,7 @@
   <h2>1. Dữ liệu chúng tôi thu thập</h2>
   <table>
     <tr><th>Loại dữ liệu</th><th>Cụ thể</th><th>Mục đích</th></tr>
-    <tr><td>Thông tin tài khoản</td><td>Họ tên, địa chỉ email, mật khẩu</td><td>Tạo tài khoản, đăng nhập, khôi phục mật khẩu. Mật khẩu do Firebase Authentication mã hóa; nhóm phát triển không xem được mật khẩu của bạn.</td></tr>
+    <tr><td>Thông tin tài khoản</td><td>Họ tên, địa chỉ email, mật khẩu. Nếu bạn chọn đăng nhập bằng Google: họ tên và địa chỉ email của tài khoản Google (ứng dụng không nhận mật khẩu Google của bạn).</td><td>Tạo tài khoản, đăng nhập, khôi phục mật khẩu. Mật khẩu do Firebase Authentication mã hóa; nhóm phát triển không xem được mật khẩu của bạn.</td></tr>
     <tr><td>Dữ liệu tài chính do bạn tự nhập</td><td>Tên, loại, giá trị và ghi chú của tài sản; giao dịch nạp/rút/điều chỉnh giá; mục tiêu tích lũy; lịch sử tổng giá trị tài sản theo ngày</td><td>Hiển thị danh sách, báo cáo, biểu đồ và gợi ý số tiền cần để dành. Đây là số liệu bạn tự khai báo, không phải thông tin tài khoản ngân hàng.</td></tr>
     <tr><td>Dữ liệu kỹ thuật</td><td>Mã định danh người dùng do Firebase tạo, thời điểm tạo tài khoản, thời điểm cập nhật dữ liệu</td><td>Gắn dữ liệu với đúng tài khoản và đồng bộ giữa các lần đăng nhập.</td></tr>
   </table>
@@ -41,6 +41,7 @@
   <p>Ứng dụng dùng các dịch vụ sau của Google để hoạt động. Các dịch vụ này xử lý dữ liệu theo chính sách riêng của Google:</p>
   <ul>
     <li><strong>Firebase Authentication</strong> – đăng nhập, quản lý tài khoản.</li>
+    <li><strong>Đăng nhập bằng Google (Google Sign-In)</strong> – chỉ dùng khi bạn chọn "Tiếp tục với Google"; ứng dụng chỉ nhận họ tên, email và mã xác thực đăng nhập, không truy cập Gmail, Drive hay dữ liệu khác của tài khoản Google.</li>
     <li><strong>Cloud Firestore</strong> – lưu dữ liệu tài sản, giao dịch, mục tiêu.</li>
     <li><strong>Google Fonts</strong> – tải phông chữ hiển thị; khi tải, Google nhận được địa chỉ IP của thiết bị như mọi yêu cầu Internet thông thường.</li>
   </ul>

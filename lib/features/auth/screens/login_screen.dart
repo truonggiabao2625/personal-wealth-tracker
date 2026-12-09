@@ -5,10 +5,11 @@ import '../data/auth_repository.dart';
 import '../validators.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/google_sign_in_button.dart';
 import '../widgets/loading_button.dart';
 import '../widgets/password_field.dart';
 
-/// CN2 – Đăng nhập bằng email và mật khẩu.
+/// CN2 – Đăng nhập bằng email và mật khẩu, hoặc bằng tài khoản Google.
 /// Đăng nhập xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -22,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _loading = false;
+  bool _googleLoading = false;
 
   @override
   void dispose() {
@@ -31,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    if (_loading || _googleLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
@@ -101,7 +103,9 @@ class _LoginScreenState extends State<LoginScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
-            onPressed: _loading ? null : () => context.push('/quen-mat-khau'),
+            onPressed: _loading || _googleLoading
+                ? null
+                : () => context.push('/quen-mat-khau'),
             child: const Text('Quên mật khẩu?'),
           ),
         ),
@@ -111,17 +115,25 @@ class _LoginScreenState extends State<LoginScreen> {
           loading: _loading,
           onPressed: _submit,
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
+        GoogleSignInSection(
+          enabled: !_loading,
+          onLoadingChanged: (value) => setState(() => _googleLoading = value),
+        ),
+        const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'Chưa có tài khoản?',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             TextButton(
-              onPressed: _loading ? null : () => context.push('/dang-ky'),
+              onPressed: _loading || _googleLoading
+                  ? null
+                  : () => context.push('/dang-ky'),
               child: const Text('Đăng ký ngay'),
             ),
           ],

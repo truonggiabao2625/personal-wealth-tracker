@@ -20,7 +20,8 @@ Future<void> showDeleteAccountDialog(BuildContext context) async {
 }
 
 /// Xóa tài khoản (yêu cầu của Google Play): cảnh báo những gì sẽ mất,
-/// bắt nhập lại mật khẩu, rồi xóa dữ liệu và tài khoản.
+/// bắt xác nhận lại (nhập mật khẩu, hoặc chọn lại tài khoản Google nếu
+/// đăng nhập bằng Google), rồi xóa dữ liệu và tài khoản.
 class DeleteAccountDialog extends StatefulWidget {
   const DeleteAccountDialog({super.key});
 
@@ -30,6 +31,9 @@ class DeleteAccountDialog extends StatefulWidget {
 
 class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
   final _passwordController = TextEditingController();
+
+  /// false nghĩa là tài khoản Google, không có mật khẩu để nhập.
+  final bool _hasPassword = authRepository.hasPassword;
   bool _obscure = true;
   bool _loading = false;
   String? _error;
@@ -42,7 +46,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
   Future<void> _delete() async {
     final password = _passwordController.text;
-    if (password.isEmpty) {
+    if (_hasPassword && password.isEmpty) {
       setState(() => _error = 'Vui lòng nhập mật khẩu');
       return;
     }
@@ -51,9 +55,16 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       _error = null;
     });
     try {
-      await authRepository.deleteAccount(password);
+      final deleted = await authRepository.deleteAccount(
+        password: _hasPassword ? password : null,
+      );
       if (!mounted) return;
-      Navigator.pop(context, true);
+      if (deleted) {
+        Navigator.pop(context, true);
+      } else {
+        // Người dùng đóng hộp chọn tài khoản Google: chưa xóa gì cả.
+        setState(() => _loading = false);
+      }
     } on AuthFailure catch (e) {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
@@ -84,28 +95,43 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                 'của bạn sẽ bị xóa vĩnh viễn, không thể khôi phục.',
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: _passwordController,
-                obscureText: _obscure,
-                enabled: !_loading,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: 'Nhập mật khẩu để xác nhận',
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  errorText: _error,
-                  errorMaxLines: 3,
-                  suffixIcon: IconButton(
-                    tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
+              if (!_hasPassword) ...[
+                const Text(
+                  'Bấm "Xóa vĩnh viễn" rồi chọn lại tài khoản Google của bạn '
+                  'để xác nhận.',
                 ),
-                onSubmitted: (_) => _delete(),
-              ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _error!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.error,
+                    ),
+                  ),
+                ],
+              ] else
+                TextField(
+                  controller: _passwordController,
+                  obscureText: _obscure,
+                  enabled: !_loading,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    labelText: 'Nhập mật khẩu để xác nhận',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    errorText: _error,
+                    errorMaxLines: 3,
+                    suffixIcon: IconButton(
+                      tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  onSubmitted: (_) => _delete(),
+                ),
             ],
           ),
         ),

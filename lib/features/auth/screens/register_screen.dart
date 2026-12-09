@@ -4,10 +4,11 @@ import '../data/auth_repository.dart';
 import '../validators.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_layout.dart';
+import '../widgets/google_sign_in_button.dart';
 import '../widgets/loading_button.dart';
 import '../widgets/password_field.dart';
 
-/// CN1 – Đăng ký tài khoản bằng email.
+/// CN1 – Đăng ký tài khoản bằng email, hoặc tạo nhanh bằng tài khoản Google.
 /// Đăng ký xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -23,6 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   bool _loading = false;
+  bool _googleLoading = false;
 
   @override
   void dispose() {
@@ -34,7 +36,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _submit() async {
-    if (_loading) return;
+    if (_loading || _googleLoading) return;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _loading = true);
@@ -62,7 +64,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const AuthHeader(
           icon: Icons.person_add_alt_1_rounded,
           title: 'Tạo tài khoản',
-          subtitle: 'Bắt đầu theo dõi tài sản tích lũy của bạn chỉ trong '
+          subtitle:
+              'Bắt đầu theo dõi tài sản tích lũy của bạn chỉ trong '
               'một phút.',
         ),
         Form(
@@ -119,6 +122,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           label: 'Tạo tài khoản',
           loading: _loading,
           onPressed: _submit,
+        ),
+        const SizedBox(height: 24),
+        GoogleSignInSection(
+          enabled: !_loading,
+          onLoadingChanged: (value) => setState(() => _googleLoading = value),
         ),
       ],
     );
