@@ -11,7 +11,9 @@ import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../auth/data/auth_repository.dart';
 import '../widgets/account_dialogs.dart';
+import '../widgets/reminder_tile.dart';
 import '../widgets/delete_account_dialog.dart';
+import '../widgets/export_tile.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
 /// Hiện đã có: thông tin người đăng nhập, giao diện sáng/tối, đổi tên,
@@ -76,6 +78,18 @@ class SettingsScreen extends StatelessWidget {
                     const Card(
                       clipBehavior: Clip.antiAlias,
                       child: _ThemeTile(),
+                    ),
+                    const SizedBox(height: 28),
+                    const _SectionTitle('Nhắc nhở'),
+                    const Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ReminderTile(),
+                    ),
+                    const SizedBox(height: 28),
+                    const _SectionTitle('Dữ liệu'),
+                    const Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ExportTile(),
                     ),
                     const SizedBox(height: 28),
                     const _SectionTitle('Thông tin'),

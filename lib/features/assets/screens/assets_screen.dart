@@ -139,6 +139,15 @@ class _AssetsScreenState extends State<AssetsScreen> {
               )
             : const Text('Tài sản'),
         actions: [
+          if (!_searching)
+            IconButton(
+              tooltip: 'Giá vàng & tỷ giá',
+              icon: const Icon(Icons.currency_exchange_rounded),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                context.push('/thi-truong');
+              },
+            ),
           IconButton(
             tooltip: _searching ? 'Đóng tìm kiếm' : 'Tìm kiếm',
             icon: Icon(
@@ -174,14 +183,17 @@ class _AssetsScreenState extends State<AssetsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          context.push('/tai-san/them');
-        },
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Thêm tài sản'),
-      ),
+      // Chưa có tài sản thì nút ở giữa màn hình đã đủ, không lặp lại.
+      floatingActionButton: all.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                context.push('/tai-san/them');
+              },
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Thêm tài sản'),
+            ),
       body: RefreshIndicator(
         onRefresh: _onRefresh,
         child: ListView(
@@ -385,8 +397,6 @@ class _AssetCard extends StatelessWidget {
                           '${formatRelativeDate(asset.updatedAt, DateTime.now())}',
                           style: theme.textTheme.bodySmall?.copyWith(color: muted),
                         ),
-                        if (profit != null && profit!.profit != 0)
-                          _ProfitLine(profit: profit!),
                       ],
                     ),
                   ),
@@ -410,6 +420,12 @@ class _AssetCard extends StatelessWidget {
                   ),
                 ],
               ),
+              // Dòng lãi/lỗ trải hết chiều ngang thẻ để chữ to vẫn đủ chỗ.
+              if (profit != null && profit!.profit != 0)
+                Padding(
+                  padding: const EdgeInsets.only(left: 2, top: 6),
+                  child: _ProfitLine(profit: profit!),
+                ),
               if (asset.note.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(

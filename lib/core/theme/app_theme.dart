@@ -196,6 +196,9 @@ class AppTheme {
         labelStyle: text.labelLarge,
         checkmarkColor: colors.primary,
         showCheckmark: false,
+        // Mặc định icon của ô đang chọn lấy màu onSecondaryContainer: trắng
+        // trên nền cam nhạt (sáng), đen trên nền nâu (tối), rất khó thấy.
+        iconTheme: IconThemeData(color: colors.onSurface, size: 18),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(

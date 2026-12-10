@@ -16,6 +16,7 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/goals/screens/goal_form_screen.dart';
 import '../../features/goals/screens/goals_screen.dart';
+import '../../features/market/screens/market_screen.dart';
 import '../../features/reports/screens/compound_calculator_screen.dart';
 import '../../features/reports/screens/reports_screen.dart';
 import '../../features/reports/screens/target_allocation_screen.dart';
@@ -61,6 +62,11 @@ final appRouter = GoRouter(
     return null;
   },
   routes: [
+    GoRoute(
+      // Giá vàng & tỷ giá: mở được từ Báo cáo và Tài sản.
+      path: '/thi-truong',
+      builder: (context, state) => const MarketScreen(),
+    ),
     GoRoute(
       path: '/dang-nhap',
       builder: (context, state) => const LoginScreen(),
