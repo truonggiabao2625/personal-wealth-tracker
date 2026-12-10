@@ -21,6 +21,7 @@ import '../../../shared/widgets/stream_view.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../widgets/report_charts.dart';
+import '../../../l10n/l10n.dart';
 
 /// Màn báo cáo: tăng trưởng tài sản, lãi/lỗ từng tài sản, thống kê theo
 /// tháng, tỷ trọng mục tiêu; lối vào máy tính lãi kép.
@@ -98,20 +99,20 @@ class _ReportsScreenState extends State<ReportsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SectionHeader(title: 'Tăng trưởng tài sản'),
+                SectionHeader(title: t.netWorthGrowth),
                 _GrowthCard(
                   history: history,
                   currentTotal: totalValue(assets),
                   now: now,
                 ),
                 const SizedBox(height: 28),
-                const SectionHeader(title: 'Lãi/lỗ theo tài sản'),
+                SectionHeader(title: t.profitByAsset),
                 _ProfitCard(items: profitByAsset(assets, transactions)),
                 const SizedBox(height: 28),
                 SectionHeader(
-                  title: 'Tỷ trọng mục tiêu',
+                  title: t.targetAllocation,
                   actionLabel:
-                      preferences.targetAllocation.isEmpty ? null : 'Sửa',
+                      preferences.targetAllocation.isEmpty ? null : t.edit,
                   onAction: () => _editTargets(preferences),
                 ),
                 _AllocationTargetCard(
@@ -123,14 +124,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   onEdit: () => _editTargets(preferences),
                 ),
                 const SizedBox(height: 28),
-                const SectionHeader(title: 'Công cụ'),
+                SectionHeader(title: t.tools),
                 Card(
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     leading: const Icon(Icons.calculate_outlined),
-                    title: const Text('Máy tính lãi kép'),
-                    subtitle: const Text(
-                      'Gửi đều mỗi tháng thì sau vài năm có bao nhiêu?',
+                    title: Text(t.compoundCalculator),
+                    subtitle: Text(
+                      t.compoundTeaser,
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -147,9 +148,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
                     leading: const Icon(Icons.currency_exchange_rounded),
-                    title: const Text('Giá vàng & tỷ giá'),
-                    subtitle: const Text(
-                      'Giá vàng SJC, DOJI, PNJ và tỷ giá Vietcombank',
+                    title: Text(t.goldAndRates),
+                    subtitle: Text(
+                      t.marketTeaser,
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -159,7 +160,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                const SectionHeader(title: 'Thống kê theo tháng'),
+                SectionHeader(title: t.monthlyStats),
                 _MonthlyCard(summaries: monthlySummaries(transactions, now)),
               ],
             ),
@@ -169,7 +170,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Báo cáo')),
+      appBar: AppBar(title: Text(t.reports)),
       body: body,
     );
   }
@@ -206,20 +207,19 @@ class _AllocationTargetCard extends StatelessWidget {
       return Card(
         child: EmptyState(
           icon: Icons.pie_chart_outline_rounded,
-          title: 'Chưa đặt tỷ trọng mục tiêu',
-          message: 'Vd. muốn giữ 40% vàng, 60% tiết kiệm. App sẽ báo khi '
-              'danh mục lệch khỏi tỷ lệ này.',
-          actionLabel: 'Đặt tỷ trọng',
+          title: t.noTargetYet,
+          message: t.noTargetHint,
+          actionLabel: t.setTarget,
           onAction: onEdit,
         ),
       );
     }
     if (drifts.isEmpty) {
-      return const Card(
+      return Card(
         child: EmptyState(
           icon: Icons.account_balance_wallet_outlined,
-          title: 'Chưa có tài sản nào',
-          message: 'Thêm tài sản để so với tỷ trọng mục tiêu.',
+          title: t.noAssetsYet,
+          message: t.addAssetsToCompare,
         ),
       );
     }
@@ -247,9 +247,8 @@ class _AllocationTargetCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     offCount > 0
-                        ? '$offCount loại tài sản đang lệch quá 5 điểm % '
-                            'so với mục tiêu. Cân nhắc cân bằng lại.'
-                        : 'Danh mục đang sát tỷ trọng mục tiêu.',
+                        ? t.driftOverFive(offCount)
+                        : t.onTarget,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: offCount > 0
                           ? colors.onTertiaryContainer
@@ -278,8 +277,7 @@ class _AllocationTargetCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Hiện ${fmt(d.currentPercent)}% · '
-                        'Mục tiêu ${d.targetPercent}%',
+                        t.currentVsTarget(fmt(d.currentPercent), d.targetPercent),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -292,8 +290,8 @@ class _AllocationTargetCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       d.diff > 0
-                          ? 'Nhiều hơn mục tiêu ${fmt(d.diff)} điểm %'
-                          : 'Ít hơn mục tiêu ${fmt(-d.diff)} điểm %',
+                          ? t.aboveTarget(fmt(d.diff))
+                          : t.belowTarget(fmt(-d.diff)),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.tertiary,
                         fontWeight: FontWeight.w700,
@@ -406,16 +404,16 @@ class _GrowthCardState extends State<_GrowthCard> {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SegmentedButton<int>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: 7, label: Text('7 ngày')),
-                ButtonSegment(value: 30, label: Text('30 ngày')),
-                ButtonSegment(value: 90, label: Text('90 ngày')),
+              segments: [
+                ButtonSegment(value: 7, label: Text(t.daysN(7))),
+                ButtonSegment(value: 30, label: Text(t.daysN(30))),
+                ButtonSegment(value: 90, label: Text(t.daysN(90))),
               ],
               selected: {_days},
               onSelectionChanged: (value) {
@@ -444,7 +442,7 @@ class _GrowthCardState extends State<_GrowthCard> {
                     child: Text(
                       '${formatSignedVnd(change)}'
                       '${rate == null ? '' : ' (${formatSignedPercent(rate)})'}'
-                      ' trong ${series.length} ngày',
+                      '${t.inDays(series.length)}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: changeColor,
                         fontWeight: FontWeight.w600,
@@ -459,8 +457,7 @@ class _GrowthCardState extends State<_GrowthCard> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
-                  'Biểu đồ sẽ hiện từ ngày thứ hai. Mỗi ngày bạn thêm hoặc '
-                  'cập nhật tài sản, app ghi lại tổng tài sản của ngày đó.',
+                  t.growthChartEmpty,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -485,7 +482,7 @@ class _GrowthCardState extends State<_GrowthCard> {
                   ),
                   const Spacer(),
                   Text(
-                    'Hôm nay',
+                    t.today,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -513,11 +510,11 @@ class _ProfitCard extends StatelessWidget {
     final appColors = AppColors.of(context);
 
     if (items.isEmpty) {
-      return const Card(
+      return Card(
         child: EmptyState(
           icon: Icons.account_balance_wallet_outlined,
-          title: 'Chưa có tài sản nào',
-          message: 'Thêm tài sản để xem lãi/lỗ của từng khoản.',
+          title: t.noAssetsYet,
+          message: t.addAssetsForProfit,
         ),
       );
     }
@@ -545,7 +542,7 @@ class _ProfitCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tổng lãi/lỗ',
+                        t.totalProfitLoss,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -570,8 +567,7 @@ class _ProfitCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
-              'Lãi/lỗ là phần giá trị tăng/giảm do cập nhật giá (vàng, '
-              'cổ phiếu, lãi tiết kiệm…), không tính tiền bạn tự nạp hoặc rút.',
+              t.profitExplain,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -586,7 +582,7 @@ class _ProfitCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              subtitle: Text('Gốc ${formatVnd(item.invested)}'),
+              subtitle: Text(t.principalShort(formatVnd(item.invested))),
               trailing: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -673,8 +669,8 @@ class _MonthlyCard extends StatelessWidget {
                 Wrap(
                   spacing: 16,
                   children: [
-                    legend(inColor, 'Tiền vào'),
-                    legend(outColor, 'Tiền ra'),
+                    legend(inColor, t.moneyIn),
+                    legend(outColor, t.moneyOut),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -682,8 +678,7 @@ class _MonthlyCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
-                      'Chưa có khoản nạp/rút nào trong 6 tháng qua. '
-                      'Biểu đồ chỉ tính tiền thật vào/ra, không tính cập nhật giá.',
+                      t.monthlyChartEmpty,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -720,7 +715,7 @@ class _MonthlyCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Tháng ${s.month.month}/${s.month.year}',
+                          t.monthYear(s.month.month, s.month.year),
                           style: theme.textTheme.titleSmall,
                         ),
                       ),
@@ -736,12 +731,12 @@ class _MonthlyCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (s.inflow == 0 && s.outflow == 0 && s.priceChange == 0)
-                    const _MonthRow(label: 'Không có giao dịch', value: '')
+                    _MonthRow(label: t.noTransactionsShort, value: '')
                   else ...[
-                    _MonthRow(label: 'Tiền vào', value: formatVnd(s.inflow)),
-                    _MonthRow(label: 'Tiền ra', value: formatVnd(s.outflow)),
+                    _MonthRow(label: t.moneyIn, value: formatVnd(s.inflow)),
+                    _MonthRow(label: t.moneyOut, value: formatVnd(s.outflow)),
                     _MonthRow(
-                      label: 'Chênh lệch giá',
+                      label: t.priceChange,
                       value: formatSignedVnd(s.priceChange),
                     ),
                   ],

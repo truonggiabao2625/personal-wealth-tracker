@@ -12,6 +12,7 @@ import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../market/widgets/gold_value_dialog.dart';
 import '../widgets/asset_type_style.dart';
+import '../../../l10n/l10n.dart';
 
 /// Thêm, sửa và xóa tài sản.
 /// Truyền [asset] để sửa; để null là thêm mới.
@@ -95,7 +96,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
       }
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, _isEdit ? 'Đã cập nhật tài sản' : 'Đã thêm tài sản');
+      showSaved(context, _isEdit ? t.assetUpdated : t.assetAdded);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -113,7 +114,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
       await assetRepository.delete(asset);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, 'Đã xóa tài sản và các giao dịch của nó');
+      showSaved(context, t.assetDeleted);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -140,11 +141,11 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEdit ? 'Sửa tài sản' : 'Thêm tài sản'),
+          title: Text(_isEdit ? t.editAsset : t.addAsset),
           actions: [
             if (_isEdit)
               IconButton(
-                tooltip: 'Xóa tài sản',
+                tooltip: t.deleteAsset,
                 icon: Icon(Icons.delete_outline_rounded,
                     color: theme.colorScheme.error),
                 onPressed: _saving ? null : _delete,
@@ -152,7 +153,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
           ],
         ),
         bottomNavigationBar: BottomSaveBar(
-          label: _isEdit ? 'Lưu thay đổi' : 'Thêm tài sản',
+          label: _isEdit ? t.saveChanges : t.addAsset,
           onSave: _save,
           loading: _saving,
         ),
@@ -166,7 +167,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Loại tài sản', style: theme.textTheme.titleSmall),
+                    Text(t.assetType, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 10),
                     // Chọn loại
                     Wrap(
@@ -191,21 +192,21 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                     const SizedBox(height: 24),
                     TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Tên tài sản',
-                        hintText: 'Vd. Tiết kiệm Vietcombank',
+                      decoration: InputDecoration(
+                        labelText: t.assetName,
+                        hintText: t.assetNameHint,
                         prefixIcon: Icon(Icons.label_outline_rounded),
                       ),
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => _markDirty(),
-                      validator: (v) => validateRequired(v, 'tên tài sản'),
+                      validator: (v) => validateRequired(v, t.assetNameLower),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _valueController,
-                      decoration: const InputDecoration(
-                        labelText: 'Giá trị hiện tại',
+                      decoration: InputDecoration(
+                        labelText: t.currentValue,
                         prefixIcon: Icon(Icons.attach_money_rounded),
                         suffixText: '₫',
                       ),
@@ -231,16 +232,16 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                         child: TextButton.icon(
                           onPressed: _fillFromGoldPrice,
                           icon: const Icon(Icons.calculate_outlined),
-                          label: const Text('Tính theo giá vàng hôm nay'),
+                          label: Text(t.useGoldPrice),
                         ),
                       ),
                     ],
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _noteController,
-                      decoration: const InputDecoration(
-                        labelText: 'Ghi chú (không bắt buộc)',
-                        hintText: 'Vd. lãi suất, kỳ hạn, số lượng',
+                      decoration: InputDecoration(
+                        labelText: t.noteOptional,
+                        hintText: t.assetNoteHint,
                         prefixIcon: Icon(Icons.notes_rounded),
                       ),
                       maxLines: 3,

@@ -14,6 +14,7 @@ import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
+import '../../../l10n/l10n.dart';
 
 /// TV2: thêm, sửa hoặc xóa giao dịch nạp/rút của một tài sản.
 /// Lưu xong, giá trị tài sản được cộng (nạp) hoặc trừ (rút) tương ứng;
@@ -140,11 +141,11 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     final amount = parseVnd(value ?? '') ?? 0;
     if (_type == TransactionType.withdraw && amount > base) {
       return base > 0
-          ? 'Chỉ rút được tối đa ${formatVnd(base)}'
-          : 'Tài sản không còn tiền để rút';
+          ? t.maxWithdraw(formatVnd(base))
+          : t.nothingToWithdraw;
     }
     if (_type == TransactionType.deposit && base + amount < 0) {
-      return 'Cần nạp ít nhất ${formatVnd(-base)} vì tài sản đã rút bớt sau đó';
+      return t.minDeposit(formatVnd(-base));
     }
     return null;
   }
@@ -168,7 +169,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       _allowPop = true;
       showSaved(
         context,
-        _isEdit ? 'Đã cập nhật giao dịch' : 'Đã thêm giao dịch',
+        _isEdit ? t.transactionUpdated : t.transactionAdded,
       );
       context.pop();
     } on DataFailure catch (e) {
@@ -185,8 +186,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     if (asset != null && assetValueAfter(asset.value, before: item) < 0) {
       showError(
         context,
-        'Không xóa được: số tiền này đã được rút ra sau đó. '
-        'Hãy xóa hoặc sửa giao dịch rút trước.',
+        t.cantDeleteWithdrawn,
       );
       return;
     }
@@ -200,7 +200,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       await transactionRepository.delete(item);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, 'Đã xóa giao dịch');
+      showSaved(context, t.transactionDeleted);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -225,11 +225,11 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEdit ? 'Sửa giao dịch' : 'Thêm giao dịch'),
+          title: Text(_isEdit ? t.editTransaction : t.addTransaction),
           actions: [
             if (_isEdit)
               IconButton(
-                tooltip: 'Xóa giao dịch',
+                tooltip: t.deleteTransaction,
                 icon: Icon(
                   Icons.delete_outline_rounded,
                   color: Theme.of(context).colorScheme.error,
@@ -239,14 +239,14 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
           ],
         ),
         bottomNavigationBar: BottomSaveBar(
-          label: 'Lưu giao dịch',
+          label: t.saveTransaction,
           onSave: _save,
           loading: _saving,
         ),
         body: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             children: [
               ResponsiveCenter(
                 maxWidth: 600,
@@ -254,16 +254,16 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SegmentedButton<TransactionType>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: TransactionType.deposit,
                           icon: Icon(Icons.south_west_rounded),
-                          label: Text('Nạp thêm'),
+                          label: Text(t.txDeposit),
                         ),
                         ButtonSegment(
                           value: TransactionType.withdraw,
                           icon: Icon(Icons.north_east_rounded),
-                          label: Text('Rút ra'),
+                          label: Text(t.txWithdraw),
                         ),
                       ],
                       selected: {_type},
@@ -279,16 +279,16 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                     DropdownButtonFormField<String>(
                       initialValue: _assetId,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Tài sản',
+                      decoration: InputDecoration(
+                        labelText: t.csvAsset,
                         prefixIcon: Icon(Icons.account_balance_wallet_outlined),
                       ),
                       hint: Text(
                         _assets == null
-                            ? 'Đang tải tài sản...'
+                            ? t.loadingAssets
                             : _assets!.isEmpty
-                            ? 'Chưa có tài sản, hãy thêm tài sản trước'
-                            : 'Chọn tài sản',
+                            ? t.noAssetsAddFirst
+                            : t.chooseAsset,
                       ),
                       // Dropdown bị khóa thì Flutter hiện disabledHint thay
                       // cho mục đang chọn.
@@ -321,13 +321,13 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                               });
                             },
                       validator: (v) =>
-                          v == null ? 'Vui lòng chọn tài sản' : null,
+                          v == null ? t.pleaseChooseAsset : null,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _amountController,
-                      decoration: const InputDecoration(
-                        labelText: 'Số tiền',
+                      decoration: InputDecoration(
+                        labelText: t.amount,
                         prefixIcon: Icon(Icons.attach_money_rounded),
                         suffixText: '₫',
                       ),
@@ -346,15 +346,15 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                     ),
                     const SizedBox(height: 16),
                     DateField(
-                      label: 'Ngày giao dịch',
+                      label: t.transactionDate,
                       value: _date,
                       onTap: _pickDate,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _noteController,
-                      decoration: const InputDecoration(
-                        labelText: 'Ghi chú (không bắt buộc)',
+                      decoration: InputDecoration(
+                        labelText: t.noteOptional,
                         prefixIcon: Icon(Icons.notes_rounded),
                       ),
                       maxLines: 2,

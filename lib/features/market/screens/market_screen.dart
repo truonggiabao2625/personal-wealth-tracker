@@ -8,6 +8,7 @@ import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/market_repository.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../../l10n/l10n.dart';
 
 /// TV4: giá vàng trong nước, vàng thế giới, tỷ giá Vietcombank và
 /// đổi nhanh ngoại tệ sang đồng.
@@ -40,7 +41,7 @@ class _MarketScreenState extends State<MarketScreen> {
     final muted = theme.colorScheme.onSurfaceVariant;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Giá vàng & tỷ giá')),
+      appBar: AppBar(title: Text(t.goldAndRates)),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
@@ -51,7 +52,7 @@ class _MarketScreenState extends State<MarketScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SectionHeader(title: 'Giá vàng (mỗi lượng)'),
+                  SectionHeader(title: t.goldPerTael),
                   FutureBuilder<GoldBoard>(
                     future: _gold,
                     builder: (context, snap) => _AsyncCard(
@@ -61,7 +62,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  const SectionHeader(title: 'Tỷ giá Vietcombank'),
+                  SectionHeader(title: t.vcbRates),
                   FutureBuilder<RateBoard>(
                     future: _rates,
                     builder: (context, snap) => _AsyncCard(
@@ -79,9 +80,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Nguồn: vang.today (giá vàng), Vietcombank (tỷ giá). '
-                    'Giá chỉ để tham khảo, có thể khác giá giao dịch thực tế. '
-                    'Kéo xuống để cập nhật.',
+                    t.marketSourceNote,
                     style: theme.textTheme.bodySmall?.copyWith(color: muted),
                   ),
                 ],
@@ -125,11 +124,11 @@ class _AsyncCard<T> extends StatelessWidget {
                 child: Text(
                   error is DataFailure
                       ? error.message
-                      : 'Chưa lấy được giá. Vui lòng thử lại.',
+                      : t.priceLoadFailed,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
-              TextButton(onPressed: onRetry, child: const Text('Thử lại')),
+              TextButton(onPressed: onRetry, child: Text(t.retry)),
             ],
           ),
         ),
@@ -150,8 +149,9 @@ class _AsyncCard<T> extends StatelessWidget {
 
 final _usd = NumberFormat('#,##0.00', 'vi_VN');
 
-String _time(DateTime? t) =>
-    t == null ? '' : 'Cập nhật ${DateFormat('HH:mm dd/MM').format(t)}';
+String _time(DateTime? time) => time == null
+    ? ''
+    : t.updatedWhen(DateFormat('HH:mm dd/MM').format(time));
 
 class _GoldCard extends StatelessWidget {
   const _GoldCard({required this.board});
@@ -178,14 +178,14 @@ class _GoldCard extends StatelessWidget {
                 SizedBox(
                   width: 104,
                   child: Text(
-                    'Mua vào',
+                    t.buyPrice,
                     textAlign: TextAlign.end,
                     style: label,
                   ),
                 ),
                 SizedBox(
                   width: 104,
-                  child: Text('Bán ra', textAlign: TextAlign.end, style: label),
+                  child: Text(t.sellPrice, textAlign: TextAlign.end, style: label),
                 ),
               ],
             ),
@@ -197,7 +197,7 @@ class _GoldCard extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(g.name, style: theme.textTheme.titleSmall),
+                    child: Text(goldName(g), style: theme.textTheme.titleSmall),
                   ),
                   _PriceCell(formatThousands(g.buy)),
                   _PriceCell(formatThousands(g.sell), strong: true),
@@ -216,7 +216,7 @@ class _GoldCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Vàng thế giới',
+                          t.worldGold,
                           style: theme.textTheme.titleSmall,
                         ),
                         Text('USD/ounce', style: label),
@@ -283,11 +283,11 @@ class _RatesCard extends StatelessWidget {
                 Expanded(child: Text(_time(board.updatedAt), style: label)),
                 SizedBox(
                   width: 104,
-                  child: Text('Mua CK', textAlign: TextAlign.end, style: label),
+                  child: Text(t.transferBuy, textAlign: TextAlign.end, style: label),
                 ),
                 SizedBox(
                   width: 104,
-                  child: Text('Bán ra', textAlign: TextAlign.end, style: label),
+                  child: Text(t.sellPrice, textAlign: TextAlign.end, style: label),
                 ),
               ],
             ),
@@ -303,7 +303,7 @@ class _RatesCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(r.code, style: theme.textTheme.titleSmall),
-                        Text(r.name, style: label),
+                        Text(currencyName(r), style: label),
                       ],
                     ),
                   ),
@@ -357,14 +357,14 @@ class _ConverterCardState extends State<_ConverterCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Đổi ngoại tệ', style: theme.textTheme.titleSmall),
+            Text(t.currencyConverter, style: theme.textTheme.titleSmall),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _amount,
-                    decoration: const InputDecoration(labelText: 'Số tiền'),
+                    decoration: InputDecoration(labelText: t.amount),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -379,7 +379,7 @@ class _ConverterCardState extends State<_ConverterCard> {
                   width: 120,
                   child: DropdownButtonFormField<String>(
                     initialValue: rate.code,
-                    decoration: const InputDecoration(labelText: 'Loại'),
+                    decoration: InputDecoration(labelText: t.currency),
                     items: [
                       for (final r in widget.rates)
                         DropdownMenuItem(value: r.code, child: Text(r.code)),
@@ -391,7 +391,7 @@ class _ConverterCardState extends State<_ConverterCard> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Bằng khoảng',
+              t.approximately,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

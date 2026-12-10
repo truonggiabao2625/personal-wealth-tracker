@@ -1,25 +1,44 @@
+import '../../l10n/l10n.dart';
 import 'asset.dart';
 
 /// Giao diện người dùng chọn.
 enum ThemePreference {
-  system('Theo điện thoại'),
-  light('Sáng'),
-  dark('Tối');
+  system,
+  light,
+  dark;
 
-  const ThemePreference(this.label);
+  String get label => switch (this) {
+    ThemePreference.system => t.themeSystem,
+    ThemePreference.light => t.themeLight,
+    ThemePreference.dark => t.themeDark,
+  };
+}
 
-  final String label;
+/// Ngôn ngữ người dùng chọn.
+enum AppLanguage {
+  system,
+  vi,
+  en;
+
+  /// Tên ngôn ngữ viết bằng chính ngôn ngữ đó, để ai cũng đọc được.
+  String get label => switch (this) {
+    AppLanguage.system => t.languageSystem,
+    AppLanguage.vi => 'Tiếng Việt',
+    AppLanguage.en => 'English',
+  };
 }
 
 /// Cài đặt riêng của người dùng, lưu tại `users/{uid}/settings/preferences`.
 class UserPreferences {
   const UserPreferences({
     this.theme = ThemePreference.system,
+    this.language = AppLanguage.system,
     this.targetAllocation = const {},
     this.reminder,
   });
 
   final ThemePreference theme;
+  final AppLanguage language;
 
   /// Tỷ trọng mong muốn của từng loại tài sản, tính bằng % (tổng 100).
   /// Rỗng là chưa đặt.
@@ -45,6 +64,9 @@ class UserPreferences {
       theme:
           ThemePreference.values.asNameMap()[map['theme']] ??
           ThemePreference.system,
+      language:
+          AppLanguage.values.asNameMap()[map['language']] ??
+          AppLanguage.system,
       targetAllocation: targets,
       reminder: MonthlyReminder.fromMap(map['reminder']),
     );
@@ -78,9 +100,10 @@ class MonthlyReminder {
   Map<String, dynamic> toMap() => {'day': day, 'hour': hour, 'minute': minute};
 
   /// Vd. "Ngày 5 hằng tháng, 20:00".
-  String get label =>
-      'Ngày $day hằng tháng, '
-      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  String get label => t.reminderLabel(
+    day,
+    '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}',
+  );
 
   /// Lần nhắc kế tiếp sau [now] (cùng múi giờ với [now]).
   DateTime nextAfter(DateTime now) {

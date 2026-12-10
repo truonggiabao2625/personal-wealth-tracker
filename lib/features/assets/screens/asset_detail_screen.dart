@@ -19,6 +19,7 @@ import '../../../shared/widgets/skeleton.dart';
 import '../../reports/widgets/report_charts.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 import '../widgets/asset_type_style.dart';
+import '../../../l10n/l10n.dart';
 
 /// Chi tiết một tài sản: giá trị, lãi/lỗ, biểu đồ giá trị qua các lần
 /// thay đổi và toàn bộ giao dịch của riêng tài sản này.
@@ -120,7 +121,7 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
                         onPressed: () =>
                             _addTransaction(TransactionType.deposit),
                         icon: const Icon(Icons.south_west_rounded),
-                        label: const Text('Nạp thêm'),
+                        label: Text(t.txDeposit),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -130,24 +131,23 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
                             ? () => _addTransaction(TransactionType.withdraw)
                             : null,
                         icon: const Icon(Icons.north_east_rounded),
-                        label: const Text('Rút ra'),
+                        label: Text(t.txWithdraw),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 28),
-                const SectionHeader(title: 'Giá trị qua các lần thay đổi'),
+                SectionHeader(title: t.valueHistory),
                 _HistoryCard(points: assetValueHistory(asset, transactions)),
                 const SizedBox(height: 28),
-                SectionHeader(title: 'Giao dịch (${transactions.length})'),
+                SectionHeader(title: t.transactionsCount(transactions.length)),
                 if (transactions.isEmpty)
-                  const Card(
+                  Card(
                     child: EmptyState(
                       icon: Icons.receipt_long_outlined,
-                      title: 'Chưa có giao dịch nào',
+                      title: t.noTransactionsYet,
                       message:
-                          'Nạp thêm, rút ra hoặc sửa giá trị tài sản '
-                          'sẽ được ghi lại ở đây.',
+                          t.assetNoTxHint,
                     ),
                   )
                 else
@@ -174,7 +174,7 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
         title: Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            tooltip: 'Sửa tài sản',
+            tooltip: t.editAsset,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
               HapticFeedback.selectionClick();
@@ -243,7 +243,12 @@ class _HeaderCard extends StatelessWidget {
                     children: [
                       Text(asset.type.label, style: theme.textTheme.titleSmall),
                       Text(
-                        'Cập nhật ${formatRelativeDate(asset.updatedAt, DateTime.now()).toLowerCase()}',
+                        t.updatedWhen(
+                          formatRelativeDate(
+                            asset.updatedAt,
+                            DateTime.now(),
+                          ).toLowerCase(),
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: muted,
                         ),
@@ -255,7 +260,7 @@ class _HeaderCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Giá trị hiện tại',
+              t.currentValue,
               style: theme.textTheme.labelMedium?.copyWith(color: muted),
             ),
             FittedBox(
@@ -269,10 +274,10 @@ class _HeaderCard extends StatelessWidget {
             const SizedBox(height: 14),
             Row(
               children: [
-                stat('Tiền gốc', formatVnd(profit.invested)),
+                stat(t.principal, formatVnd(profit.invested)),
                 const SizedBox(width: 12),
                 stat(
-                  'Lãi/lỗ',
+                  t.profitLoss,
                   '${formatSignedVnd(profit.profit)}'
                       '${rate == null ? '' : ' (${formatSignedPercent(rate)})'}',
                   profit.profit == 0 ? null : profitColor,
@@ -314,8 +319,7 @@ class _HistoryCard extends StatelessWidget {
             ? Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
-                  'Biểu đồ sẽ hiện khi tài sản có giao dịch hoặc được '
-                  'cập nhật giá trị.',
+                  t.assetChartEmpty,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -336,7 +340,7 @@ class _HistoryCard extends StatelessWidget {
                     children: [
                       Text(formatDate(points.first.date), style: labelStyle),
                       const Spacer(),
-                      Text('Hiện tại', style: labelStyle),
+                      Text(t.now, style: labelStyle),
                     ],
                   ),
                 ],

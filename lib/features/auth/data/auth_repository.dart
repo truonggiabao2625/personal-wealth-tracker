@@ -4,6 +4,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/user_data_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Lỗi tài khoản đã được dịch sang tiếng Việt để hiện cho người dùng.
 class AuthFailure implements Exception {
@@ -119,8 +120,8 @@ class AuthRepository {
       });
     } on FirebaseException {
       // Tài khoản đã tạo xong, chỉ hồ sơ chưa lưu được.
-      throw const AuthFailure(
-        'Đã tạo tài khoản nhưng chưa lưu được hồ sơ. Vui lòng thử lại sau.',
+      throw AuthFailure(
+        t.errProfileNotSaved,
       );
     }
   }
@@ -128,7 +129,7 @@ class AuthRepository {
   /// Gửi thư đặt lại mật khẩu (thư viết bằng tiếng Việt).
   Future<void> sendPasswordReset(String email) async {
     try {
-      await _auth.setLanguageCode('vi');
+      await _auth.setLanguageCode(t.localeName);
       await _auth.sendPasswordResetEmail(email: email.trim());
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(_messageFor(e.code));
@@ -139,8 +140,8 @@ class AuthRepository {
   Future<void> updateDisplayName(String name) async {
     final user = _auth.currentUser;
     if (user == null) {
-      throw const AuthFailure(
-        'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+      throw AuthFailure(
+        t.errSessionExpired,
       );
     }
     final trimmed = name.trim();
@@ -171,8 +172,8 @@ class AuthRepository {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
-      throw const AuthFailure(
-        'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+      throw AuthFailure(
+        t.errSessionExpired,
       );
     }
     try {
@@ -181,7 +182,7 @@ class AuthRepository {
       );
     } on FirebaseAuthException catch (e) {
       if (e.code == 'invalid-credential' || e.code == 'wrong-password') {
-        throw const AuthFailure('Mật khẩu hiện tại không đúng.');
+        throw AuthFailure(t.errCurrentPasswordWrong);
       }
       throw AuthFailure(_messageFor(e.code));
     }
@@ -219,8 +220,8 @@ class AuthRepository {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
-      throw const AuthFailure(
-        'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+      throw AuthFailure(
+        t.errSessionExpired,
       );
     }
 
@@ -242,11 +243,11 @@ class AuthRepository {
     } on FirebaseAuthException catch (e) {
       if (password != null &&
           (e.code == 'invalid-credential' || e.code == 'wrong-password')) {
-        throw const AuthFailure('Mật khẩu không đúng.');
+        throw AuthFailure(t.errPasswordWrong);
       }
       if (e.code == 'user-mismatch') {
-        throw const AuthFailure(
-          'Tài khoản Google vừa chọn không phải tài khoản đang đăng nhập.',
+        throw AuthFailure(
+          t.errGoogleAccountMismatch,
         );
       }
       throw AuthFailure(_messageFor(e.code));
@@ -271,43 +272,42 @@ class AuthRepository {
     switch (code) {
       case GoogleSignInExceptionCode.clientConfigurationError:
       case GoogleSignInExceptionCode.providerConfigurationError:
-        return 'Đăng nhập Google chưa được cấu hình cho ứng dụng này.';
+        return t.errGoogleNotConfigured;
       case GoogleSignInExceptionCode.interrupted:
-        return 'Đăng nhập Google bị gián đoạn. Vui lòng thử lại.';
+        return t.errGoogleInterrupted;
       case GoogleSignInExceptionCode.uiUnavailable:
-        return 'Không mở được hộp chọn tài khoản Google trên máy này.';
+        return t.errGooglePickerUnavailable;
       default:
-        return 'Không đăng nhập được bằng Google. Vui lòng thử lại.';
+        return t.errGoogleFailed;
     }
   }
 
   String _messageFor(String code) {
     switch (code) {
       case 'invalid-email':
-        return 'Email không hợp lệ.';
+        return t.errEmailInvalid;
       case 'invalid-credential':
       case 'wrong-password':
       case 'user-not-found':
-        return 'Email hoặc mật khẩu không đúng.';
+        return t.errWrongCredentials;
       case 'email-already-in-use':
-        return 'Email này đã được đăng ký.';
+        return t.errEmailInUse;
       case 'weak-password':
-        return 'Mật khẩu quá yếu, cần ít nhất 6 ký tự.';
+        return t.errWeakPassword;
       case 'too-many-requests':
-        return 'Bạn thử quá nhiều lần. Vui lòng đợi một lúc rồi thử lại.';
+        return t.errTooManyRequests;
       case 'requires-recent-login':
-        return 'Vui lòng đăng xuất, đăng nhập lại rồi thử lần nữa.';
+        return t.errRequiresRecentLogin;
       case 'network-request-failed':
-        return 'Không có kết nối mạng. Kiểm tra Internet rồi thử lại.';
+        return t.errNoNetwork;
       case 'user-disabled':
-        return 'Tài khoản này đã bị khóa.';
+        return t.errUserDisabled;
       case 'operation-not-allowed':
-        return 'Cách đăng nhập này chưa được bật. Vui lòng liên hệ hỗ trợ.';
+        return t.errProviderDisabled;
       case 'account-exists-with-different-credential':
-        return 'Email này đã đăng ký bằng mật khẩu. '
-            'Hãy đăng nhập bằng email và mật khẩu.';
+        return t.errUseEmailPassword;
       default:
-        return 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+        return t.errGeneric;
     }
   }
 }

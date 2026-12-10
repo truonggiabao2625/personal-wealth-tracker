@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/market.dart';
 import 'firestore_helpers.dart';
+import '../../l10n/l10n.dart';
 
 /// Lấy giá vàng (vang.today) và tỷ giá (Vietcombank) qua Internet.
 /// Kết quả được giữ 5 phút để không gọi lại liên tục
@@ -41,7 +42,7 @@ class MarketRepository {
     try {
       return parse(body);
     } on FormatException {
-      throw const DataFailure('Dữ liệu giá nhận về không đọc được.');
+      throw DataFailure(t.errPriceUnreadable);
     }
   }
 
@@ -53,22 +54,22 @@ class MarketRepository {
           .get(Uri.parse(url))
           .timeout(const Duration(seconds: 12));
       if (res.statusCode != 200) {
-        throw const DataFailure(
-          'Nguồn giá đang bận. Vui lòng thử lại sau ít phút.',
+        throw DataFailure(
+          t.errPriceBusy,
         );
       }
       return res.body;
     } on TimeoutException {
-      throw const DataFailure(
-        'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.',
+      throw DataFailure(
+        t.errNoConnection,
       );
     } on SocketException {
-      throw const DataFailure(
-        'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.',
+      throw DataFailure(
+        t.errNoConnection,
       );
     } on http.ClientException {
-      throw const DataFailure(
-        'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.',
+      throw DataFailure(
+        t.errNoConnection,
       );
     }
   }

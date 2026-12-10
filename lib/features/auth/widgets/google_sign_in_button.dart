@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/auth_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Khối "hoặc" + nút "Tiếp tục với Google", dùng chung cho màn
 /// Đăng nhập và Đăng ký. Đăng nhập xong router tự chuyển về Tổng quan.
@@ -57,7 +58,7 @@ class _GoogleSignInSectionState extends State<GoogleSignInSection> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                'hoặc',
+                t.or,
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
             ),
@@ -75,7 +76,7 @@ class _GoogleSignInSectionState extends State<GoogleSignInSection> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.g_mobiledata_rounded, size: 28),
-          label: const Text('Tiếp tục với Google'),
+          label: Text(t.continueWithGoogle),
         ),
       ],
     );

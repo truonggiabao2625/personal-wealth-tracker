@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../l10n/l10n.dart';
 
 /// Giá một loại vàng trong nước, tính bằng đồng cho mỗi lượng (10 chỉ).
 class GoldPrice {
@@ -48,6 +49,29 @@ const goldNames = {
   'PQHNVM': 'PNJ',
   'BTSJC': 'Bảo Tín Minh Châu (SJC)',
   'BT9999NTT': 'Bảo Tín Minh Châu 9999',
+};
+
+/// Tên loại vàng theo ngôn ngữ đang dùng; tên thương hiệu giữ nguyên.
+String goldName(GoldPrice gold) => switch (gold.code) {
+  'SJL1L10' => t.goldSjcBar,
+  'SJ9999' => t.goldSjcRing,
+  'DOHCML' => t.goldDojiHcm,
+  'DOHNL' => t.goldDojiHn,
+  _ => gold.name,
+};
+
+/// Tên ngoại tệ theo ngôn ngữ đang dùng.
+String currencyName(ExchangeRate rate) => switch (rate.code) {
+  'USD' => t.curUSD,
+  'EUR' => t.curEUR,
+  'JPY' => t.curJPY,
+  'CNY' => t.curCNY,
+  'KRW' => t.curKRW,
+  'GBP' => t.curGBP,
+  'AUD' => t.curAUD,
+  'SGD' => t.curSGD,
+  'THB' => t.curTHB,
+  _ => rate.name,
 };
 
 /// Đọc JSON từ `https://www.vang.today/api/prices`.

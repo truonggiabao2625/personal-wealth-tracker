@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 
 /// Khung chờ lúc đang tải: các khối xám có hình giống nội dung thật,
 /// nhấp nháy nhẹ. Dùng thay vòng xoay để màn hình không bị trống trơn.
@@ -44,7 +45,7 @@ class _SkeletonListState extends State<SkeletonList>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Semantics(
-      label: 'Đang tải',
+      label: t.loading,
       child: ExcludeSemantics(
         child: FadeTransition(
           opacity: Tween(

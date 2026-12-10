@@ -1,19 +1,26 @@
 import 'model_utils.dart';
+import '../../l10n/l10n.dart';
 
 /// Loại tài sản, dùng để phân loại tài sản.
 enum AssetType {
-  cash('Tiền mặt'),
-  savings('Tiết kiệm'),
-  gold('Vàng'),
-  stock('Chứng khoán'),
-  crypto('Tiền số'),
-  realEstate('Bất động sản'),
-  other('Khác');
+  cash,
+  savings,
+  gold,
+  stock,
+  crypto,
+  realEstate,
+  other;
 
-  const AssetType(this.label);
-
-  /// Tên hiển thị tiếng Việt.
-  final String label;
+  /// Tên hiển thị theo ngôn ngữ đang dùng.
+  String get label => switch (this) {
+    AssetType.cash => t.assetType_cash,
+    AssetType.savings => t.assetType_savings,
+    AssetType.gold => t.assetType_gold,
+    AssetType.stock => t.assetType_stock,
+    AssetType.crypto => t.assetType_crypto,
+    AssetType.realEstate => t.assetType_realEstate,
+    AssetType.other => t.assetType_other,
+  };
 }
 
 /// Một khoản tài sản tích lũy. Giá trị tính bằng đồng (VND), số nguyên.

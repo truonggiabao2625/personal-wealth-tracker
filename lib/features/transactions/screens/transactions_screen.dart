@@ -10,6 +10,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/stream_view.dart';
 import '../widgets/transaction_tile.dart';
+import '../../../l10n/l10n.dart';
 
 /// TV2: lịch sử giao dịch nạp/rút, nhóm theo ngày, lọc theo loại.
 /// Dữ liệu đọc từ Firestore `users/{uid}/transactions`, mới nhất lên đầu.
@@ -35,7 +36,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     return StreamView<List<AssetTransaction>>(
       stream: _stream,
-      title: 'Lịch sử giao dịch',
+      title: t.transactionHistory,
       builder: _buildLoaded,
     );
   }
@@ -79,14 +80,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final netMonth = monthIn - monthOut;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Lịch sử giao dịch')),
+      appBar: AppBar(title: Text(t.transactionHistory)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           HapticFeedback.lightImpact();
           context.push('/tong-quan/giao-dich/them');
         },
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Thêm giao dịch'),
+        label: Text(t.addTransaction),
       ),
       body: RefreshIndicator(
         onRefresh: _onRefresh,
@@ -102,7 +103,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     children: [
                       Expanded(
                         child: _FlowCard(
-                          label: 'Tiền vào tháng này',
+                          label: t.moneyInThisMonth,
                           amount: monthIn,
                           color: appColors.gain,
                           icon: Icons.south_west_rounded,
@@ -111,7 +112,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _FlowCard(
-                          label: 'Tiền ra tháng này',
+                          label: t.moneyOutThisMonth,
                           amount: monthOut,
                           color: appColors.loss,
                           icon: Icons.north_east_rounded,
@@ -139,7 +140,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Chênh lệch tháng này',
+                            t.netThisMonth,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -163,7 +164,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     child: Row(
                       children: [
                         ChoiceChip(
-                          label: Text('Tất cả (${all.length})'),
+                          label: Text(t.allCount(all.length)),
                           selected: _filter == null,
                           onSelected: (_) {
                             HapticFeedback.selectionClick();
@@ -177,7 +178,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             size: 18,
                             color: appColors.gain,
                           ),
-                          label: Text('Nạp thêm ($depositCount)'),
+                          label: Text('${t.txDeposit} ($depositCount)'),
                           selected: _filter == TransactionType.deposit,
                           onSelected: (_) {
                             HapticFeedback.selectionClick();
@@ -191,7 +192,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             size: 18,
                             color: appColors.loss,
                           ),
-                          label: Text('Rút ra ($withdrawCount)'),
+                          label: Text('${t.txWithdraw} ($withdrawCount)'),
                           selected: _filter == TransactionType.withdraw,
                           onSelected: (_) {
                             HapticFeedback.selectionClick();
@@ -206,7 +207,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               size: 18,
                               color: theme.colorScheme.primary,
                             ),
-                            label: Text('Điều chỉnh giá ($adjustCount)'),
+                            label: Text('${t.txAdjust} ($adjustCount)'),
                             selected: _filter == TransactionType.adjust,
                             onSelected: (_) {
                               HapticFeedback.selectionClick();
@@ -224,12 +225,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       padding: const EdgeInsets.only(top: 16),
                       child: EmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: 'Chưa có giao dịch phù hợp',
+                        title: t.noMatchingTransactions,
                         message: _filter == null
-                            ? 'Bấm "Thêm giao dịch" để ghi lại dòng tiền.'
-                            : 'Chưa có giao dịch thuộc mục này.',
+                            ? t.noTxHint
+                            : t.noTxInFilter,
                         actionLabel:
-                            _filter == null ? 'Thêm giao dịch' : 'Xem tất cả',
+                            _filter == null ? t.addTransaction : t.viewAll,
                         onAction: _filter == null
                             ? () => context.push('/tong-quan/giao-dich/them')
                             : () => setState(() => _filter = null),

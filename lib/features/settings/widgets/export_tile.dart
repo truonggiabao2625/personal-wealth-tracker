@@ -12,6 +12,7 @@ import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/goal_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
+import '../../../l10n/l10n.dart';
 
 /// Xuất tài sản, giao dịch và mục tiêu ra 3 file CSV rồi mở bảng chia sẻ
 /// của điện thoại (lưu vào Drive, gửi Zalo, Gmail...).
@@ -36,7 +37,7 @@ class _ExportTileState extends State<ExportTile> {
         goalRepository.watchAll().first,
       ).wait.timeout(const Duration(seconds: 15));
       if (assets.isEmpty && transactions.isEmpty && goals.isEmpty) {
-        if (mounted) showError(context, 'Chưa có dữ liệu nào để xuất.');
+        if (mounted) showError(context, t.exportNoData);
         return;
       }
       final stamp = DateFormat('yyyyMMdd').format(DateTime.now());
@@ -44,16 +45,16 @@ class _ExportTileState extends State<ExportTile> {
           XFile.fromData(utf8.encode(content), mimeType: 'text/csv');
       await SharePlus.instance.share(
         ShareParams(
-          subject: 'Dữ liệu FinVault $stamp',
+          subject: t.exportSubject(stamp),
           files: [
             csv(assetsCsv(assets)),
             csv(transactionsCsv(transactions)),
             csv(goalsCsv(linkGoalsToAssets(goals, assets))),
           ],
           fileNameOverrides: [
-            'finvault_tai_san_$stamp.csv',
-            'finvault_giao_dich_$stamp.csv',
-            'finvault_muc_tieu_$stamp.csv',
+            '${t.exportFileAssets}_$stamp.csv',
+            '${t.exportFileTransactions}_$stamp.csv',
+            '${t.exportFileGoals}_$stamp.csv',
           ],
           sharePositionOrigin: box == null
               ? null
@@ -64,7 +65,7 @@ class _ExportTileState extends State<ExportTile> {
       if (mounted) showError(context, e.message);
     } catch (_) {
       if (mounted) {
-        showError(context, 'Chưa xuất được dữ liệu. Vui lòng thử lại.');
+        showError(context, t.exportFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -75,8 +76,8 @@ class _ExportTileState extends State<ExportTile> {
   Widget build(BuildContext context) {
     return ListTile(
       leading: const Icon(Icons.file_download_outlined),
-      title: const Text('Xuất dữ liệu ra CSV'),
-      subtitle: const Text('Tài sản, giao dịch, mục tiêu'),
+      title: Text(t.exportTitle),
+      subtitle: Text(t.exportSubtitle),
       trailing: _busy
           ? const SizedBox(
               width: 20,

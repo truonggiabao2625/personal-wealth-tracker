@@ -26,6 +26,7 @@ import '../../assets/widgets/asset_type_style.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../goals/widgets/goal_progress_bar.dart';
 import '../../transactions/widgets/transaction_tile.dart';
+import '../../../l10n/l10n.dart';
 
 /// TV3: dashboard tài sản ròng, biểu đồ, báo cáo.
 /// Dữ liệu lấy từ Firestore: tài sản, giao dịch và mục tiêu của người dùng.
@@ -112,19 +113,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nhắc nhở tích lũy', style: theme.textTheme.titleLarge),
+                Text(t.savingsReminders, style: theme.textTheme.titleLarge),
                 const SizedBox(height: 4),
                 Text(
-                  'Theo dõi tiến độ mục tiêu và dòng tiền tháng này.',
+                  t.remindersSubtitle,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
                 if (activeGoals.isEmpty)
-                  const EmptyState(
-                    icon: Icons.notifications_none_rounded,
-                    title: 'Không có nhắc nhở mới',
-                    message: 'Chưa có mục tiêu nào đang thực hiện.',
+                  // Column căn trái nên phải cho rộng hết khung thì khối
+                  // mới nằm giữa.
+                  SizedBox(
+                    width: double.infinity,
+                    child: EmptyState(
+                      icon: Icons.notifications_none_rounded,
+                      title: t.noNewReminders,
+                      message: t.noActiveGoals,
+                    ),
                   )
                 else
                   Card(
@@ -137,16 +143,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
+                const SizedBox(height: 12),
+                // Rộng hết khung để cân với khối căn giữa phía trên.
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.pop(sheetContext);
                       context.go('/cai-dat');
                     },
                     icon: const Icon(Icons.notifications_active_outlined),
-                    label: const Text('Đặt lịch nhắc hằng tháng'),
+                    label: Text(t.setMonthlyReminder),
                   ),
                 ),
               ],
@@ -209,7 +216,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 14),
                     const _QuickActionsRow(),
                     const SizedBox(height: 28),
-                    const SectionHeader(title: 'Phân bổ tài sản'),
+                    SectionHeader(title: t.allocation),
                     _DriftWarning(
                       offCount: allocationDrift(
                         assets,
@@ -219,17 +226,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _AllocationCard(assets: assets),
                     const SizedBox(height: 28),
                     SectionHeader(
-                      title: 'Mục tiêu đang thực hiện',
-                      actionLabel: 'Xem tất cả',
+                      title: t.goalsInProgress,
+                      actionLabel: t.viewAll,
                       onAction: () => context.go('/muc-tieu'),
                     ),
                     if (goals.isEmpty)
                       Card(
                         child: EmptyState(
                           icon: Icons.flag_outlined,
-                          title: 'Chưa có mục tiêu đang chạy',
-                          message: 'Đặt mục tiêu mới để theo dõi mỗi tháng.',
-                          actionLabel: 'Thêm mục tiêu',
+                          title: t.noRunningGoals,
+                          message: t.noRunningGoalsHint,
+                          actionLabel: t.addGoal,
                           onAction: () => context.push('/muc-tieu/them'),
                         ),
                       )
@@ -250,17 +257,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     const SizedBox(height: 28),
                     SectionHeader(
-                      title: 'Giao dịch gần đây',
-                      actionLabel: 'Xem tất cả',
+                      title: t.recentTransactions,
+                      actionLabel: t.viewAll,
                       onAction: () => context.push('/tong-quan/giao-dich'),
                     ),
                     if (recent.isEmpty)
                       Card(
                         child: EmptyState(
                           icon: Icons.receipt_long_outlined,
-                          title: 'Chưa có giao dịch nào',
-                          message: 'Ghi lại lần nạp hoặc rút tiền đầu tiên.',
-                          actionLabel: 'Thêm giao dịch',
+                          title: t.noTransactionsYet,
+                          message: t.firstTxHint,
+                          actionLabel: t.addTransaction,
                           onAction: () =>
                               context.push('/tong-quan/giao-dich/them'),
                         ),
@@ -311,10 +318,10 @@ class _ReminderTile extends StatelessWidget {
       title: Text(goal.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         goal.isOverdue(now)
-            ? 'Đã quá hạn · còn thiếu ${formatVnd(goal.remaining)}'
+            ? t.overdueShort(formatVnd(goal.remaining))
             : perMonth == null
-            ? 'Còn thiếu ${formatVnd(goal.remaining)}'
-            : 'Nên để dành ${formatVnd(perMonth)}/tháng',
+            ? t.missingAmount(formatVnd(goal.remaining))
+            : t.shouldSaveMonthly(formatVnd(perMonth)),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -341,9 +348,9 @@ class _Greeting extends StatelessWidget {
   final VoidCallback onOpenNotifications;
 
   String _greetingText(int hour) {
-    if (hour < 12) return 'Chào buổi sáng,';
-    if (hour < 18) return 'Chào buổi chiều,';
-    return 'Chào buổi tối,';
+    if (hour < 12) return t.goodMorning;
+    if (hour < 18) return t.goodAfternoon;
+    return t.goodEvening;
   }
 
   @override
@@ -368,7 +375,7 @@ class _Greeting extends StatelessWidget {
                 builder: (context, snapshot) {
                   final name = snapshot.data?.displayName?.trim() ?? '';
                   return Text(
-                    name.isNotEmpty ? name : 'bạn',
+                    name.isNotEmpty ? name : t.there,
                     style: theme.textTheme.headlineSmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -383,7 +390,7 @@ class _Greeting extends StatelessWidget {
           smallSize: 8,
           backgroundColor: theme.colorScheme.primary,
           child: IconButton.filledTonal(
-            tooltip: 'Nhắc nhở & thông báo',
+            tooltip: t.remindersTooltip,
             onPressed: onOpenNotifications,
             icon: const Icon(Icons.notifications_none_rounded),
           ),
@@ -425,8 +432,9 @@ class _NetWorthCardState extends State<_NetWorthCard> {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final amountStyle = theme.textTheme.headlineLarge
         ?.copyWith(color: onCard, fontWeight: FontWeight.w800);
-    final flowText =
-        '${flow >= 0 ? '+' : '−'}${formatVnd(flow.abs())} tháng này';
+    final flowText = t.flowThisMonth(
+      '${flow >= 0 ? '+' : '−'}${formatVnd(flow.abs())}',
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 12, 20),
@@ -444,12 +452,12 @@ class _NetWorthCardState extends State<_NetWorthCard> {
           Row(
             children: [
               Text(
-                'Tổng tài sản',
+                t.netWorth,
                 style: theme.textTheme.titleSmall?.copyWith(color: onCard),
               ),
               const Spacer(),
               IconButton(
-                tooltip: _hidden ? 'Hiện số tiền' : 'Ẩn số tiền',
+                tooltip: _hidden ? t.showAmounts : t.hideAmounts,
                 color: onCard,
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -510,11 +518,11 @@ class _NetWorthCardState extends State<_NetWorthCard> {
                 icon: flow >= 0
                     ? Icons.trending_up_rounded
                     : Icons.trending_down_rounded,
-                text: _hidden ? '••• tháng này' : flowText,
+                text: _hidden ? t.flowThisMonth('•••') : flowText,
               ),
               _Pill(
                 icon: Icons.account_balance_wallet_outlined,
-                text: '${widget.assetCount} tài sản',
+                text: t.assetCount(widget.assetCount),
               ),
             ],
           ),
@@ -535,7 +543,7 @@ class _QuickActionsRow extends StatelessWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.swap_vert_rounded,
-            label: 'Giao dịch',
+            label: t.quickTransaction,
             onTap: () => context.push('/tong-quan/giao-dich/them'),
           ),
         ),
@@ -543,7 +551,7 @@ class _QuickActionsRow extends StatelessWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.add_card_rounded,
-            label: 'Tài sản',
+            label: t.navAssets,
             onTap: () => context.push('/tai-san/them'),
           ),
         ),
@@ -551,7 +559,7 @@ class _QuickActionsRow extends StatelessWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.flag_outlined,
-            label: 'Mục tiêu',
+            label: t.navGoals,
             onTap: () => context.push('/muc-tieu/them'),
           ),
         ),
@@ -559,7 +567,7 @@ class _QuickActionsRow extends StatelessWidget {
         Expanded(
           child: _QuickActionButton(
             icon: Icons.insights_rounded,
-            label: 'Báo cáo',
+            label: t.reports,
             onTap: () => context.push('/tong-quan/bao-cao'),
           ),
         ),
@@ -634,9 +642,10 @@ class _Sparkline extends StatelessWidget {
     final change = values.last - values.first;
     return Semantics(
       label: change == 0
-          ? 'Tổng tài sản không đổi trong 30 ngày'
-          : 'Tổng tài sản ${change > 0 ? 'tăng' : 'giảm'} '
-                '${formatVnd(change.abs())} trong 30 ngày',
+          ? t.trendFlat
+          : change > 0
+          ? t.trendUp(formatVnd(change.abs()))
+          : t.trendDown(formatVnd(change.abs())),
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
         duration: const Duration(milliseconds: 900),
@@ -762,9 +771,9 @@ class _AllocationCardState extends State<_AllocationCard> {
       return Card(
         child: EmptyState(
           icon: Icons.pie_chart_outline_rounded,
-          title: 'Chưa có dữ liệu phân bổ',
-          message: 'Thêm tài sản để xem tỷ trọng danh mục của bạn.',
-          actionLabel: 'Thêm tài sản',
+          title: t.noAllocationData,
+          message: t.noAllocationHint,
+          actionLabel: t.addAsset,
           onAction: () => context.push('/tai-san/them'),
         ),
       );
@@ -808,7 +817,7 @@ class _AllocationCardState extends State<_AllocationCard> {
                 children: [
                   Text(
                     selectedPart == null
-                        ? '${parts.length} nhóm'
+                        ? t.groupCount(parts.length)
                         : selectedPart.key.label,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colors.onSurfaceVariant,
@@ -1042,7 +1051,7 @@ class _GoalMiniCard extends StatelessWidget {
                     GoalProgressBar(progress: goal.progress, height: 6),
                     const SizedBox(height: 8),
                     Text(
-                      'Còn ${formatVnd(goal.remaining)}',
+                      t.remainingAmount(formatVnd(goal.remaining)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: AppColors.of(context).chartColor(1),
                       ),
@@ -1094,7 +1103,7 @@ class _DriftWarning extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    '$offCount loại tài sản lệch khỏi tỷ trọng mục tiêu',
+                    t.driftWarning(offCount),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.onTertiaryContainer,
                       fontWeight: FontWeight.w600,

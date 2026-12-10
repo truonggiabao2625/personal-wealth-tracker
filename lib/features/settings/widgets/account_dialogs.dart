@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/validators.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mở hộp thoại đổi tên hiển thị.
 Future<void> showEditNameDialog(BuildContext context, String currentName) {
@@ -34,7 +35,7 @@ List<Widget> _dialogActions({
   return [
     TextButton(
       onPressed: loading ? null : () => Navigator.pop(context),
-      child: const Text('Hủy'),
+      child: Text(t.cancel),
     ),
     FilledButton(
       style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -85,7 +86,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
     try {
       await authRepository.updateDisplayName(name);
       if (!mounted) return;
-      showSaved(context, 'Đã đổi tên hiển thị');
+      showSaved(context, t.nameChanged);
       Navigator.pop(context);
     } on AuthFailure catch (e) {
       if (!mounted) return;
@@ -102,7 +103,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
       canPop: !_loading,
       child: AlertDialog(
         icon: const Icon(Icons.badge_outlined),
-        title: const Text('Đổi tên hiển thị'),
+        title: Text(t.changeDisplayName),
         content: Form(
           key: _formKey,
           child: TextFormField(
@@ -112,7 +113,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
             textCapitalization: TextCapitalization.words,
             maxLength: 40,
             decoration: InputDecoration(
-              labelText: 'Họ tên',
+              labelText: t.fullName,
               prefixIcon: const Icon(Icons.person_outline_rounded),
               errorText: _error,
               errorMaxLines: 3,
@@ -124,7 +125,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
         actions: _dialogActions(
           context: context,
           loading: _loading,
-          label: 'Lưu',
+          label: t.save,
           onConfirm: _save,
         ),
       ),
@@ -168,7 +169,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
         newPassword: _new.text,
       );
       if (!mounted) return;
-      showSaved(context, 'Đã đổi mật khẩu');
+      showSaved(context, t.passwordChanged);
       Navigator.pop(context);
     } on AuthFailure catch (e) {
       if (!mounted) return;
@@ -185,7 +186,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
       labelText: label,
       prefixIcon: const Icon(Icons.lock_outline_rounded),
       suffixIcon: IconButton(
-        tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+        tooltip: _obscure ? t.showPassword : t.hidePassword,
         icon: Icon(
           _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
         ),
@@ -202,7 +203,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
       canPop: !_loading,
       child: AlertDialog(
         icon: const Icon(Icons.password_rounded),
-        title: const Text('Đổi mật khẩu'),
+        title: Text(t.changePassword),
         content: SingleChildScrollView(
           child: Form(
             key: _formKey,
@@ -216,9 +217,9 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                   obscureText: _obscure,
                   autofocus: true,
                   textInputAction: TextInputAction.next,
-                  decoration: _decoration('Mật khẩu hiện tại'),
+                  decoration: _decoration(t.currentPassword),
                   validator: (v) => (v == null || v.isEmpty)
-                      ? 'Vui lòng nhập mật khẩu hiện tại'
+                      ? t.pleaseEnterCurrentPassword
                       : null,
                 ),
                 const SizedBox(height: 12),
@@ -227,12 +228,12 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                   enabled: !_loading,
                   obscureText: _obscure,
                   textInputAction: TextInputAction.next,
-                  decoration: _decoration('Mật khẩu mới'),
+                  decoration: _decoration(t.newPassword),
                   validator: (v) {
                     final error = validatePassword(v);
                     if (error != null) return error;
                     if (v == _current.text) {
-                      return 'Mật khẩu mới phải khác mật khẩu hiện tại';
+                      return t.newPasswordSame;
                     }
                     return null;
                   },
@@ -243,7 +244,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                   enabled: !_loading,
                   obscureText: _obscure,
                   textInputAction: TextInputAction.done,
-                  decoration: _decoration('Nhập lại mật khẩu mới'),
+                  decoration: _decoration(t.repeatNewPassword),
                   validator: (v) => validateConfirmPassword(v, _new.text),
                   onFieldSubmitted: (_) => _save(),
                 ),
@@ -263,7 +264,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
         actions: _dialogActions(
           context: context,
           loading: _loading,
-          label: 'Đổi mật khẩu',
+          label: t.changePassword,
           onConfirm: _save,
         ),
       ),

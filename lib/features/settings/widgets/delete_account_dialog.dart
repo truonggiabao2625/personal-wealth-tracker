@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../auth/data/auth_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mở hộp thoại xóa tài khoản. Xóa xong, router tự đưa về màn Đăng nhập.
 Future<void> showDeleteAccountDialog(BuildContext context) async {
@@ -41,7 +42,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
   Future<void> _delete() async {
     final password = _passwordController.text;
     if (_hasPassword && password.isEmpty) {
-      setState(() => _error = 'Vui lòng nhập mật khẩu');
+      setState(() => _error = t.pleaseEnterPassword);
       return;
     }
     // Lấy trước khi xóa: ScaffoldMessenger nằm ở gốc app nên vẫn còn
@@ -57,7 +58,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       );
       if (deleted) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('Đã xóa tài khoản và toàn bộ dữ liệu.')),
+          SnackBar(content: Text(t.accountDeleted)),
         );
       }
       if (!mounted) return;
@@ -90,21 +91,19 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       canPop: !_loading,
       child: AlertDialog(
         icon: Icon(Icons.warning_amber_rounded, color: colors.error),
-        title: const Text('Xóa tài khoản?'),
+        title: Text(t.deleteAccountQuestion),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Toàn bộ tài sản, giao dịch, mục tiêu và lịch sử tài sản '
-                'của bạn sẽ bị xóa vĩnh viễn, không thể khôi phục.',
+              Text(
+                t.deleteAccountWarning,
               ),
               const SizedBox(height: 16),
               if (!_hasPassword) ...[
-                const Text(
-                  'Bấm "Xóa vĩnh viễn" rồi chọn lại tài khoản Google của bạn '
-                  'để xác nhận.',
+                Text(
+                  t.deleteAccountGoogleHint,
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
@@ -122,12 +121,12 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                   enabled: !_loading,
                   autofocus: true,
                   decoration: InputDecoration(
-                    labelText: 'Nhập mật khẩu để xác nhận',
+                    labelText: t.enterPasswordToConfirm,
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     errorText: _error,
                     errorMaxLines: 3,
                     suffixIcon: IconButton(
-                      tooltip: _obscure ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                      tooltip: _obscure ? t.showPassword : t.hidePassword,
                       icon: Icon(
                         _obscure
                             ? Icons.visibility_outlined
@@ -144,7 +143,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
         actions: [
           TextButton(
             onPressed: _loading ? null : () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(t.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -162,7 +161,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                       color: colors.onError,
                     ),
                   )
-                : const Text('Xóa vĩnh viễn'),
+                : Text(t.deleteForever),
           ),
         ],
       ),

@@ -8,6 +8,7 @@ import '../widgets/auth_layout.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../widgets/loading_button.dart';
 import '../widgets/password_field.dart';
+import '../../../l10n/l10n.dart';
 
 /// Đăng nhập bằng email và mật khẩu, hoặc bằng tài khoản Google.
 /// Đăng nhập xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
@@ -66,10 +67,10 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        const AuthHeader(
+        AuthHeader(
           icon: Icons.account_balance_wallet_rounded,
-          title: 'Chào mừng trở lại',
-          subtitle: 'Đăng nhập để tiếp tục quản lý tài sản của bạn.',
+          title: t.welcomeBack,
+          subtitle: t.loginSubtitle,
         ),
         Form(
           key: _formKey,
@@ -79,8 +80,8 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
+                  decoration: InputDecoration(
+                    labelText: t.email,
                     prefixIcon: Icon(Icons.alternate_email_rounded),
                   ),
                   keyboardType: TextInputType.emailAddress,
@@ -91,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 PasswordField(
                   controller: _passwordController,
-                  label: 'Mật khẩu',
+                  label: t.password,
                   validator: validatePassword,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
@@ -106,12 +107,12 @@ class _LoginScreenState extends State<LoginScreen> {
             onPressed: _loading || _googleLoading
                 ? null
                 : () => context.push('/quen-mat-khau'),
-            child: const Text('Quên mật khẩu?'),
+            child: Text(t.forgotPassword),
           ),
         ),
         const SizedBox(height: 12),
         LoadingButton(
-          label: 'Đăng nhập',
+          label: t.signIn,
           loading: _loading,
           onPressed: _submit,
         ),
@@ -125,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Chưa có tài khoản?',
+              t.noAccount,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -134,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: _loading || _googleLoading
                   ? null
                   : () => context.push('/dang-ky'),
-              child: const Text('Đăng ký ngay'),
+              child: Text(t.registerNow),
             ),
           ],
         ),

@@ -7,6 +7,7 @@ import '../../../data/models/projection.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/report_charts.dart';
+import '../../../l10n/l10n.dart';
 
 /// Máy tính lãi kép: nhập số tiền ban đầu, số gửi thêm mỗi tháng,
 /// lãi suất năm và số năm, xem số tiền có được trong tương lai.
@@ -69,7 +70,7 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
     void refresh(String _) => setState(() {});
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Máy tính lãi kép')),
+      appBar: AppBar(title: Text(t.compoundCalculator)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
@@ -80,8 +81,8 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
               children: [
                 TextField(
                   controller: _initialController,
-                  decoration: const InputDecoration(
-                    labelText: 'Số tiền ban đầu',
+                  decoration: InputDecoration(
+                    labelText: t.initialAmount,
                     prefixIcon: Icon(Icons.account_balance_wallet_outlined),
                     suffixText: '₫',
                   ),
@@ -92,8 +93,8 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
                 const SizedBox(height: 16),
                 TextField(
                   controller: _monthlyController,
-                  decoration: const InputDecoration(
-                    labelText: 'Gửi thêm mỗi tháng',
+                  decoration: InputDecoration(
+                    labelText: t.monthlyContribution,
                     prefixIcon: Icon(Icons.event_repeat_rounded),
                     suffixText: '₫',
                   ),
@@ -105,10 +106,10 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
                 TextField(
                   controller: _rateController,
                   decoration: InputDecoration(
-                    labelText: 'Lãi suất mỗi năm',
+                    labelText: t.annualRate,
                     prefixIcon: const Icon(Icons.percent_rounded),
-                    suffixText: '%/năm',
-                    errorText: rate == null ? 'Nhập số từ 0 đến 100' : null,
+                    suffixText: t.percentPerYear,
+                    errorText: rate == null ? t.rateRangeError : null,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -121,9 +122,9 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Text('Thời gian', style: theme.textTheme.titleSmall),
+                    Text(t.duration, style: theme.textTheme.titleSmall),
                     const Spacer(),
-                    Text('$_years năm', style: theme.textTheme.titleSmall),
+                    Text(t.yearsCount(_years), style: theme.textTheme.titleSmall),
                   ],
                 ),
                 Slider(
@@ -131,7 +132,7 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
                   min: 1,
                   max: 40,
                   divisions: 39,
-                  label: '$_years năm',
+                  label: t.yearsCount(_years),
                   onChanged: (v) {
                     if (v.round() != _years) HapticFeedback.selectionClick();
                     setState(() => _years = v.round());
@@ -141,13 +142,11 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
                   const SizedBox(height: 12),
                   _ResultCard(rows: rows, initial: initial),
                   const SizedBox(height: 28),
-                  const SectionHeader(title: 'Theo từng năm'),
+                  SectionHeader(title: t.byYear),
                   _YearTable(rows: rows),
                   const SizedBox(height: 12),
                   Text(
-                    'Lãi được ghép hằng tháng, tiền gửi thêm vào cuối mỗi '
-                    'tháng. Kết quả chỉ để tham khảo, chưa tính thuế, phí '
-                    'và lạm phát.',
+                    t.compoundNote,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -203,7 +202,7 @@ class _ResultCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Sau ${last.year} năm bạn có',
+              t.afterYears(last.year),
               style: theme.textTheme.labelMedium?.copyWith(color: muted),
             ),
             FittedBox(
@@ -217,9 +216,9 @@ class _ResultCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                stat('Tiền gốc', last.contributed),
+                stat(t.principal, last.contributed),
                 const SizedBox(width: 12),
-                stat('Tiền lãi', last.interest, colors.tertiary),
+                stat(t.interest, last.interest, colors.tertiary),
               ],
             ),
             const SizedBox(height: 16),
@@ -233,12 +232,12 @@ class _ResultCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Hôm nay',
+                  t.today,
                   style: theme.textTheme.labelSmall?.copyWith(color: muted),
                 ),
                 const Spacer(),
                 Text(
-                  'Năm ${last.year}',
+                  t.yearN(last.year),
                   style: theme.textTheme.labelSmall?.copyWith(color: muted),
                 ),
               ],
@@ -274,10 +273,12 @@ class _YearTable extends StatelessWidget {
           for (var i = 0; i < shown.length; i++) ...[
             if (i > 0) const Divider(height: 1),
             ListTile(
-              title: Text('Năm ${shown[i].year}'),
+              title: Text(t.yearN(shown[i].year)),
               subtitle: Text(
-                'Gốc ${formatVnd(shown[i].contributed)} · '
-                'Lãi ${formatVnd(shown[i].interest)}',
+                t.principalAndInterest(
+                  formatVnd(shown[i].contributed),
+                  formatVnd(shown[i].interest),
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
               trailing: Text(

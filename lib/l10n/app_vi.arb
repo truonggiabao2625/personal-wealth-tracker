@@ -1,0 +1,797 @@
+{
+  "@@locale": "vi",
+  "languageSystem": "Theo điện thoại",
+  "languageTitle": "Ngôn ngữ",
+  "today": "Hôm nay",
+  "yesterday": "Hôm qua",
+  "pleaseEnter": "Vui lòng nhập {field}",
+  "@pleaseEnter": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "pleaseEnterAmount": "Vui lòng nhập số tiền",
+  "amountMustBePositive": "Số tiền phải lớn hơn 0",
+  "errSessionExpired": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
+  "errPermissionDenied": "Bạn không có quyền với dữ liệu này. Thử đăng nhập lại.",
+  "errNoConnection": "Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.",
+  "errNotFound": "Dữ liệu không còn tồn tại, có thể đã bị xóa.",
+  "errOverloaded": "Hệ thống đang quá tải. Vui lòng thử lại sau.",
+  "errSaveFailed": "Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.",
+  "loadFailedTitle": "Không tải được dữ liệu",
+  "loadFailedMessage": "Kiểm tra kết nối Internet rồi mở lại màn hình này.",
+  "deleteQuestion": "Xóa?",
+  "deleteConfirm": "Xóa \"{item}\"? Không thể hoàn tác.",
+  "@deleteConfirm": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Hủy",
+  "delete": "Xóa",
+  "discardTitle": "Bỏ thay đổi?",
+  "discardMessage": "Thông tin bạn vừa nhập chưa được lưu. Bạn có chắc muốn thoát?",
+  "stay": "Ở lại",
+  "leave": "Thoát",
+  "pickDate": "Chọn ngày",
+  "choose": "Chọn",
+  "dateLabel": "Ngày",
+  "dateInvalid": "Ngày không hợp lệ",
+  "dateOutOfRange": "Ngày nằm ngoài phạm vi",
+  "notSelected": "Chưa chọn",
+  "clearDate": "Bỏ chọn ngày",
+  "navDashboard": "Tổng quan",
+  "navAssets": "Tài sản",
+  "navGoals": "Mục tiêu",
+  "navSettings": "Cài đặt",
+  "assetType_cash": "Tiền mặt",
+  "assetType_savings": "Tiết kiệm",
+  "assetType_gold": "Vàng",
+  "assetType_stock": "Chứng khoán",
+  "assetType_crypto": "Tiền số",
+  "assetType_realEstate": "Bất động sản",
+  "assetType_other": "Khác",
+  "txDeposit": "Nạp thêm",
+  "txWithdraw": "Rút ra",
+  "txAdjust": "Điều chỉnh giá",
+  "themeSystem": "Theo điện thoại",
+  "themeLight": "Sáng",
+  "themeDark": "Tối",
+  "reminderLabel": "Ngày {day} hằng tháng, {time}",
+  "@reminderLabel": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errPriceUnreadable": "Dữ liệu giá nhận về không đọc được.",
+  "errPriceBusy": "Nguồn giá đang bận. Vui lòng thử lại sau ít phút.",
+  "notifChannelName": "Nhắc tích lũy",
+  "notifChannelDesc": "Nhắc cập nhật tài sản và tích lũy hằng tháng",
+  "notifTitle": "Đến ngày tích lũy rồi",
+  "notifBody": "Mở FinVault để ghi khoản tích lũy tháng này và cập nhật giá trị tài sản.",
+  "pleaseEnterName": "Vui lòng nhập họ tên",
+  "pleaseEnterEmail": "Vui lòng nhập email",
+  "emailInvalid": "Email không hợp lệ",
+  "pleaseEnterPassword": "Vui lòng nhập mật khẩu",
+  "passwordTooShort": "Mật khẩu phải có ít nhất 6 ký tự",
+  "pleaseRepeatPassword": "Vui lòng nhập lại mật khẩu",
+  "passwordMismatch": "Mật khẩu nhập lại không khớp",
+  "adjustNote": "Cập nhật giá trị",
+  "errProfileNotSaved": "Đã tạo tài khoản nhưng chưa lưu được hồ sơ. Vui lòng thử lại sau.",
+  "errCurrentPasswordWrong": "Mật khẩu hiện tại không đúng.",
+  "errPasswordWrong": "Mật khẩu không đúng.",
+  "errGoogleAccountMismatch": "Tài khoản Google vừa chọn không phải tài khoản đang đăng nhập.",
+  "errGoogleNotConfigured": "Đăng nhập Google chưa được cấu hình cho ứng dụng này.",
+  "errGoogleInterrupted": "Đăng nhập Google bị gián đoạn. Vui lòng thử lại.",
+  "errGooglePickerUnavailable": "Không mở được hộp chọn tài khoản Google trên máy này.",
+  "errGoogleFailed": "Không đăng nhập được bằng Google. Vui lòng thử lại.",
+  "errEmailInvalid": "Email không hợp lệ.",
+  "errWrongCredentials": "Email hoặc mật khẩu không đúng.",
+  "errEmailInUse": "Email này đã được đăng ký.",
+  "errWeakPassword": "Mật khẩu quá yếu, cần ít nhất 6 ký tự.",
+  "errTooManyRequests": "Bạn thử quá nhiều lần. Vui lòng đợi một lúc rồi thử lại.",
+  "errRequiresRecentLogin": "Vui lòng đăng xuất, đăng nhập lại rồi thử lần nữa.",
+  "errNoNetwork": "Không có kết nối mạng. Kiểm tra Internet rồi thử lại.",
+  "errUserDisabled": "Tài khoản này đã bị khóa.",
+  "errProviderDisabled": "Cách đăng nhập này chưa được bật. Vui lòng liên hệ hỗ trợ.",
+  "errGeneric": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+  "errUseEmailPassword": "Email này đã đăng ký bằng mật khẩu. Hãy đăng nhập bằng email và mật khẩu.",
+  "resetSent": "Nếu email đã đăng ký, bạn sẽ nhận được thư đặt lại mật khẩu. Kiểm tra cả mục Spam.",
+  "forgotSubtitle": "Nhập email bạn đã đăng ký. Chúng tôi sẽ gửi đường dẫn để bạn đặt mật khẩu mới.",
+  "forgotPassword": "Quên mật khẩu?",
+  "sendResetEmail": "Gửi thư đặt lại",
+  "email": "Email",
+  "welcomeBack": "Chào mừng trở lại",
+  "loginSubtitle": "Đăng nhập để tiếp tục quản lý tài sản của bạn.",
+  "password": "Mật khẩu",
+  "signIn": "Đăng nhập",
+  "noAccount": "Chưa có tài khoản?",
+  "registerNow": "Đăng ký ngay",
+  "createAccount": "Tạo tài khoản",
+  "registerSubtitle": "Bắt đầu theo dõi tài sản tích lũy của bạn chỉ trong một phút.",
+  "fullName": "Họ tên",
+  "atLeast6Chars": "Ít nhất 6 ký tự",
+  "repeatPassword": "Nhập lại mật khẩu",
+  "or": "hoặc",
+  "continueWithGoogle": "Tiếp tục với Google",
+  "showPassword": "Hiện mật khẩu",
+  "hidePassword": "Ẩn mật khẩu",
+  "signOutQuestion": "Đăng xuất?",
+  "signOutMessage": "Bạn sẽ cần đăng nhập lại để dùng ứng dụng.",
+  "signOut": "Đăng xuất",
+  "appearance": "Giao diện",
+  "sectionReminders": "Nhắc nhở",
+  "sectionData": "Dữ liệu",
+  "sectionInfo": "Thông tin",
+  "privacyPolicy": "Chính sách quyền riêng tư",
+  "contactSupport": "Liên hệ hỗ trợ",
+  "sectionAccount": "Tài khoản",
+  "changeDisplayName": "Đổi tên hiển thị",
+  "noName": "Chưa đặt tên",
+  "changePassword": "Đổi mật khẩu",
+  "deleteAccount": "Xóa tài khoản",
+  "deleteAccountSubtitle": "Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu",
+  "emailVerified": "Đã xác thực email",
+  "themeTileTitle": "Giao diện sáng/tối",
+  "nameChanged": "Đã đổi tên hiển thị",
+  "save": "Lưu",
+  "passwordChanged": "Đã đổi mật khẩu",
+  "currentPassword": "Mật khẩu hiện tại",
+  "pleaseEnterCurrentPassword": "Vui lòng nhập mật khẩu hiện tại",
+  "newPassword": "Mật khẩu mới",
+  "newPasswordSame": "Mật khẩu mới phải khác mật khẩu hiện tại",
+  "repeatNewPassword": "Nhập lại mật khẩu mới",
+  "accountDeleted": "Đã xóa tài khoản và toàn bộ dữ liệu.",
+  "deleteAccountQuestion": "Xóa tài khoản?",
+  "deleteAccountWarning": "Toàn bộ tài sản, giao dịch, mục tiêu và lịch sử tài sản của bạn sẽ bị xóa vĩnh viễn, không thể khôi phục.",
+  "deleteAccountGoogleHint": "Bấm \"Xóa vĩnh viễn\" rồi chọn lại tài khoản Google của bạn để xác nhận.",
+  "enterPasswordToConfirm": "Nhập mật khẩu để xác nhận",
+  "deleteForever": "Xóa vĩnh viễn",
+  "exportNoData": "Chưa có dữ liệu nào để xuất.",
+  "exportSubject": "Dữ liệu FinVault {date}",
+  "@exportSubject": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFileAssets": "finvault_tai_san",
+  "exportFileTransactions": "finvault_giao_dich",
+  "exportFileGoals": "finvault_muc_tieu",
+  "exportFailed": "Chưa xuất được dữ liệu. Vui lòng thử lại.",
+  "exportTitle": "Xuất dữ liệu ra CSV",
+  "exportSubtitle": "Tài sản, giao dịch, mục tiêu",
+  "reminderOff": "Đã tắt nhắc tích lũy",
+  "reminderWillRemind": "Sẽ nhắc {when}",
+  "@reminderWillRemind": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPermissionDenied": "FinVault chưa được phép gửi thông báo. Hãy bật trong Cài đặt điện thoại → Ứng dụng → FinVault → Thông báo.",
+  "reminderTitle": "Nhắc tích lũy hằng tháng",
+  "reminderIsOff": "Đang tắt",
+  "reminderTime": "Giờ nhắc",
+  "reminderSchedule": "Lịch nhắc tích lũy",
+  "dayOfMonth": "Ngày trong tháng",
+  "dayN": "Ngày {day}",
+  "@dayN": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dayRangeHint": "Chỉ có ngày 1–28 để tháng nào cũng nhắc được.",
+  "csvName": "Tên",
+  "csvType": "Loại",
+  "csvValue": "Giá trị (đồng)",
+  "csvUpdated": "Cập nhật",
+  "csvNote": "Ghi chú",
+  "csvDate": "Ngày",
+  "csvAsset": "Tài sản",
+  "csvAmount": "Số tiền (đồng)",
+  "csvSigned": "Có dấu (đồng)",
+  "csvTarget": "Cần (đồng)",
+  "csvSaved": "Đã có (đồng)",
+  "csvProgress": "Tiến độ (%)",
+  "csvDeadline": "Hạn",
+  "valueHistory": "Giá trị qua các lần thay đổi",
+  "transactionsCount": "Giao dịch ({count})",
+  "@transactionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noTransactionsYet": "Chưa có giao dịch nào",
+  "assetNoTxHint": "Nạp thêm, rút ra hoặc sửa giá trị tài sản sẽ được ghi lại ở đây.",
+  "editAsset": "Sửa tài sản",
+  "updatedWhen": "Cập nhật {when}",
+  "@updatedWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "currentValue": "Giá trị hiện tại",
+  "principal": "Tiền gốc",
+  "profitLoss": "Lãi/lỗ",
+  "assetChartEmpty": "Biểu đồ sẽ hiện khi tài sản có giao dịch hoặc được cập nhật giá trị.",
+  "now": "Hiện tại",
+  "assetUpdated": "Đã cập nhật tài sản",
+  "assetAdded": "Đã thêm tài sản",
+  "addAsset": "Thêm tài sản",
+  "saveChanges": "Lưu thay đổi",
+  "assetNameLower": "tên tài sản",
+  "assetDeleted": "Đã xóa tài sản và các giao dịch của nó",
+  "deleteAsset": "Xóa tài sản",
+  "assetType": "Loại tài sản",
+  "assetName": "Tên tài sản",
+  "assetNameHint": "Vd. Tiết kiệm Vietcombank",
+  "useGoldPrice": "Tính theo giá vàng hôm nay",
+  "noteOptional": "Ghi chú (không bắt buộc)",
+  "assetNoteHint": "Vd. lãi suất, kỳ hạn, số lượng",
+  "sortValueDesc": "Giá trị cao nhất",
+  "sortRecent": "Mới cập nhật",
+  "sortNameAsc": "Tên A–Z",
+  "searchAssetsHint": "Tìm tài sản hoặc ghi chú...",
+  "goldAndRates": "Giá vàng & tỷ giá",
+  "closeSearch": "Đóng tìm kiếm",
+  "search": "Tìm kiếm",
+  "sort": "Sắp xếp",
+  "totalValue": "Tổng giá trị",
+  "totalOfType": "Tổng {type}",
+  "@totalOfType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "percentOfPortfolio": "{percent}% danh mục",
+  "@percentOfPortfolio": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "assetsCountSorted": "{count} tài sản · Sắp xếp: {sort}",
+  "@assetsCountSorted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "allCount": "Tất cả ({count})",
+  "@allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAssetsYet": "Chưa có tài sản nào",
+  "noMatchingAssets": "Không tìm thấy tài sản phù hợp",
+  "noAssetsHint": "Bấm \"Thêm tài sản\" để bắt đầu theo dõi.",
+  "noMatchHint": "Thử đổi từ khóa hoặc xóa bộ lọc hiện tại.",
+  "viewAll": "Xem tất cả",
+  "profitLine": "Lãi {amount}",
+  "@profitLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lossLine": "Lỗ {amount}",
+  "@lossLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goldPerTael": "Giá vàng (mỗi lượng)",
+  "vcbRates": "Tỷ giá Vietcombank",
+  "marketSourceNote": "Nguồn: vang.today (giá vàng), Vietcombank (tỷ giá). Giá chỉ để tham khảo, có thể khác giá giao dịch thực tế. Kéo xuống để cập nhật.",
+  "priceLoadFailed": "Chưa lấy được giá. Vui lòng thử lại.",
+  "retry": "Thử lại",
+  "buyPrice": "Mua vào",
+  "sellPrice": "Bán ra",
+  "worldGold": "Vàng thế giới",
+  "transferBuy": "Mua CK",
+  "currencyConverter": "Đổi ngoại tệ",
+  "amount": "Số tiền",
+  "currency": "Loại",
+  "approximately": "Bằng khoảng",
+  "goldPriceLoadFailed": "Chưa lấy được giá vàng.",
+  "noPriceData": "Nguồn giá hiện không có dữ liệu.",
+  "goldType": "Loại vàng",
+  "quantity": "Số lượng",
+  "chiUnit": "chỉ",
+  "taelToChi": "1 lượng = 10 chỉ",
+  "buyPricePerTael": "Giá mua vào {price}/lượng",
+  "@buyPricePerTael": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Đóng",
+  "useThisAmount": "Dùng số này",
+  "goldSjcBar": "Vàng miếng SJC",
+  "goldSjcRing": "Nhẫn SJC 9999",
+  "goldDojiHcm": "DOJI TP.HCM",
+  "goldDojiHn": "DOJI Hà Nội",
+  "curUSD": "Đô la Mỹ",
+  "curEUR": "Euro",
+  "curJPY": "Yên Nhật",
+  "curCNY": "Nhân dân tệ",
+  "curKRW": "Won Hàn Quốc",
+  "curGBP": "Bảng Anh",
+  "curAUD": "Đô la Úc",
+  "curSGD": "Đô la Singapore",
+  "curTHB": "Baht Thái",
+  "maxWithdraw": "Chỉ rút được tối đa {amount}",
+  "@maxWithdraw": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToWithdraw": "Tài sản không còn tiền để rút",
+  "minDeposit": "Cần nạp ít nhất {amount} vì tài sản đã rút bớt sau đó",
+  "@minDeposit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionUpdated": "Đã cập nhật giao dịch",
+  "transactionAdded": "Đã thêm giao dịch",
+  "editTransaction": "Sửa giao dịch",
+  "addTransaction": "Thêm giao dịch",
+  "cantDeleteWithdrawn": "Không xóa được: số tiền này đã được rút ra sau đó. Hãy xóa hoặc sửa giao dịch rút trước.",
+  "transactionDeleted": "Đã xóa giao dịch",
+  "deleteTransaction": "Xóa giao dịch",
+  "saveTransaction": "Lưu giao dịch",
+  "loadingAssets": "Đang tải tài sản...",
+  "noAssetsAddFirst": "Chưa có tài sản, hãy thêm tài sản trước",
+  "chooseAsset": "Chọn tài sản",
+  "pleaseChooseAsset": "Vui lòng chọn tài sản",
+  "transactionDate": "Ngày giao dịch",
+  "transactionHistory": "Lịch sử giao dịch",
+  "moneyInThisMonth": "Tiền vào tháng này",
+  "moneyOutThisMonth": "Tiền ra tháng này",
+  "netThisMonth": "Chênh lệch tháng này",
+  "noMatchingTransactions": "Chưa có giao dịch phù hợp",
+  "noTxHint": "Bấm \"Thêm giao dịch\" để ghi lại dòng tiền.",
+  "noTxInFilter": "Chưa có giao dịch thuộc mục này.",
+  "assetsLoadFailed": "Không tải được tài sản. Vui lòng thử lại.",
+  "edit": "Sửa",
+  "editOrDeleteTransaction": "Sửa hoặc xóa giao dịch",
+  "autoTxExplain": "Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.",
+  "goalUpdated": "Đã cập nhật mục tiêu",
+  "goalAdded": "Đã thêm mục tiêu",
+  "editGoal": "Sửa mục tiêu",
+  "addGoal": "Thêm mục tiêu",
+  "goalNameLower": "tên mục tiêu",
+  "goalDeleted": "Đã xóa mục tiêu",
+  "previewEnterTarget": "Nhập số tiền mục tiêu để xem gợi ý.",
+  "previewDone": "Bạn đã tích lũy đủ cho mục tiêu này!",
+  "previewOverdue": "Hạn chót đã qua, còn thiếu {amount}. Chọn hạn chót mới để biết mỗi tháng cần để dành bao nhiêu.",
+  "@previewOverdue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "previewNoDeadline": "Còn thiếu {amount}. Chọn hạn chót để biết mỗi tháng cần để dành bao nhiêu.",
+  "@previewNoDeadline": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "previewMonthly": "Mỗi tháng cần để dành {amount} trong {months} tháng.",
+  "@previewMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteGoal": "Xóa mục tiêu",
+  "goalName": "Tên mục tiêu",
+  "goalNameHint": "Vd. Mua xe máy",
+  "goalTarget": "Số tiền mục tiêu",
+  "savedSoFar": "Đã tích lũy được",
+  "linkedSavedHelper": "Tự cập nhật theo giá trị tài sản mỗi khi bạn nạp, rút hoặc sửa giá.",
+  "deadlineOptional": "Hạn chót (không bắt buộc)",
+  "noDeadline": "Không đặt hạn",
+  "projectedProgress": "Tiến độ dự kiến",
+  "linkAssetOptional": "Góp từ tài sản (không bắt buộc)",
+  "noLinkManual": "Không liên kết, tự nhập số tiền",
+  "noGoalsYet": "Chưa có mục tiêu nào",
+  "noGoalsHint": "Đặt mục tiêu để biết mỗi tháng cần để dành bao nhiêu.",
+  "inProgressCount": "Đang thực hiện ({count})",
+  "@inProgressCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completedCount": "Đã hoàn thành ({count})",
+  "@completedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saved": "Đã tích lũy",
+  "ofTarget": "trên {amount}",
+  "@ofTarget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalsCompletedRatio": "{done}/{total} mục tiêu hoàn thành",
+  "@goalsCompletedRatio": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "deadlineOn": "Hạn chót {date}",
+  "@deadlineOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "linkedToAsset": "Theo tài sản {name}",
+  "@linkedToAsset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "completed": "Hoàn thành",
+  "remainingAmount": "Còn {amount}",
+  "@remainingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueHint": "Đã quá hạn, còn thiếu {amount}. Hãy dời hạn chót cho phù hợp.",
+  "@overdueHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "missingAmount": "Còn thiếu {amount}",
+  "@missingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saveMonthlyToMeet": "Cần để dành {amount}/tháng trong {months} tháng để kịp hạn",
+  "@saveMonthlyToMeet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "savingsReminders": "Nhắc nhở tích lũy",
+  "remindersSubtitle": "Theo dõi tiến độ mục tiêu và dòng tiền tháng này.",
+  "noNewReminders": "Không có nhắc nhở mới",
+  "noActiveGoals": "Chưa có mục tiêu nào đang thực hiện.",
+  "setMonthlyReminder": "Đặt lịch nhắc hằng tháng",
+  "allocation": "Phân bổ tài sản",
+  "goalsInProgress": "Mục tiêu đang thực hiện",
+  "noRunningGoals": "Chưa có mục tiêu đang chạy",
+  "noRunningGoalsHint": "Đặt mục tiêu mới để theo dõi mỗi tháng.",
+  "recentTransactions": "Giao dịch gần đây",
+  "firstTxHint": "Ghi lại lần nạp hoặc rút tiền đầu tiên.",
+  "overdueShort": "Đã quá hạn · còn thiếu {amount}",
+  "@overdueShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shouldSaveMonthly": "Nên để dành {amount}/tháng",
+  "@shouldSaveMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goodMorning": "Chào buổi sáng,",
+  "goodAfternoon": "Chào buổi chiều,",
+  "goodEvening": "Chào buổi tối,",
+  "there": "bạn",
+  "remindersTooltip": "Nhắc nhở & thông báo",
+  "flowThisMonth": "{amount} tháng này",
+  "@flowThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorth": "Tổng tài sản",
+  "showAmounts": "Hiện số tiền",
+  "hideAmounts": "Ẩn số tiền",
+  "assetCount": "{count} tài sản",
+  "@assetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickTransaction": "Giao dịch",
+  "reports": "Báo cáo",
+  "trendFlat": "Tổng tài sản không đổi trong 30 ngày",
+  "trendUp": "Tổng tài sản tăng {amount} trong 30 ngày",
+  "@trendUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "trendDown": "Tổng tài sản giảm {amount} trong 30 ngày",
+  "@trendDown": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noAllocationData": "Chưa có dữ liệu phân bổ",
+  "noAllocationHint": "Thêm tài sản để xem tỷ trọng danh mục của bạn.",
+  "groupCount": "{count} nhóm",
+  "@groupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "driftWarning": "{count} loại tài sản lệch khỏi tỷ trọng mục tiêu",
+  "@driftWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "compoundCalculator": "Máy tính lãi kép",
+  "initialAmount": "Số tiền ban đầu",
+  "monthlyContribution": "Gửi thêm mỗi tháng",
+  "annualRate": "Lãi suất mỗi năm",
+  "percentPerYear": "%/năm",
+  "rateRangeError": "Nhập số từ 0 đến 100",
+  "duration": "Thời gian",
+  "yearsCount": "{count} năm",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "byYear": "Theo từng năm",
+  "compoundNote": "Lãi được ghép hằng tháng, tiền gửi thêm vào cuối mỗi tháng. Kết quả chỉ để tham khảo, chưa tính thuế, phí và lạm phát.",
+  "afterYears": "Sau {count} năm bạn có",
+  "@afterYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interest": "Tiền lãi",
+  "yearN": "Năm {year}",
+  "@yearN": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "principalAndInterest": "Gốc {principal} · Lãi {interest}",
+  "@principalAndInterest": {
+    "placeholders": {
+      "principal": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "netWorthGrowth": "Tăng trưởng tài sản",
+  "profitByAsset": "Lãi/lỗ theo tài sản",
+  "targetAllocation": "Tỷ trọng mục tiêu",
+  "tools": "Công cụ",
+  "compoundTeaser": "Gửi đều mỗi tháng thì sau vài năm có bao nhiêu?",
+  "marketTeaser": "Giá vàng SJC, DOJI, PNJ và tỷ giá Vietcombank",
+  "monthlyStats": "Thống kê theo tháng",
+  "noTargetYet": "Chưa đặt tỷ trọng mục tiêu",
+  "noTargetHint": "Vd. muốn giữ 40% vàng, 60% tiết kiệm. App sẽ báo khi danh mục lệch khỏi tỷ lệ này.",
+  "setTarget": "Đặt tỷ trọng",
+  "addAssetsToCompare": "Thêm tài sản để so với tỷ trọng mục tiêu.",
+  "driftOverFive": "{count} loại tài sản đang lệch quá 5 điểm % so với mục tiêu. Cân nhắc cân bằng lại.",
+  "@driftOverFive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onTarget": "Danh mục đang sát tỷ trọng mục tiêu.",
+  "currentVsTarget": "Hiện {current}% · Mục tiêu {target}%",
+  "@currentVsTarget": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "aboveTarget": "Nhiều hơn mục tiêu {points} điểm %",
+  "@aboveTarget": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "belowTarget": "Ít hơn mục tiêu {points} điểm %",
+  "@belowTarget": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "daysN": "{count} ngày",
+  "@daysN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inDays": " trong {count} ngày",
+  "@inDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "growthChartEmpty": "Biểu đồ sẽ hiện từ ngày thứ hai. Mỗi ngày bạn thêm hoặc cập nhật tài sản, app ghi lại tổng tài sản của ngày đó.",
+  "addAssetsForProfit": "Thêm tài sản để xem lãi/lỗ của từng khoản.",
+  "totalProfitLoss": "Tổng lãi/lỗ",
+  "profitExplain": "Lãi/lỗ là phần giá trị tăng/giảm do cập nhật giá (vàng, cổ phiếu, lãi tiết kiệm…), không tính tiền bạn tự nạp hoặc rút.",
+  "principalShort": "Gốc {amount}",
+  "@principalShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyIn": "Tiền vào",
+  "moneyOut": "Tiền ra",
+  "monthlyChartEmpty": "Chưa có khoản nạp/rút nào trong 6 tháng qua. Biểu đồ chỉ tính tiền thật vào/ra, không tính cập nhật giá.",
+  "monthYear": "Tháng {month}/{year}",
+  "@monthYear": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "noTransactionsShort": "Không có giao dịch",
+  "priceChange": "Chênh lệch giá",
+  "allocationMustBe100": "Tổng tỷ trọng phải đúng 100% (đang là {sum}%).",
+  "@allocationMustBe100": {
+    "placeholders": {
+      "sum": {
+        "type": "int"
+      }
+    }
+  },
+  "allocationCleared": "Đã bỏ tỷ trọng mục tiêu",
+  "allocationSaved": "Đã lưu tỷ trọng mục tiêu",
+  "reset": "Đặt lại",
+  "saveAllocation": "Lưu tỷ trọng",
+  "allocationIntro": "Chọn tỷ lệ bạn muốn giữ cho từng loại tài sản. App sẽ cảnh báo khi danh mục lệch quá 5 điểm % so với mục tiêu.",
+  "total": "Tổng",
+  "percentMissing": "còn thiếu {percent}%",
+  "@percentMissing": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "decreaseType": "Giảm {type}",
+  "@decreaseType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "increaseType": "Tăng {type}",
+  "@increaseType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "linkOpenFailed": "Không mở được trang. Kiểm tra trình duyệt trên máy.",
+  "loading": "Đang tải"
+}

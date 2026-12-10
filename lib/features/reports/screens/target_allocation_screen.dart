@@ -8,6 +8,7 @@ import '../../../data/repositories/preferences_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../assets/widgets/asset_type_style.dart';
+import '../../../l10n/l10n.dart';
 
 /// Đặt tỷ trọng mong muốn cho từng loại tài sản (tổng phải đúng 100%),
 /// vd. 40% vàng, 30% tiết kiệm, 30% chứng khoán.
@@ -39,7 +40,7 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
     if (_saving) return;
     final sum = _sum;
     if (sum != 0 && sum != 100) {
-      showError(context, 'Tổng tỷ trọng phải đúng 100% (đang là $sum%).');
+      showError(context, t.allocationMustBe100(sum));
       return;
     }
     setState(() => _saving = true);
@@ -48,7 +49,7 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
       if (!mounted) return;
       showSaved(
         context,
-        sum == 0 ? 'Đã bỏ tỷ trọng mục tiêu' : 'Đã lưu tỷ trọng mục tiêu',
+        sum == 0 ? t.allocationCleared : t.allocationSaved,
       );
       context.pop();
     } on DataFailure catch (e) {
@@ -67,17 +68,17 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tỷ trọng mục tiêu'),
+        title: Text(t.targetAllocation),
         actions: [
           if (sum > 0)
             TextButton(
               onPressed: () => setState(_targets.clear),
-              child: const Text('Đặt lại'),
+              child: Text(t.reset),
             ),
         ],
       ),
       bottomNavigationBar: BottomSaveBar(
-        label: 'Lưu tỷ trọng',
+        label: t.saveAllocation,
         onSave: _save,
         loading: _saving,
       ),
@@ -90,8 +91,7 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Chọn tỷ lệ bạn muốn giữ cho từng loại tài sản. App sẽ '
-                  'cảnh báo khi danh mục lệch quá 5 điểm % so với mục tiêu.',
+                  t.allocationIntro,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -110,7 +110,7 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
                   ),
                   child: Row(
                     children: [
-                      Text('Tổng', style: theme.textTheme.titleSmall),
+                      Text(t.total, style: theme.textTheme.titleSmall),
                       const Spacer(),
                       Text(
                         '$sum%',
@@ -121,7 +121,7 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
                       if (!ok) ...[
                         const SizedBox(width: 8),
                         Text(
-                          sum < 100 ? 'còn thiếu ${100 - sum}%' : '',
+                          sum < 100 ? t.percentMissing(100 - sum) : '',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -183,7 +183,7 @@ class _TargetRow extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(child: Text(type.label, style: theme.textTheme.titleSmall)),
           IconButton(
-            tooltip: 'Giảm ${type.label}',
+            tooltip: t.decreaseType(type.label),
             onPressed: percent > 0 ? onMinus : null,
             icon: const Icon(Icons.remove_rounded),
           ),
@@ -196,7 +196,7 @@ class _TargetRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Tăng ${type.label}',
+            tooltip: t.increaseType(type.label),
             onPressed: canIncrease ? onPlus : null,
             icon: const Icon(Icons.add_rounded),
           ),

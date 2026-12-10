@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'firestore_helpers.dart';
+import '../../l10n/l10n.dart';
 
 /// Xóa toàn bộ dữ liệu của một người dùng trên Firestore: các collection
 /// con dưới `users/{uid}` rồi tới chính hồ sơ `users/{uid}`.
@@ -41,8 +42,8 @@ class UserDataRepository {
       }
       await userDoc.delete().timeout(const Duration(seconds: 20));
     } on TimeoutException {
-      throw const DataFailure(
-        'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.',
+      throw DataFailure(
+        t.errNoConnection,
       );
     } on FirebaseException catch (e) {
       throw DataFailure(messageForFirestoreError(e.code));

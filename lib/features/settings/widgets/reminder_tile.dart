@@ -8,6 +8,7 @@ import '../../../data/models/user_preferences.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/preferences_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
+import '../../../l10n/l10n.dart';
 
 /// Bật/tắt và chọn lịch nhắc tích lũy hằng tháng.
 class ReminderTile extends StatefulWidget {
@@ -48,7 +49,9 @@ class _ReminderTileState extends State<ReminderTile> {
       setState(() => _reminder = reminder);
       showSaved(
         context,
-        reminder == null ? 'Đã tắt nhắc tích lũy' : 'Sẽ nhắc ${reminder.label}',
+        reminder == null
+            ? t.reminderOff
+            : t.reminderWillRemind(reminder.label),
       );
     } on DataFailure catch (e) {
       if (mounted) showError(context, e.message);
@@ -64,8 +67,7 @@ class _ReminderTileState extends State<ReminderTile> {
     if (!allowed) {
       showError(
         context,
-        'FinVault chưa được phép gửi thông báo. Hãy bật trong '
-        'Cài đặt điện thoại → Ứng dụng → FinVault → Thông báo.',
+        t.notifPermissionDenied,
       );
       return;
     }
@@ -91,8 +93,8 @@ class _ReminderTileState extends State<ReminderTile> {
             ? Icons.notifications_off_outlined
             : Icons.notifications_active_outlined,
       ),
-      title: const Text('Nhắc tích lũy hằng tháng'),
-      subtitle: Text(reminder?.label ?? 'Đang tắt'),
+      title: Text(t.reminderTitle),
+      subtitle: Text(reminder?.label ?? t.reminderIsOff),
       onTap: _busy
           ? null
           : () => reminder == null ? _turnOn() : _edit(reminder),
@@ -130,19 +132,19 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   );
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(
+    final picked = await showTimePicker(
       context: context,
       initialTime: _time,
-      helpText: 'Giờ nhắc',
-      cancelText: 'Hủy',
-      confirmText: 'Chọn',
-      // Giờ 24h cho quen với người Việt.
+      helpText: t.reminderTime,
+      cancelText: t.cancel,
+      confirmText: t.choose,
+      // Luôn dùng giờ 24h.
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
         child: child!,
       ),
     );
-    if (t != null) setState(() => _time = t);
+    if (picked != null) setState(() => _time = picked);
   }
 
   @override
@@ -150,18 +152,18 @@ class _ReminderDialogState extends State<_ReminderDialog> {
     final theme = Theme.of(context);
     return AlertDialog(
       icon: const Icon(Icons.notifications_active_outlined),
-      title: const Text('Lịch nhắc tích lũy'),
+      title: Text(t.reminderSchedule),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DropdownButtonFormField<int>(
             initialValue: _day,
-            decoration: const InputDecoration(labelText: 'Ngày trong tháng'),
+            decoration: InputDecoration(labelText: t.dayOfMonth),
             menuMaxHeight: 320,
             items: [
               for (var d = 1; d <= 28; d++)
-                DropdownMenuItem(value: d, child: Text('Ngày $d')),
+                DropdownMenuItem(value: d, child: Text(t.dayN(d))),
             ],
             onChanged: (v) => setState(() => _day = v ?? _day),
           ),
@@ -170,8 +172,8 @@ class _ReminderDialogState extends State<_ReminderDialog> {
             onTap: _pickTime,
             borderRadius: BorderRadius.circular(12),
             child: InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Giờ nhắc',
+              decoration: InputDecoration(
+                labelText: t.reminderTime,
                 suffixIcon: Icon(Icons.schedule_rounded),
               ),
               child: Text(
@@ -182,7 +184,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Chỉ có ngày 1–28 để tháng nào cũng nhắc được.',
+            t.dayRangeHint,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -192,7 +194,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
+          child: Text(t.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -200,7 +202,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
             context,
             MonthlyReminder(day: _day, hour: _time.hour, minute: _time.minute),
           ),
-          child: const Text('Lưu'),
+          child: Text(t.save),
         ),
       ],
     );

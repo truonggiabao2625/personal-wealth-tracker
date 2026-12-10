@@ -18,6 +18,10 @@ class PreferencesRepository {
   Future<void> setTheme(ThemePreference theme) =>
       runWrite(() => _doc.set({'theme': theme.name}, SetOptions(merge: true)));
 
+  Future<void> setLanguage(AppLanguage language) => runWrite(
+    () => _doc.set({'language': language.name}, SetOptions(merge: true)),
+  );
+
   /// Lưu tỷ trọng mục tiêu; loại nào 0% thì bỏ đi. Rỗng là xóa mục tiêu.
   Future<void> setTargetAllocation(Map<AssetType, int> targets) => runWrite(
     () => _doc.set({

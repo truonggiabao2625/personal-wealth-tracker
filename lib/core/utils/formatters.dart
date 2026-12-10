@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../../l10n/l10n.dart';
 
 final _vnd = NumberFormat.currency(
   locale: 'vi_VN',
@@ -45,7 +46,7 @@ String formatRelativeDate(DateTime date, DateTime now) {
   final day = DateTime(date.year, date.month, date.day);
   final today = DateTime(now.year, now.month, now.day);
   final diff = today.difference(day).inDays;
-  if (diff == 0) return 'Hôm nay';
-  if (diff == 1) return 'Hôm qua';
+  if (diff == 0) return t.today;
+  if (diff == 1) return t.yesterday;
   return formatDate(date);
 }
