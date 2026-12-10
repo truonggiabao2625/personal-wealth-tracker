@@ -10,15 +10,18 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset.dart';
 import '../../../data/models/asset_transaction.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/models/report.dart';
 import '../../../data/models/user_preferences.dart';
 import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/goal_repository.dart';
+import '../../../data/repositories/net_worth_repository.dart';
 import '../../../data/repositories/preferences_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/stream_view.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../goals/widgets/goal_progress_bar.dart';
@@ -41,6 +44,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   /// Chỉ dùng để cảnh báo lệch tỷ trọng; chưa tải được thì bỏ qua.
   UserPreferences _preferences = const UserPreferences();
+
+  /// Lịch sử tổng tài sản cho biểu đồ nhỏ; chưa tải được thì không vẽ.
+  List<NetWorthPoint> _history = const [];
   bool _hasError = false;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
@@ -66,6 +72,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
       preferencesRepository.watch().listen(
             (v) => setState(() => _preferences = v),
+            onError: (_) {},
+          ),
+      netWorthRepository.watchHistory().listen(
+            (v) => setState(() => _history = v),
             onError: (_) {},
           ),
     ]);
@@ -154,7 +164,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final transactions = _transactions;
     final allGoals = _goals;
     if (assets == null || transactions == null || allGoals == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: SafeArea(child: SkeletonList(hero: true, rows: 4)),
+      );
     }
     final goals = linkGoalsToAssets(allGoals, assets)
         .where((g) => !g.isDone)
@@ -182,6 +194,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 18),
                     _NetWorthCard(
                       total: totalValue(assets),
+                      trend: [
+                        for (final p in growthSeries(
+                          _history,
+                          DateTime.now(),
+                          30,
+                          currentTotal: totalValue(assets),
+                        ))
+                          p.total,
+                      ],
                       monthFlow: netFlowInMonth(transactions, DateTime.now()),
                       assetCount: assets.length,
                     ),
@@ -376,11 +397,15 @@ class _Greeting extends StatelessWidget {
 class _NetWorthCard extends StatefulWidget {
   const _NetWorthCard({
     required this.total,
+    required this.trend,
     required this.monthFlow,
     required this.assetCount,
   });
 
   final int total;
+
+  /// Tổng tài sản mỗi ngày trong 30 ngày qua, cũ nhất trước.
+  final List<int> trend;
   final int monthFlow;
   final int assetCount;
 
@@ -397,6 +422,9 @@ class _NetWorthCardState extends State<_NetWorthCard> {
     final colors = theme.colorScheme;
     final onCard = colors.onPrimary;
     final flow = widget.monthFlow;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final amountStyle = theme.textTheme.headlineLarge
+        ?.copyWith(color: onCard, fontWeight: FontWeight.w800);
     final flowText =
         '${flow >= 0 ? '+' : '−'}${formatVnd(flow.abs())} tháng này';
 
@@ -443,14 +471,36 @@ class _NetWorthCardState extends State<_NetWorthCard> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  _hidden ? '••••••••• ₫' : formatVnd(widget.total),
-                  style: theme.textTheme.headlineLarge
-                      ?.copyWith(color: onCard, fontWeight: FontWeight.w800),
-                ),
+                child: _hidden
+                    ? Text('••••••••• ₫', style: amountStyle)
+                    : TweenAnimationBuilder<double>(
+                        // Lần đầu đếm từ 0 lên; khi số đổi thì chạy từ số cũ
+                        // sang số mới.
+                        tween: Tween(end: widget.total.toDouble()),
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 900),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) => Text(
+                          formatVnd(value.round()),
+                          semanticsLabel: formatVnd(widget.total),
+                          style: amountStyle,
+                        ),
+                      ),
               ),
             ),
           ),
+          if (!_hidden && widget.trend.length >= 2) ...[
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _Sparkline(
+                values: widget.trend,
+                color: colors.tertiary,
+                reduceMotion: reduceMotion,
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
@@ -567,6 +617,94 @@ class _QuickActionButton extends StatelessWidget {
 }
 
 /// Nhãn nhỏ nền cam trên thẻ tổng tài sản.
+/// Biểu đồ đường nhỏ, không trục, chỉ để thấy xu hướng 30 ngày.
+class _Sparkline extends StatelessWidget {
+  const _Sparkline({
+    required this.values,
+    required this.color,
+    required this.reduceMotion,
+  });
+
+  final List<int> values;
+  final Color color;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = values.last - values.first;
+    return Semantics(
+      label: change == 0
+          ? 'Tổng tài sản không đổi trong 30 ngày'
+          : 'Tổng tài sản ${change > 0 ? 'tăng' : 'giảm'} '
+                '${formatVnd(change.abs())} trong 30 ngày',
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeOutCubic,
+        builder: (context, progress, _) => SizedBox(
+          height: 40,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _SparklinePainter(values, color, progress),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SparklinePainter extends CustomPainter {
+  _SparklinePainter(this.values, this.color, this.progress);
+
+  final List<int> values;
+  final Color color;
+
+  /// 0..1: phần đường đã vẽ, để đường chạy dần từ trái sang phải.
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final lo = values.reduce(math.min).toDouble();
+    final hi = values.reduce(math.max).toDouble();
+    final span = hi - lo;
+    Offset at(int i) {
+      final x = size.width * i / (values.length - 1);
+      // Không đổi thì vẽ đường ngang ở giữa.
+      final y = span == 0
+          ? size.height / 2
+          : size.height - (values[i] - lo) / span * (size.height - 4) - 2;
+      return Offset(x, y);
+    }
+
+    final line = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < values.length; i++) {
+      line.lineTo(at(i).dx, at(i).dy);
+    }
+    final area = Path.from(line)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, size.width * progress, size.height));
+    canvas.drawPath(area, Paint()..color = color.withValues(alpha: 0.22));
+    canvas.drawPath(
+      line,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SparklinePainter old) =>
+      old.progress != progress || old.color != color || old.values != values;
+}
+
 class _Pill extends StatelessWidget {
   const _Pill({required this.icon, required this.text});
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Hiển thị dữ liệu từ một [Stream] Firestore: đang tải thì hiện vòng quay,
+import 'skeleton.dart';
+
+/// Hiển thị dữ liệu từ một [Stream] Firestore: đang tải thì hiện khung chờ,
 /// lỗi thì hiện thông báo, có dữ liệu thì gọi [builder].
 ///
 /// Lưu ý: tạo stream một lần trong `initState` rồi truyền vào đây, đừng
@@ -37,7 +39,7 @@ class StreamView<T> extends StatelessWidget {
         }
         final data = snapshot.data;
         if (data == null) {
-          return _wrap(const Center(child: CircularProgressIndicator()));
+          return _wrap(const SkeletonList());
         }
         return builder(context, data);
       },

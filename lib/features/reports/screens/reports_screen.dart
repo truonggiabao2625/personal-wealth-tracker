@@ -18,6 +18,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/stream_view.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../widgets/report_charts.dart';
 
@@ -87,7 +88,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         transactions == null ||
         history == null ||
         preferences == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const SkeletonList(hero: true, rows: 3);
     } else {
       final now = DateTime.now();
       body = ListView(

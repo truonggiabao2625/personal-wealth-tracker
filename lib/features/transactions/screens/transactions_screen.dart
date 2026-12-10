@@ -252,7 +252,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           children: [
                             for (var i = 0; i < entry.value.length; i++) ...[
                               if (i > 0) const Divider(indent: 72),
-                              TransactionTile(
+                              SwipeableTransactionTile(
                                 item: entry.value[i],
                                 showDate: false,
                               ),
