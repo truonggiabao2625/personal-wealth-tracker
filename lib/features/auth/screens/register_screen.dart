@@ -8,7 +8,7 @@ import '../widgets/google_sign_in_button.dart';
 import '../widgets/loading_button.dart';
 import '../widgets/password_field.dart';
 
-/// CN1 – Đăng ký tài khoản bằng email, hoặc tạo nhanh bằng tài khoản Google.
+/// Đăng ký tài khoản bằng email, hoặc tạo nhanh bằng tài khoản Google.
 /// Đăng ký xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});

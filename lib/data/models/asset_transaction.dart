@@ -18,7 +18,7 @@ enum TransactionType {
 }
 
 /// Một thay đổi trên tài sản: nạp thêm, rút ra hoặc điều chỉnh giá
-/// (TV2 – ghi số CN theo đề).
+/// (TV2).
 /// Đặt tên AssetTransaction để không trùng `Transaction` của Firestore.
 class AssetTransaction {
   const AssetTransaction({

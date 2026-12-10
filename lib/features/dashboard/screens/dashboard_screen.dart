@@ -22,7 +22,7 @@ import '../../auth/data/auth_repository.dart';
 import '../../goals/widgets/goal_progress_bar.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 
-/// TV3: dashboard tài sản ròng, biểu đồ, báo cáo (CN15–18).
+/// TV3: dashboard tài sản ròng, biểu đồ, báo cáo.
 /// Dữ liệu lấy từ Firestore: tài sản, giao dịch và mục tiêu của người dùng.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -332,7 +332,7 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-/// CN15 – Thẻ tổng tài sản: nền vàng, có nút ẩn/hiện số tiền mượt mà.
+/// Thẻ tổng tài sản: nền vàng, có nút ẩn/hiện số tiền mượt mà.
 class _NetWorthCard extends StatefulWidget {
   const _NetWorthCard({
     required this.total,
@@ -558,7 +558,7 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// CN16 – Phân bổ tài sản theo loại: biểu đồ vòng tương tác và chú thích.
+/// Phân bổ tài sản theo loại: biểu đồ vòng tương tác và chú thích.
 class _AllocationCard extends StatefulWidget {
   const _AllocationCard({required this.assets});
 

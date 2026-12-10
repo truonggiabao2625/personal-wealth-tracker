@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/goal.dart';
 import 'firestore_helpers.dart';
 
-/// CN19 – Đọc/ghi mục tiêu tích lũy tại `users/{uid}/goals`.
+/// Đọc/ghi mục tiêu tích lũy tại `users/{uid}/goals`.
 class GoalRepository {
   CollectionReference<Map<String, dynamic>> get _goals =>
       currentUserDoc().collection('goals');

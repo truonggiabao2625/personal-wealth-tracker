@@ -55,3 +55,6 @@ skills-lock.json
 *.jks
 *.keystore
 key.properties
+
+# Hướng dẫn riêng cho Claude, chỉ để trên máy
+CLAUDE.md

@@ -1,6 +1,6 @@
 import 'model_utils.dart';
 
-/// Mục tiêu tích lũy (CN19–20). Số tiền tính bằng đồng (VND).
+/// Mục tiêu tích lũy. Số tiền tính bằng đồng (VND).
 class Goal {
   const Goal({
     required this.id,
@@ -58,7 +58,7 @@ class Goal {
     return months < 1 ? 1 : months;
   }
 
-  /// CN20 – Số tiền cần để dành mỗi tháng để kịp hạn chót.
+  /// Số tiền cần để dành mỗi tháng để kịp hạn chót.
   /// Trả null nếu không có hạn chót; trả 0 nếu đã đủ.
   int? monthlyNeeded(DateTime now) {
     final months = monthsLeft(now);

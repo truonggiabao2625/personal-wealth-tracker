@@ -4,7 +4,7 @@ import '../models/asset_transaction.dart';
 import 'firestore_helpers.dart';
 import 'net_worth_repository.dart';
 
-/// Đọc/ghi giao dịch tại `users/{uid}/transactions` (TV2 – ghi số CN theo đề).
+/// Đọc/ghi giao dịch tại `users/{uid}/transactions` (TV2).
 class TransactionRepository {
   DocumentReference<Map<String, dynamic>> get _user => currentUserDoc();
 

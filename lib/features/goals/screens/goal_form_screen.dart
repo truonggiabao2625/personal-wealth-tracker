@@ -12,7 +12,7 @@ import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../widgets/goal_progress_bar.dart';
 
-/// CN19 – Thêm/sửa/xóa mục tiêu tích lũy; CN20 – xem trước số tiền cần
+/// Thêm/sửa/xóa mục tiêu tích lũy; xem trước số tiền cần
 /// để dành mỗi tháng. Truyền [goal] để sửa; để null là thêm mới.
 class GoalFormScreen extends StatefulWidget {
   const GoalFormScreen({super.key, this.goal});
@@ -141,7 +141,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     );
   }
 
-  /// Dòng xem trước CN20, tính lại mỗi khi người dùng gõ.
+  /// Dòng xem trước số tiền cần để dành, tính lại mỗi khi người dùng gõ.
   String _previewText(Goal? goal) {
     if (goal == null) return 'Nhập số tiền mục tiêu để xem gợi ý.';
     if (goal.isDone) return 'Bạn đã tích lũy đủ cho mục tiêu này!';
@@ -250,7 +250,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       }),
                     ),
                     const SizedBox(height: 24),
-                    // CN20 – Xem trước tiến độ và số tiền cần để dành
+                    // Xem trước tiến độ và số tiền cần để dành
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(

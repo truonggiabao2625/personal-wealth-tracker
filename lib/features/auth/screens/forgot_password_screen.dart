@@ -7,7 +7,7 @@ import '../widgets/auth_header.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/loading_button.dart';
 
-/// CN3 – Quên mật khẩu: gửi thư đặt lại mật khẩu qua email.
+/// Quên mật khẩu: gửi thư đặt lại mật khẩu qua email.
 /// Firebase bật chống dò email nên không báo lỗi khi email chưa đăng ký;
 /// vì vậy màn này luôn hiện cùng một câu thông báo.
 class ForgotPasswordScreen extends StatefulWidget {

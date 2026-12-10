@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../data/auth_repository.dart';
 
-/// CN2 – Khối "hoặc" + nút "Tiếp tục với Google", dùng chung cho màn
+/// Khối "hoặc" + nút "Tiếp tục với Google", dùng chung cho màn
 /// Đăng nhập và Đăng ký. Đăng nhập xong router tự chuyển về Tổng quan.
 /// [onLoadingChanged] báo cho màn hình cha để khóa các nút khác khi đang chạy.
 class GoogleSignInSection extends StatefulWidget {

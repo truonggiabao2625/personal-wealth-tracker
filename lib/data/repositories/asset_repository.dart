@@ -5,7 +5,7 @@ import '../models/asset_transaction.dart';
 import 'firestore_helpers.dart';
 import 'net_worth_repository.dart';
 
-/// CN7–9 – Đọc/ghi tài sản tại `users/{uid}/assets`.
+/// Đọc/ghi tài sản tại `users/{uid}/assets`.
 class AssetRepository {
   CollectionReference<Map<String, dynamic>> get _assets =>
       currentUserDoc().collection('assets');
@@ -22,7 +22,7 @@ class AssetRepository {
         );
   }
 
-  /// CN7 – Thêm tài sản mới ([Asset.id] bị bỏ qua, Firestore tự tạo id).
+  /// Thêm tài sản mới ([Asset.id] bị bỏ qua, Firestore tự tạo id).
   Future<void> add(Asset asset) async {
     await runWrite(
       () => _assets.add(asset.copyWith(updatedAt: DateTime.now()).toMap()),
@@ -30,7 +30,7 @@ class AssetRepository {
     netWorthRepository.recordToday().ignore();
   }
 
-  /// CN8 – Lưu tài sản đã sửa. Nếu giá trị đổi, ghi thêm một giao dịch
+  /// Lưu tài sản đã sửa. Nếu giá trị đổi, ghi thêm một giao dịch
   /// "Điều chỉnh giá" để lịch sử khớp với giá trị mới.
   Future<void> update({required Asset before, required Asset after}) async {
     final now = DateTime.now();
@@ -55,7 +55,7 @@ class AssetRepository {
     netWorthRepository.recordToday().ignore();
   }
 
-  /// CN9 – Xóa tài sản và toàn bộ giao dịch của nó.
+  /// Xóa tài sản và toàn bộ giao dịch của nó.
   Future<void> delete(Asset asset) async {
     final QuerySnapshot<Map<String, dynamic>> related;
     try {

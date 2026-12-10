@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/asset.dart';
 
-/// Icon và màu cho từng loại tài sản (CN13). Màu lấy từ bảng màu biểu đồ
+/// Icon và màu cho từng loại tài sản. Màu lấy từ bảng màu biểu đồ
 /// trong theme nên mọi màn (Tài sản, Tổng quan) hiển thị thống nhất.
 extension AssetTypeStyle on AssetType {
   IconData get icon {

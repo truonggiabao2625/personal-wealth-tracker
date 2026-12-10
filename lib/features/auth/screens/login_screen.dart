@@ -9,7 +9,7 @@ import '../widgets/google_sign_in_button.dart';
 import '../widgets/loading_button.dart';
 import '../widgets/password_field.dart';
 
-/// CN2 – Đăng nhập bằng email và mật khẩu, hoặc bằng tài khoản Google.
+/// Đăng nhập bằng email và mật khẩu, hoặc bằng tài khoản Google.
 /// Đăng nhập xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

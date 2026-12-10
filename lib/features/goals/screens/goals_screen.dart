@@ -12,7 +12,7 @@ import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/stream_view.dart';
 import '../widgets/goal_progress_bar.dart';
 
-/// TV3: mục tiêu tích lũy và số tiền cần để dành (CN19–20).
+/// TV3: mục tiêu tích lũy và số tiền cần để dành.
 /// Dữ liệu đọc từ Firestore `users/{uid}/goals`, tự cập nhật khi thay đổi.
 class GoalsScreen extends StatefulWidget {
   const GoalsScreen({super.key});
@@ -210,7 +210,7 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-/// CN19/CN20 – Thẻ một mục tiêu: tiến độ, hạn chót, số cần để dành mỗi tháng.
+/// Thẻ một mục tiêu: tiến độ, hạn chót, số cần để dành mỗi tháng.
 class _GoalCard extends StatelessWidget {
   const _GoalCard({required this.goal});
 

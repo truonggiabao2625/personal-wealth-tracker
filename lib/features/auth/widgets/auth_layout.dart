@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Khung chung cho các màn tài khoản (CN1, CN2, CN3):
+/// Khung chung cho các màn tài khoản:
 /// nền đen có quầng sáng vàng phía trên, nội dung căn giữa và cuộn được
 /// khi bàn phím bật. [showBack] hiện nút quay lại trên thanh tiêu đề.
 class AuthLayout extends StatelessWidget {
