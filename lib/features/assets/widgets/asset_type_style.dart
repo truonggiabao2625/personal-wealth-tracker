@@ -43,7 +43,7 @@ class AssetTypeIcon extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(size * 0.32),
+        borderRadius: BorderRadius.circular(size * 0.18),
       ),
       child: Icon(type.icon, color: color, size: size * 0.52),
     );

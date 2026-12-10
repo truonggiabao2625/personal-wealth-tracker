@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mũi tên tăng trưởng: trắng trên nửa cam, cam trên nửa trắng.
+     Nằm gọn trong vùng an toàn (bán kính 33dp quanh tâm). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group>
+        <clip-path android:pathData="M0,0 L0,108 L108,108 Z" />
+        <path
+            android:pathData="M31,68 L45,53 L55,61 L74,38 M63,37 L74,37 L74,48"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+    <group>
+        <clip-path android:pathData="M0,0 L108,0 L108,108 Z" />
+        <path
+            android:pathData="M31,68 L45,53 L55,61 L74,38 M63,37 L74,37 L74,48"
+            android:strokeColor="#FF5A1F"
+            android:strokeWidth="6.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

@@ -254,11 +254,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: colors.primary.withValues(alpha: 0.35),
-                        ),
+                        color: colors.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: colors.tertiary),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

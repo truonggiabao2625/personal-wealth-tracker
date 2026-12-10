@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// Nút chính có trạng thái đang xử lý: khóa nút và hiện vòng xoay,
-/// nhưng vẫn giữ màu vàng để không trông như bị lỗi.
+/// nhưng vẫn giữ màu chính để không trông như bị lỗi.
 class LoadingButton extends StatelessWidget {
   const LoadingButton({
     super.key,

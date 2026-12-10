@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 
 // Các mảnh giao diện dùng chung cho form thêm/sửa (tài sản, giao dịch,
@@ -10,12 +9,16 @@ import '../../core/utils/formatters.dart';
 /// Báo đã lưu kèm phản hồi xúc giác nhẹ và icon xác nhận.
 void showSaved(BuildContext context, String message) {
   HapticFeedback.mediumImpact();
-  final appColors = AppColors.of(context);
+  final accent = Theme.of(context).colorScheme.tertiary;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Row(
         children: [
-          Icon(Icons.check_circle_rounded, color: appColors.gain, size: 20),
+          Icon(
+            Icons.check_circle_rounded,
+            color: accent,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(message),
@@ -34,7 +37,11 @@ void showError(BuildContext context, String message) {
     SnackBar(
       content: Row(
         children: [
-          Icon(Icons.error_outline_rounded, color: colors.error, size: 20),
+          Icon(
+            Icons.error_outline_rounded,
+            color: colors.errorContainer,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(child: Text(message)),
         ],
@@ -144,7 +151,7 @@ class DateField extends StatelessWidget {
     final date = value;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(6),
       onTap: () {
         HapticFeedback.selectionClick();
         onTap();

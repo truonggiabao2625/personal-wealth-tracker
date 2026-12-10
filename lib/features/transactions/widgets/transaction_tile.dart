@@ -134,7 +134,7 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
             Container(
               decoration: BoxDecoration(
                 color: colors.surfaceContainer,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: colors.outlineVariant),
               ),
               child: Column(
