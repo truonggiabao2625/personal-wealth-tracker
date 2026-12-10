@@ -19,10 +19,20 @@ import '../../../shared/widgets/responsive_center.dart';
 /// Lưu xong, giá trị tài sản được cộng (nạp) hoặc trừ (rút) tương ứng;
 /// sửa/xóa thì giá trị tài sản được bù lại cho khớp.
 class TransactionFormScreen extends StatefulWidget {
-  const TransactionFormScreen({super.key, this.item});
+  const TransactionFormScreen({
+    super.key,
+    this.item,
+    this.initialAssetId,
+    this.initialType,
+  });
 
   /// Giao dịch cần sửa; null là thêm mới.
   final AssetTransaction? item;
+
+  /// Khi thêm mới: tài sản và loại giao dịch chọn sẵn
+  /// (vd. bấm "Rút ra" trong màn chi tiết tài sản).
+  final String? initialAssetId;
+  final TransactionType? initialType;
 
   @override
   State<TransactionFormScreen> createState() => _TransactionFormScreenState();
@@ -55,6 +65,9 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       _amountController.text = formatThousands(item.amount);
       _date = item.date;
       _noteController.text = item.note;
+    } else {
+      _assetId = widget.initialAssetId;
+      _type = widget.initialType ?? TransactionType.deposit;
     }
     _assetsSub = assetRepository.watchAll().listen(
       (assets) => setState(() => _assets = assets),

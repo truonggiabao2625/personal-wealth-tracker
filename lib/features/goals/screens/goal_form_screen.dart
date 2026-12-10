@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -5,19 +7,26 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/vnd_input_formatter.dart';
+import '../../../data/models/asset.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/goal_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
+import '../../assets/widgets/asset_type_style.dart';
 import '../widgets/goal_progress_bar.dart';
 
 /// Thêm/sửa/xóa mục tiêu tích lũy; xem trước số tiền cần
 /// để dành mỗi tháng. Truyền [goal] để sửa; để null là thêm mới.
 class GoalFormScreen extends StatefulWidget {
-  const GoalFormScreen({super.key, this.goal});
+  const GoalFormScreen({super.key, this.goal, this.assets});
 
   final Goal? goal;
+
+  /// Nguồn danh sách tài sản để liên kết; null là đọc từ Firestore.
+  /// Test truyền vào để không cần Firebase.
+  final Stream<List<Asset>>? assets;
 
   @override
   State<GoalFormScreen> createState() => _GoalFormScreenState();
@@ -29,6 +38,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   late final TextEditingController _targetController;
   late final TextEditingController _savedController;
   DateTime? _deadline;
+
+  /// Tài sản liên kết; null là tự nhập số đã tích lũy.
+  String? _assetId;
+  List<Asset> _assets = const [];
+  bool _assetsLoaded = false;
+  late final StreamSubscription<List<Asset>> _assetsSub;
   bool _dirty = false;
   bool _allowPop = false;
   bool _saving = false;
@@ -47,10 +62,34 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       text: goal == null ? '0' : formatThousands(goal.saved),
     );
     _deadline = goal?.deadline;
+    _assetId = goal?.assetId;
+    _assetsSub = (widget.assets ?? assetRepository.watchAll()).listen(
+      (assets) => setState(() {
+        _assets = assets;
+        _assetsLoaded = true;
+      }),
+      onError: (_) => setState(() => _assetsLoaded = true),
+    );
+  }
+
+  /// Tài sản đang liên kết, null nếu không liên kết hoặc tài sản đã bị xóa.
+  Asset? get _linkedAsset {
+    for (final asset in _assets) {
+      if (asset.id == _assetId) return asset;
+    }
+    return null;
+  }
+
+  /// Số đã tích lũy: theo tài sản liên kết, hoặc số nhập tay.
+  int get _savedValue {
+    final linked = _linkedAsset;
+    if (linked != null) return linked.value < 0 ? 0 : linked.value;
+    return parseVnd(_savedController.text) ?? 0;
   }
 
   @override
   void dispose() {
+    _assetsSub.cancel();
     _nameController.dispose();
     _targetController.dispose();
     _savedController.dispose();
@@ -83,8 +122,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       id: widget.goal?.id ?? '',
       name: _nameController.text.trim(),
       target: parseVnd(_targetController.text) ?? 0,
-      saved: parseVnd(_savedController.text) ?? 0,
+      saved: _savedValue,
       deadline: _deadline,
+      assetId: _linkedAsset == null ? null : _assetId,
     );
     try {
       if (_isEdit) {
@@ -131,7 +171,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   Goal? _previewGoal() {
     final target = parseVnd(_targetController.text) ?? 0;
     if (target <= 0) return null;
-    final saved = parseVnd(_savedController.text) ?? 0;
+    final saved = _savedValue;
     return Goal(
       id: '',
       name: '',
@@ -226,18 +266,45 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       onChanged: _markDirty,
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _savedController,
-                      decoration: const InputDecoration(
-                        labelText: 'Đã tích lũy được',
-                        prefixIcon: Icon(Icons.savings_outlined),
-                        suffixText: '₫',
+                    // Chờ tải xong danh sách tài sản để ô chọn hiện đúng
+                    // tài sản đã liên kết.
+                    if (_assetsLoaded)
+                      _AssetLinkField(
+                        assets: _assets,
+                        value: _linkedAsset == null ? null : _assetId,
+                        onChanged: (id) => setState(() {
+                          _assetId = id;
+                          _dirty = true;
+                        }),
                       ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: moneyFormatters,
-                      onChanged: (_) => _markDirty(),
-                      validator: validateAmountOrZero,
-                    ),
+                    const SizedBox(height: 16),
+                    if (_linkedAsset case final linked?)
+                      InputDecorator(
+                        decoration: const InputDecoration(
+                          labelText: 'Đã tích lũy được',
+                          prefixIcon: Icon(Icons.savings_outlined),
+                          helperText: 'Tự cập nhật theo giá trị tài sản '
+                              'mỗi khi bạn nạp, rút hoặc sửa giá.',
+                          helperMaxLines: 2,
+                        ),
+                        child: Text(
+                          formatVnd(linked.value < 0 ? 0 : linked.value),
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      )
+                    else
+                      TextFormField(
+                        controller: _savedController,
+                        decoration: const InputDecoration(
+                          labelText: 'Đã tích lũy được',
+                          prefixIcon: Icon(Icons.savings_outlined),
+                          suffixText: '₫',
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: moneyFormatters,
+                        onChanged: (_) => _markDirty(),
+                        validator: validateAmountOrZero,
+                      ),
                     const SizedBox(height: 16),
                     DateField(
                       label: 'Hạn chót (không bắt buộc)',
@@ -308,6 +375,58 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Ô chọn tài sản để góp vào mục tiêu. "Không liên kết" là tự nhập tay.
+class _AssetLinkField extends StatelessWidget {
+  const _AssetLinkField({
+    required this.assets,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<Asset> assets;
+  final String? value;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String?>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Góp từ tài sản (không bắt buộc)',
+        prefixIcon: Icon(Icons.link_rounded),
+      ),
+      items: [
+        const DropdownMenuItem<String?>(
+          value: null,
+          child: Text('Không liên kết, tự nhập số tiền'),
+        ),
+        for (final asset in assets)
+          DropdownMenuItem<String?>(
+            value: asset.id,
+            child: Row(
+              children: [
+                Icon(asset.type.icon, size: 18, color: asset.type.color(context)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${asset.name} · ${formatVnd(asset.value)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+      onChanged: (id) {
+        HapticFeedback.selectionClick();
+        onChanged(id);
+      },
     );
   }
 }

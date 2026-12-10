@@ -358,7 +358,7 @@ class _AssetCard extends StatelessWidget {
       child: InkWell(
         onTap: () {
           HapticFeedback.selectionClick();
-          context.push('/tai-san/sua', extra: asset);
+          context.push('/tai-san/chi-tiet', extra: asset);
         },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/asset.dart';
 import '../../data/models/asset_transaction.dart';
 import '../../data/models/goal.dart';
+import '../../features/assets/screens/asset_detail_screen.dart';
 import '../../features/assets/screens/asset_form_screen.dart';
 import '../../features/assets/screens/assets_screen.dart';
 import '../../features/auth/data/auth_repository.dart';
@@ -15,7 +16,9 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/goals/screens/goal_form_screen.dart';
 import '../../features/goals/screens/goals_screen.dart';
+import '../../features/reports/screens/compound_calculator_screen.dart';
 import '../../features/reports/screens/reports_screen.dart';
+import '../../features/reports/screens/target_allocation_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/transactions/screens/transaction_form_screen.dart';
 import '../../features/transactions/screens/transactions_screen.dart';
@@ -92,7 +95,17 @@ final appRouter = GoRouter(
                   GoRoute(
                     path: 'them',
                     parentNavigatorKey: _rootKey,
-                    builder: (context, state) => const TransactionFormScreen(),
+                    // Có thể chọn sẵn tài sản và loại:
+                    // ?taiSan=<id>&loai=deposit|withdraw
+                    builder: (context, state) {
+                      final query = state.uri.queryParameters;
+                      return TransactionFormScreen(
+                        initialAssetId: query['taiSan'],
+                        initialType: query['loai'] == 'withdraw'
+                            ? TransactionType.withdraw
+                            : TransactionType.deposit,
+                      );
+                    },
                   ),
                   GoRoute(
                     // Giao dịch cần sửa truyền qua `extra`.
@@ -108,6 +121,25 @@ final appRouter = GoRouter(
                 path: 'bao-cao',
                 parentNavigatorKey: _rootKey,
                 builder: (context, state) => const ReportsScreen(),
+                routes: [
+                  GoRoute(
+                    // Tổng tài sản hiện tại (int) truyền qua `extra`.
+                    path: 'lai-kep',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) => CompoundCalculatorScreen(
+                      initialAmount: state.extra as int? ?? 0,
+                    ),
+                  ),
+                  GoRoute(
+                    // Tỷ trọng đang lưu truyền qua `extra`.
+                    path: 'ty-trong',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) => TargetAllocationScreen(
+                      initial:
+                          state.extra as Map<AssetType, int>? ?? const {},
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -121,6 +153,13 @@ final appRouter = GoRouter(
                 path: 'them',
                 parentNavigatorKey: _rootKey,
                 builder: (context, state) => const AssetFormScreen(),
+              ),
+              GoRoute(
+                // Tài sản cần xem truyền qua `extra`.
+                path: 'chi-tiet',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) =>
+                    AssetDetailScreen(initial: state.extra! as Asset),
               ),
               GoRoute(
                 // Tài sản cần sửa truyền qua `extra`.
