@@ -465,6 +465,14 @@ class _QuickActionsRow extends StatelessWidget {
             onTap: () => context.push('/muc-tieu/them'),
           ),
         ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _QuickActionButton(
+            icon: Icons.insights_rounded,
+            label: 'Báo cáo',
+            onTap: () => context.push('/tong-quan/bao-cao'),
+          ),
+        ),
       ],
     );
   }

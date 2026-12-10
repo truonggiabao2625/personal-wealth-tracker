@@ -14,6 +14,7 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
 import '../../features/goals/screens/goal_form_screen.dart';
 import '../../features/goals/screens/goals_screen.dart';
+import '../../features/reports/screens/reports_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/transactions/screens/transaction_form_screen.dart';
 import '../../features/transactions/screens/transactions_screen.dart';
@@ -93,6 +94,11 @@ final appRouter = GoRouter(
                     builder: (context, state) => const TransactionFormScreen(),
                   ),
                 ],
+              ),
+              GoRoute(
+                path: 'bao-cao',
+                parentNavigatorKey: _rootKey,
+                builder: (context, state) => const ReportsScreen(),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import '../models/asset.dart';
+import '../models/report.dart';
 import 'firestore_helpers.dart';
 
 /// Lịch sử tài sản ròng: mỗi ngày một document
@@ -6,6 +7,19 @@ import 'firestore_helpers.dart';
 /// Ghi tự động sau mỗi lần tài sản thay đổi; TV3 dùng để vẽ biểu đồ
 /// tăng trưởng.
 class NetWorthRepository {
+  /// Lịch sử tổng tài sản, ngày cũ nhất lên đầu, tự cập nhật khi có thay đổi.
+  Stream<List<NetWorthPoint>> watchHistory() {
+    return currentUserDoc()
+        .collection('netWorth')
+        .orderBy('date')
+        .snapshots()
+        .map(
+          (snap) => [
+            for (final doc in snap.docs) NetWorthPoint.fromMap(doc.data()),
+          ],
+        );
+  }
+
   /// Cộng lại toàn bộ tài sản và ghi vào ngày hôm nay.
   Future<void> recordToday() async {
     final userDoc = currentUserDoc();
