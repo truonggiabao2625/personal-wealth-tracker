@@ -10,6 +10,7 @@ import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
+import '../../../l10n/l10n.dart';
 
 /// Màu, icon và dấu của một giao dịch: nạp xanh, rút đỏ, điều chỉnh giá
 /// theo chiều tăng/giảm.
@@ -56,7 +57,7 @@ class TransactionTile extends StatelessWidget {
     final color = style.color;
 
     final details = [
-      item.note.isNotEmpty ? item.note : item.type.label,
+      displayNote(item).isNotEmpty ? displayNote(item) : item.type.label,
       if (showDate) formatRelativeDate(item.date, DateTime.now()),
     ].join(' · ');
 
@@ -124,8 +125,7 @@ class SwipeableTransactionTile extends StatelessWidget {
           if (!context.mounted) return;
           showError(
             context,
-            'Không xóa được: số tiền này đã được rút ra sau đó. '
-            'Hãy xóa hoặc sửa giao dịch rút trước.',
+            t.cantDeleteWithdrawn,
           );
           return;
         }
@@ -133,7 +133,7 @@ class SwipeableTransactionTile extends StatelessWidget {
     } on Object {
       // Không đọc được tài sản thì vẫn để màn sửa giao dịch lo phần kiểm tra.
       if (!context.mounted) return;
-      showError(context, 'Không tải được tài sản. Vui lòng thử lại.');
+      showError(context, t.assetsLoadFailed);
       return;
     }
     if (!context.mounted) return;
@@ -144,7 +144,7 @@ class SwipeableTransactionTile extends StatelessWidget {
     if (!ok || !context.mounted) return;
     try {
       await transactionRepository.delete(item);
-      if (context.mounted) showSaved(context, 'Đã xóa giao dịch');
+      if (context.mounted) showSaved(context, t.transactionDeleted);
     } on DataFailure catch (e) {
       if (context.mounted) showError(context, e.message);
     }
@@ -183,9 +183,9 @@ class SwipeableTransactionTile extends StatelessWidget {
 
     return Semantics(
       customSemanticsActions: {
-        const CustomSemanticsAction(label: 'Sửa giao dịch'): () =>
+        CustomSemanticsAction(label: t.editTransaction): () =>
             _onSwipe(context, DismissDirection.startToEnd),
-        const CustomSemanticsAction(label: 'Xóa giao dịch'): () =>
+        CustomSemanticsAction(label: t.deleteTransaction): () =>
             _delete(context),
       },
       child: Dismissible(
@@ -198,14 +198,14 @@ class SwipeableTransactionTile extends StatelessWidget {
         background: background(
           Alignment.centerLeft,
           Icons.edit_outlined,
-          'Sửa',
+          t.edit,
           colors.primary,
           colors.onPrimary,
         ),
         secondaryBackground: background(
           Alignment.centerRight,
           Icons.delete_outline_rounded,
-          'Xóa',
+          t.delete,
           colors.error,
           colors.onError,
         ),
@@ -278,15 +278,15 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
               ),
               child: Column(
                 children: [
-                  _DetailRow(label: 'Tài sản', value: item.assetName),
+                  _DetailRow(label: t.csvAsset, value: item.assetName),
                   const Divider(),
                   _DetailRow(
-                    label: 'Ngày giao dịch',
+                    label: t.transactionDate,
                     value: formatDate(item.date),
                   ),
-                  if (item.note.isNotEmpty) ...[
+                  if (displayNote(item).isNotEmpty) ...[
                     const Divider(),
-                    _DetailRow(label: 'Ghi chú', value: item.note),
+                    _DetailRow(label: t.csvNote, value: displayNote(item)),
                   ],
                 ],
               ),
@@ -299,12 +299,11 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                   outerContext.push('/tong-quan/giao-dich/sua', extra: item);
                 },
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Sửa hoặc xóa giao dịch'),
+                label: Text(t.editOrDeleteTransaction),
               )
             else
               Text(
-                'Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. '
-                'Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.',
+                t.autoTxExplain,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),

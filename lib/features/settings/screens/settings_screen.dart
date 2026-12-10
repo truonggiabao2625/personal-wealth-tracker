@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_links.dart';
+import '../../../core/l10n/language_controller.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../data/models/user_preferences.dart';
 import '../../../data/repositories/firestore_helpers.dart';
@@ -14,6 +15,7 @@ import '../widgets/account_dialogs.dart';
 import '../widgets/reminder_tile.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/export_tile.dart';
+import '../../../l10n/l10n.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
 /// Hiện đã có: thông tin người đăng nhập, giao diện sáng/tối, đổi tên,
@@ -28,17 +30,17 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.logout_rounded),
-        title: const Text('Đăng xuất?'),
-        content: const Text('Bạn sẽ cần đăng nhập lại để dùng ứng dụng.'),
+        title: Text(t.signOutQuestion),
+        content: Text(t.signOutMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text(t.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Đăng xuất'),
+            child: Text(t.signOut),
           ),
         ],
       ),
@@ -52,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cài đặt')),
+      appBar: AppBar(title: Text(t.navSettings)),
       body: StreamBuilder<User?>(
         stream: authRepository.userChanges(),
         initialData: authRepository.currentUser,
@@ -74,56 +76,62 @@ class SettingsScreen extends StatelessWidget {
                       verified: user?.emailVerified ?? false,
                     ),
                     const SizedBox(height: 28),
-                    const _SectionTitle('Giao diện'),
+                    _SectionTitle(t.appearance),
                     const Card(
                       clipBehavior: Clip.antiAlias,
-                      child: _ThemeTile(),
+                      child: Column(
+                        children: [
+                          _ThemeTile(),
+                          Divider(indent: 56),
+                          _LanguageTile(),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 28),
-                    const _SectionTitle('Nhắc nhở'),
+                    _SectionTitle(t.sectionReminders),
                     const Card(
                       clipBehavior: Clip.antiAlias,
                       child: ReminderTile(),
                     ),
                     const SizedBox(height: 28),
-                    const _SectionTitle('Dữ liệu'),
+                    _SectionTitle(t.sectionData),
                     const Card(
                       clipBehavior: Clip.antiAlias,
                       child: ExportTile(),
                     ),
                     const SizedBox(height: 28),
-                    const _SectionTitle('Thông tin'),
+                    _SectionTitle(t.sectionInfo),
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
                           ListTile(
                             leading: const Icon(Icons.privacy_tip_outlined),
-                            title: const Text('Chính sách quyền riêng tư'),
+                            title: Text(t.privacyPolicy),
                             trailing: const Icon(Icons.open_in_new_rounded),
                             onTap: () =>
                                 openLink(context, AppLinks.privacyPolicy),
                           ),
                           const Divider(indent: 56),
-                          const ListTile(
+                          ListTile(
                             leading: Icon(Icons.mail_outline_rounded),
-                            title: Text('Liên hệ hỗ trợ'),
+                            title: Text(t.contactSupport),
                             subtitle: Text(AppLinks.contactEmail),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 28),
-                    const _SectionTitle('Tài khoản'),
+                    _SectionTitle(t.sectionAccount),
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
                           ListTile(
                             leading: const Icon(Icons.badge_outlined),
-                            title: const Text('Đổi tên hiển thị'),
+                            title: Text(t.changeDisplayName),
                             subtitle: Text(
-                              name.isEmpty ? 'Chưa đặt tên' : name,
+                              name.isEmpty ? t.noName : name,
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => showEditNameDialog(context, name),
@@ -133,7 +141,7 @@ class SettingsScreen extends StatelessWidget {
                           if (authRepository.hasPassword) ...[
                             ListTile(
                               leading: const Icon(Icons.password_rounded),
-                              title: const Text('Đổi mật khẩu'),
+                              title: Text(t.changePassword),
                               trailing: const Icon(Icons.chevron_right_rounded),
                               onTap: () => showChangePasswordDialog(context),
                             ),
@@ -141,7 +149,7 @@ class SettingsScreen extends StatelessWidget {
                           ],
                           ListTile(
                             leading: const Icon(Icons.logout_rounded),
-                            title: const Text('Đăng xuất'),
+                            title: Text(t.signOut),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => _confirmSignOut(context),
                           ),
@@ -152,11 +160,11 @@ class SettingsScreen extends StatelessWidget {
                               color: colors.error,
                             ),
                             title: Text(
-                              'Xóa tài khoản',
+                              t.deleteAccount,
                               style: TextStyle(color: colors.error),
                             ),
-                            subtitle: const Text(
-                              'Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu',
+                            subtitle: Text(
+                              t.deleteAccountSubtitle,
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => showDeleteAccountDialog(context),
@@ -219,7 +227,7 @@ class _ProfileCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.isNotEmpty ? name : 'Chưa đặt tên',
+                  name.isNotEmpty ? name : t.noName,
                   style: theme.textTheme.titleLarge,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -245,7 +253,7 @@ class _ProfileCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Đã xác thực email',
+                        t.emailVerified,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w600,
@@ -330,7 +338,7 @@ class _ThemeTile extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Giao diện',
+                    t.appearance,
                     style: Theme.of(sheetContext).textTheme.titleLarge,
                   ),
                 ),
@@ -363,12 +371,77 @@ class _ThemeTile extends StatelessWidget {
         final current = _current(mode);
         return ListTile(
           leading: Icon(_icon(current)),
-          title: const Text('Giao diện sáng/tối'),
+          title: Text(t.themeTileTitle),
           subtitle: Text(current.label),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => _choose(context, current),
         );
       },
+    );
+  }
+}
+
+/// Chọn ngôn ngữ: theo điện thoại, tiếng Việt hoặc tiếng Anh.
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile();
+
+  Future<void> _choose(BuildContext context, AppLanguage current) async {
+    HapticFeedback.selectionClick();
+    final picked = await showModalBottomSheet<AppLanguage>(
+      context: context,
+      useRootNavigator: true,
+      builder: (sheetContext) => SafeArea(
+        child: RadioGroup<AppLanguage>(
+          groupValue: current,
+          onChanged: (v) => Navigator.pop(sheetContext, v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    t.languageTitle,
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+              for (final language in AppLanguage.values)
+                RadioListTile<AppLanguage>(
+                  value: language,
+                  title: Text(language.label),
+                  secondary: Icon(
+                    language == AppLanguage.system
+                        ? Icons.phone_android_rounded
+                        : Icons.translate_rounded,
+                  ),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || picked == current) return;
+    try {
+      await languageController.set(picked);
+    } on DataFailure catch (e) {
+      if (context.mounted) showError(context, e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<AppLanguage>(
+      valueListenable: languageController,
+      builder: (context, current, _) => ListTile(
+        leading: const Icon(Icons.translate_rounded),
+        title: Text(t.languageTitle),
+        subtitle: Text(current.label),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => _choose(context, current),
+      ),
     );
   }
 }

@@ -6,6 +6,7 @@ import '../validators.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_layout.dart';
 import '../widgets/loading_button.dart';
+import '../../../l10n/l10n.dart';
 
 /// Quên mật khẩu: gửi thư đặt lại mật khẩu qua email.
 /// Firebase bật chống dò email nên không báo lỗi khi email chưa đăng ký;
@@ -37,10 +38,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await authRepository.sendPasswordReset(_emailController.text);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Nếu email đã đăng ký, bạn sẽ nhận được thư đặt lại mật khẩu. '
-            'Kiểm tra cả mục Spam.',
+            t.resetSent,
           ),
         ),
       );
@@ -61,18 +61,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return AuthLayout(
       showBack: true,
       children: [
-        const AuthHeader(
+        AuthHeader(
           icon: Icons.lock_reset_rounded,
-          title: 'Quên mật khẩu?',
-          subtitle: 'Nhập email bạn đã đăng ký. Chúng tôi sẽ gửi đường dẫn '
-              'để bạn đặt mật khẩu mới.',
+          title: t.forgotPassword,
+          subtitle: t.forgotSubtitle,
         ),
         Form(
           key: _formKey,
           child: TextFormField(
             controller: _emailController,
-            decoration: const InputDecoration(
-              labelText: 'Email',
+            decoration: InputDecoration(
+              labelText: t.email,
               prefixIcon: Icon(Icons.alternate_email_rounded),
             ),
             keyboardType: TextInputType.emailAddress,
@@ -84,7 +83,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 28),
         LoadingButton(
-          label: 'Gửi thư đặt lại',
+          label: t.sendResetEmail,
           loading: _loading,
           onPressed: _submit,
         ),

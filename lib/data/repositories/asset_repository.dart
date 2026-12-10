@@ -46,7 +46,9 @@ class AssetRepository {
         type: TransactionType.adjust,
         amount: change,
         date: now,
-        note: 'Cập nhật giá trị',
+        // Để trống: màn hình tự hiện "Cập nhật giá trị" theo ngôn ngữ đang
+        // dùng (xem `displayNote`).
+        note: '',
       );
       batch.set(_transactions.doc(), adjust.toMap());
     }

@@ -7,6 +7,7 @@ import '../widgets/auth_layout.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../widgets/loading_button.dart';
 import '../widgets/password_field.dart';
+import '../../../l10n/l10n.dart';
 
 /// Đăng ký tài khoản bằng email, hoặc tạo nhanh bằng tài khoản Google.
 /// Đăng ký xong không tự chuyển màn: router `redirect` sẽ đưa về Tổng quan.
@@ -61,12 +62,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return AuthLayout(
       showBack: true,
       children: [
-        const AuthHeader(
+        AuthHeader(
           icon: Icons.person_add_alt_1_rounded,
-          title: 'Tạo tài khoản',
+          title: t.createAccount,
           subtitle:
-              'Bắt đầu theo dõi tài sản tích lũy của bạn chỉ trong '
-              'một phút.',
+              t.registerSubtitle,
         ),
         Form(
           key: _formKey,
@@ -76,8 +76,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 TextFormField(
                   controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Họ tên',
+                  decoration: InputDecoration(
+                    labelText: t.fullName,
                     prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
                   textCapitalization: TextCapitalization.words,
@@ -88,8 +88,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
+                  decoration: InputDecoration(
+                    labelText: t.email,
                     prefixIcon: Icon(Icons.alternate_email_rounded),
                   ),
                   keyboardType: TextInputType.emailAddress,
@@ -100,14 +100,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 PasswordField(
                   controller: _passwordController,
-                  label: 'Mật khẩu',
-                  helperText: 'Ít nhất 6 ký tự',
+                  label: t.password,
+                  helperText: t.atLeast6Chars,
                   validator: validatePassword,
                 ),
                 const SizedBox(height: 16),
                 PasswordField(
                   controller: _confirmController,
-                  label: 'Nhập lại mật khẩu',
+                  label: t.repeatPassword,
                   validator: (value) =>
                       validateConfirmPassword(value, _passwordController.text),
                   textInputAction: TextInputAction.done,
@@ -119,7 +119,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
         const SizedBox(height: 28),
         LoadingButton(
-          label: 'Tạo tài khoản',
+          label: t.createAccount,
           loading: _loading,
           onPressed: _submit,
         ),

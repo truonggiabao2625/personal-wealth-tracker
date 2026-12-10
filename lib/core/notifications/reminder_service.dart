@@ -8,6 +8,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../data/models/user_preferences.dart';
 import '../../data/repositories/preferences_repository.dart';
 import '../../features/auth/data/auth_repository.dart';
+import '../../l10n/l10n.dart';
+import '../l10n/language_controller.dart';
 
 /// Nhắc tích lũy hằng tháng bằng thông báo trên máy.
 ///
@@ -17,11 +19,11 @@ import '../../features/auth/data/auth_repository.dart';
 /// nên không cần mở app mỗi tháng.
 class ReminderService {
   static const _id = 1001;
-  static const _details = NotificationDetails(
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'monthly_reminder',
-      'Nhắc tích lũy',
-      channelDescription: 'Nhắc cập nhật tài sản và tích lũy hằng tháng',
+      t.notifChannelName,
+      channelDescription: t.notifChannelDesc,
       icon: '@drawable/ic_launcher_monochrome',
     ),
   );
@@ -31,6 +33,12 @@ class ReminderService {
   StreamSubscription<Object?>? _authSub;
   StreamSubscription<UserPreferences>? _prefsSub;
   MonthlyReminder? _scheduled;
+
+  /// Lịch nhắc mới nhất đọc được, để hẹn lại khi đổi ngôn ngữ.
+  MonthlyReminder? _latest;
+
+  /// Ngôn ngữ của thông báo đã hẹn; đổi ngôn ngữ thì hẹn lại cho đúng chữ.
+  String? _scheduledLocale;
 
   /// Gọi một lần khi mở app (sau khi khởi tạo Firebase).
   Future<void> start() async {
@@ -51,17 +59,18 @@ class ReminderService {
       return;
     }
     _authSub = authRepository.authStateChanges().listen(_onAuthChanged);
+    languageController.addListener(() => _apply(_latest));
   }
 
   void _onAuthChanged(Object? user) {
     _prefsSub?.cancel();
     _prefsSub = null;
     if (user == null) {
-      _apply(null);
+      _apply(_latest = null);
       return;
     }
     _prefsSub = preferencesRepository.watch().listen(
-      (prefs) => _apply(prefs.reminder),
+      (prefs) => _apply(_latest = prefs.reminder),
       onError: (_) {},
     );
   }
@@ -78,18 +87,18 @@ class ReminderService {
   }
 
   Future<void> _apply(MonthlyReminder? reminder) async {
-    if (!_ready || reminder == _scheduled) return;
+    if (!_ready) return;
+    if (reminder == _scheduled && t.localeName == _scheduledLocale) return;
     _scheduled = reminder;
+    _scheduledLocale = t.localeName;
     try {
       await _plugin.cancel(id: _id);
       if (reminder == null) return;
       final next = reminder.nextAfter(tz.TZDateTime.now(tz.local));
       await _plugin.zonedSchedule(
         id: _id,
-        title: 'Đến ngày tích lũy rồi',
-        body:
-            'Mở FinVault để ghi khoản tích lũy tháng này và cập nhật '
-            'giá trị tài sản.',
+        title: t.notifTitle,
+        body: t.notifBody,
         scheduledDate: tz.TZDateTime.from(next, tz.local),
         notificationDetails: _details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

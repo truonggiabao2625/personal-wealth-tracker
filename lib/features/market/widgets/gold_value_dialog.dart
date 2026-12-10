@@ -5,6 +5,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/market.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/market_repository.dart';
+import '../../../l10n/l10n.dart';
 
 /// Hộp tính giá trị vàng theo giá hôm nay: chọn loại vàng, nhập số chỉ,
 /// trả về số tiền (theo giá mua vào) để điền vào giá trị tài sản.
@@ -64,7 +65,7 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
         if (snap.hasError) {
           final e = snap.error;
           content = Text(
-            e is DataFailure ? e.message : 'Chưa lấy được giá vàng.',
+            e is DataFailure ? e.message : t.goldPriceLoadFailed,
           );
         } else if (board == null) {
           content = const Padding(
@@ -72,7 +73,7 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
             child: Center(child: CircularProgressIndicator()),
           );
         } else if (selected == null) {
-          content = const Text('Nguồn giá hiện không có dữ liệu.');
+          content = Text(t.noPriceData);
         } else {
           content = Column(
             mainAxisSize: MainAxisSize.min,
@@ -81,12 +82,12 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
               DropdownButtonFormField<String>(
                 initialValue: selected.code,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Loại vàng'),
+                decoration: InputDecoration(labelText: t.goldType),
                 items: [
                   for (final g in board.items)
                     DropdownMenuItem(
                       value: g.code,
-                      child: Text(g.name, overflow: TextOverflow.ellipsis),
+                      child: Text(goldName(g), overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() => _code = v),
@@ -95,10 +96,10 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
               TextField(
                 controller: _chi,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Số lượng',
-                  suffixText: 'chỉ',
-                  helperText: '1 lượng = 10 chỉ',
+                decoration: InputDecoration(
+                  labelText: t.quantity,
+                  suffixText: t.chiUnit,
+                  helperText: t.taelToChi,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -110,7 +111,7 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Giá mua vào ${formatVnd(selected.buy)}/lượng',
+                t.buyPricePerTael(formatVnd(selected.buy)),
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
               ),
               const SizedBox(height: 4),
@@ -128,19 +129,19 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
 
         return AlertDialog(
           icon: const Icon(Icons.diamond_outlined),
-          title: const Text('Tính theo giá vàng hôm nay'),
+          title: Text(t.useGoldPrice),
           content: SingleChildScrollView(child: content),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Đóng'),
+              child: Text(t.close),
             ),
             if (snap.hasError)
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                 onPressed: () =>
                     setState(() => _board = marketRepository.gold(force: true)),
-                child: const Text('Thử lại'),
+                child: Text(t.retry),
               )
             else
               FilledButton(
@@ -148,7 +149,7 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
                 onPressed: value == null || value <= 0
                     ? null
                     : () => Navigator.pop(context, value),
-                child: const Text('Dùng số này'),
+                child: Text(t.useThisAmount),
               ),
           ],
         );

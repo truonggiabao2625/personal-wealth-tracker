@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'asset.dart';
 import 'asset_transaction.dart';
 import 'goal.dart';
+import '../../l10n/l10n.dart';
 
 final _date = DateFormat('dd/MM/yyyy');
 final _dateTime = DateFormat('dd/MM/yyyy HH:mm');
@@ -25,7 +26,7 @@ String toCsv(List<List<Object?>> rows) {
 /// CSV danh sách tài sản. Số tiền ghi dạng số nguyên (đồng) để
 /// bảng tính tính toán được.
 String assetsCsv(List<Asset> assets) => toCsv([
-  ['Tên', 'Loại', 'Giá trị (đồng)', 'Cập nhật', 'Ghi chú'],
+  [t.csvName, t.csvType, t.csvValue, t.csvUpdated, t.csvNote],
   for (final a in assets)
     [a.name, a.type.label, a.value, _dateTime.format(a.updatedAt), a.note],
 ]);
@@ -34,22 +35,29 @@ String assetsCsv(List<Asset> assets) => toCsv([
 String transactionsCsv(List<AssetTransaction> transactions) {
   final sorted = [...transactions]..sort((a, b) => b.date.compareTo(a.date));
   return toCsv([
-    ['Ngày', 'Tài sản', 'Loại', 'Số tiền (đồng)', 'Có dấu (đồng)', 'Ghi chú'],
-    for (final t in sorted)
+    [
+      t.csvDate,
+      t.csvAsset,
+      t.csvType,
+      t.csvAmount,
+      t.csvSigned,
+      t.csvNote,
+    ],
+    for (final tx in sorted)
       [
-        _date.format(t.date),
-        t.assetName,
-        t.type.label,
-        t.amount.abs(),
-        t.signedAmount,
-        t.note,
+        _date.format(tx.date),
+        tx.assetName,
+        tx.type.label,
+        tx.amount.abs(),
+        tx.signedAmount,
+        displayNote(tx),
       ],
   ]);
 }
 
 /// CSV mục tiêu.
 String goalsCsv(List<Goal> goals) => toCsv([
-  ['Tên', 'Cần (đồng)', 'Đã có (đồng)', 'Tiến độ (%)', 'Hạn'],
+  [t.csvName, t.csvTarget, t.csvSaved, t.csvProgress, t.csvDeadline],
   for (final g in goals)
     [
       g.name,

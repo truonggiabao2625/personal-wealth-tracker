@@ -15,6 +15,7 @@ import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/stream_view.dart';
 import '../widgets/goal_progress_bar.dart';
+import '../../../l10n/l10n.dart';
 
 /// TV3: mục tiêu tích lũy và số tiền cần để dành.
 /// Dữ liệu đọc từ Firestore `users/{uid}/goals`, tự cập nhật khi thay đổi.
@@ -58,7 +59,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
   Widget build(BuildContext context) {
     return StreamView<List<Goal>>(
       stream: _goalsStream,
-      title: 'Mục tiêu',
+      title: t.navGoals,
       builder: _buildLoaded,
     );
   }
@@ -70,7 +71,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final done = goals.where((g) => g.isDone).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mục tiêu')),
+      appBar: AppBar(title: Text(t.navGoals)),
       // Chưa có mục tiêu thì nút ở giữa màn hình đã đủ, không lặp lại.
       floatingActionButton: goals.isEmpty
           ? null
@@ -80,15 +81,15 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 context.push('/muc-tieu/them');
               },
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Thêm mục tiêu'),
+              label: Text(t.addGoal),
             ),
       body: goals.isEmpty
           ? Center(
               child: EmptyState(
                 icon: Icons.flag_outlined,
-                title: 'Chưa có mục tiêu nào',
-                message: 'Đặt mục tiêu để biết mỗi tháng cần để dành bao nhiêu.',
-                actionLabel: 'Thêm mục tiêu',
+                title: t.noGoalsYet,
+                message: t.noGoalsHint,
+                actionLabel: t.addGoal,
                 onAction: () => context.push('/muc-tieu/them'),
               ),
             )
@@ -109,7 +110,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         if (active.isNotEmpty) ...[
                           const SizedBox(height: 28),
                           SectionHeader(
-                            title: 'Đang thực hiện (${active.length})',
+                            title: t.inProgressCount(active.length),
                           ),
                           for (final goal in active)
                             Padding(
@@ -123,7 +124,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         if (done.isNotEmpty) ...[
                           const SizedBox(height: 16),
                           SectionHeader(
-                            title: 'Đã hoàn thành (${done.length})',
+                            title: t.completedCount(done.length),
                           ),
                           for (final goal in done)
                             Padding(
@@ -209,7 +210,7 @@ class _SummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Đã tích lũy',
+                  t.saved,
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),
@@ -220,13 +221,13 @@ class _SummaryCard extends StatelessWidget {
                       style: theme.textTheme.titleLarge),
                 ),
                 Text(
-                  'trên ${formatVnd(target)}',
+                  t.ofTarget(formatVnd(target)),
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$doneCount/${goals.length} mục tiêu hoàn thành',
+                  t.goalsCompletedRatio(doneCount, goals.length),
                   style: theme.textTheme.labelMedium
                       ?.copyWith(color: colors.primary),
                 ),
@@ -302,8 +303,8 @@ class _GoalCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           deadline == null
-                              ? 'Không đặt hạn'
-                              : 'Hạn chót ${formatDate(deadline)}',
+                              ? t.noDeadline
+                              : t.deadlineOn(formatDate(deadline)),
                           style:
                               theme.textTheme.bodySmall?.copyWith(color: muted),
                         ),
@@ -314,7 +315,7 @@ class _GoalCard extends StatelessWidget {
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  'Theo tài sản $linkedAssetName',
+                                  t.linkedToAsset(linkedAssetName!),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.bodySmall
@@ -336,7 +337,7 @@ class _GoalCard extends StatelessWidget {
                     ),
                     child: Text(
                       goal.isDone
-                          ? 'Hoàn thành'
+                          ? t.completed
                           : '${(goal.progress * 100).round()}%',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: accent,
@@ -359,7 +360,7 @@ class _GoalCard extends StatelessWidget {
                   ),
                   if (!goal.isDone)
                     Text(
-                      'Còn ${formatVnd(goal.remaining)}',
+                      t.remainingAmount(formatVnd(goal.remaining)),
                       style: theme.textTheme.labelSmall?.copyWith(color: muted),
                     ),
                 ],
@@ -382,13 +383,13 @@ class _GoalCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           goal.isOverdue(now)
-                              ? 'Đã quá hạn, còn thiếu '
-                                  '${formatVnd(goal.remaining)}. '
-                                  'Hãy dời hạn chót cho phù hợp.'
+                              ? t.overdueHint(formatVnd(goal.remaining))
                               : perMonth == null
-                              ? 'Còn thiếu ${formatVnd(goal.remaining)}'
-                              : 'Cần để dành ${formatVnd(perMonth)}/tháng '
-                                  'trong ${goal.monthsLeft(now)} tháng để kịp hạn',
+                              ? t.missingAmount(formatVnd(goal.remaining))
+                              : t.saveMonthlyToMeet(
+                                  formatVnd(perMonth),
+                                  goal.monthsLeft(now)!,
+                                ),
                           style: theme.textTheme.bodySmall,
                         ),
                       ),

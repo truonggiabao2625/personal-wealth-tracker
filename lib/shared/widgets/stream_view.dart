@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'skeleton.dart';
+import '../../l10n/l10n.dart';
 
 /// Hiển thị dữ liệu từ một [Stream] Firestore: đang tải thì hiện khung chờ,
 /// lỗi thì hiện thông báo, có dữ liệu thì gọi [builder].
@@ -67,12 +68,12 @@ class LoadErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Không tải được dữ liệu',
+              t.loadFailedTitle,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              'Kiểm tra kết nối Internet rồi mở lại màn hình này.',
+              t.loadFailedMessage,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),

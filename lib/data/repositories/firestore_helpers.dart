@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../l10n/l10n.dart';
 
 /// Lỗi đọc/ghi dữ liệu đã dịch sang tiếng Việt để hiện cho người dùng.
 class DataFailure implements Exception {
@@ -18,7 +19,7 @@ class DataFailure implements Exception {
 DocumentReference<Map<String, dynamic>> currentUserDoc() {
   final user = FirebaseAuth.instance.currentUser;
   if (user == null) {
-    throw const DataFailure('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.');
+    throw DataFailure(t.errSessionExpired);
   }
   return FirebaseFirestore.instance.collection('users').doc(user.uid);
 }
@@ -45,15 +46,15 @@ Future<void> runWrite(
 String messageForFirestoreError(String code) {
   switch (code) {
     case 'permission-denied':
-      return 'Bạn không có quyền với dữ liệu này. Thử đăng nhập lại.';
+      return t.errPermissionDenied;
     case 'unavailable':
     case 'deadline-exceeded':
-      return 'Không kết nối được máy chủ. Kiểm tra Internet rồi thử lại.';
+      return t.errNoConnection;
     case 'not-found':
-      return 'Dữ liệu không còn tồn tại, có thể đã bị xóa.';
+      return t.errNotFound;
     case 'resource-exhausted':
-      return 'Hệ thống đang quá tải. Vui lòng thử lại sau.';
+      return t.errOverloaded;
     default:
-      return 'Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.';
+      return t.errSaveFailed;
   }
 }

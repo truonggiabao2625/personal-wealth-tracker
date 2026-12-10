@@ -15,14 +15,18 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/stream_view.dart';
 import '../widgets/asset_type_style.dart';
+import '../../../l10n/l10n.dart';
 
 enum _AssetSort {
-  valueDesc('Giá trị cao nhất'),
-  recent('Mới cập nhật'),
-  nameAsc('Tên A–Z');
+  valueDesc,
+  recent,
+  nameAsc;
 
-  const _AssetSort(this.label);
-  final String label;
+  String get label => switch (this) {
+    _AssetSort.valueDesc => t.sortValueDesc,
+    _AssetSort.recent => t.sortRecent,
+    _AssetSort.nameAsc => t.sortNameAsc,
+  };
 }
 
 /// TV2: danh sách tài sản, thêm/sửa/xóa, phân loại, tìm kiếm và sắp xếp.
@@ -100,7 +104,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
   Widget build(BuildContext context) {
     return StreamView<List<Asset>>(
       stream: _assetsStream,
-      title: 'Tài sản',
+      title: t.navAssets,
       builder: _buildLoaded,
     );
   }
@@ -127,8 +131,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
             ? TextField(
                 controller: _searchController,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Tìm tài sản hoặc ghi chú...',
+                decoration: InputDecoration(
+                  hintText: t.searchAssetsHint,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -137,11 +141,11 @@ class _AssetsScreenState extends State<AssetsScreen> {
                 ),
                 onChanged: (v) => setState(() => _query = v),
               )
-            : const Text('Tài sản'),
+            : Text(t.navAssets),
         actions: [
           if (!_searching)
             IconButton(
-              tooltip: 'Giá vàng & tỷ giá',
+              tooltip: t.goldAndRates,
               icon: const Icon(Icons.currency_exchange_rounded),
               onPressed: () {
                 HapticFeedback.selectionClick();
@@ -149,7 +153,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
               },
             ),
           IconButton(
-            tooltip: _searching ? 'Đóng tìm kiếm' : 'Tìm kiếm',
+            tooltip: _searching ? t.closeSearch : t.search,
             icon: Icon(
               _searching ? Icons.close_rounded : Icons.search_rounded,
             ),
@@ -165,7 +169,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
             },
           ),
           PopupMenuButton<_AssetSort>(
-            tooltip: 'Sắp xếp',
+            tooltip: t.sort,
             icon: const Icon(Icons.sort_rounded),
             initialValue: _sort,
             onSelected: (value) {
@@ -192,7 +196,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                 context.push('/tai-san/them');
               },
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Thêm tài sản'),
+              label: Text(t.addAsset),
             ),
       body: RefreshIndicator(
         onRefresh: _onRefresh,
@@ -218,8 +222,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                 Expanded(
                                   child: Text(
                                     _filter == null
-                                        ? 'Tổng giá trị'
-                                        : 'Tổng ${_filter!.label}',
+                                        ? t.totalValue
+                                        : t.totalOfType(_filter!.label),
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: colors.onSurfaceVariant,
                                     ),
@@ -238,7 +242,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
-                                      '$sharePercent% danh mục',
+                                      t.percentOfPortfolio('$sharePercent'),
                                       style:
                                           theme.textTheme.labelMedium?.copyWith(
                                         color: _filter!.color(context),
@@ -259,7 +263,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${shown.length} tài sản · Sắp xếp: ${_sort.label}',
+                              t.assetsCountSorted(shown.length, _sort.label),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
@@ -276,7 +280,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     child: Row(
                       children: [
                         ChoiceChip(
-                          label: Text('Tất cả (${all.length})'),
+                          label: Text(t.allCount(all.length)),
                           selected: _filter == null,
                           onSelected: (_) {
                             HapticFeedback.selectionClick();
@@ -305,13 +309,13 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     EmptyState(
                       icon: Icons.account_balance_wallet_outlined,
                       title: all.isEmpty
-                          ? 'Chưa có tài sản nào'
-                          : 'Không tìm thấy tài sản phù hợp',
+                          ? t.noAssetsYet
+                          : t.noMatchingAssets,
                       message: all.isEmpty
-                          ? 'Bấm "Thêm tài sản" để bắt đầu theo dõi.'
-                          : 'Thử đổi từ khóa hoặc xóa bộ lọc hiện tại.',
+                          ? t.noAssetsHint
+                          : t.noMatchHint,
                       actionLabel:
-                          all.isEmpty ? 'Thêm tài sản' : 'Xem tất cả',
+                          all.isEmpty ? t.addAsset : t.viewAll,
                       onAction: all.isEmpty
                           ? () => context.push('/tai-san/them')
                           : () {
@@ -478,7 +482,7 @@ class _ProfitLine extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              '${isLoss ? 'Lỗ' : 'Lãi'} ${formatSignedVnd(profit.profit)}'
+              '${isLoss ? t.lossLine(formatSignedVnd(profit.profit)) : t.profitLine(formatSignedVnd(profit.profit))}'
               '${rate == null ? '' : ' (${formatSignedPercent(rate)})'}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../l10n/l10n.dart';
 
 /// Mở một trang web trong trình duyệt gọn ngay trong app
 /// (Chrome Custom Tabs). Không mở được thì báo bằng SnackBar.
@@ -16,8 +17,8 @@ Future<void> openLink(BuildContext context, String url) async {
   }
   if (!opened) {
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Không mở được trang. Kiểm tra trình duyệt trên máy.'),
+      SnackBar(
+        content: Text(t.linkOpenFailed),
       ),
     );
   }

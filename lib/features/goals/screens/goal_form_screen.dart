@@ -16,6 +16,7 @@ import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../widgets/goal_progress_bar.dart';
+import '../../../l10n/l10n.dart';
 
 /// Thêm/sửa/xóa mục tiêu tích lũy; xem trước số tiền cần
 /// để dành mỗi tháng. Truyền [goal] để sửa; để null là thêm mới.
@@ -134,7 +135,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       }
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, _isEdit ? 'Đã cập nhật mục tiêu' : 'Đã thêm mục tiêu');
+      showSaved(context, _isEdit ? t.goalUpdated : t.goalAdded);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -152,7 +153,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       await goalRepository.delete(goal);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, 'Đã xóa mục tiêu');
+      showSaved(context, t.goalDeleted);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -183,19 +184,19 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
 
   /// Dòng xem trước số tiền cần để dành, tính lại mỗi khi người dùng gõ.
   String _previewText(Goal? goal) {
-    if (goal == null) return 'Nhập số tiền mục tiêu để xem gợi ý.';
-    if (goal.isDone) return 'Bạn đã tích lũy đủ cho mục tiêu này!';
+    if (goal == null) return t.previewEnterTarget;
+    if (goal.isDone) return t.previewDone;
     if (goal.isOverdue(DateTime.now())) {
-      return 'Hạn chót đã qua, còn thiếu ${formatVnd(goal.remaining)}. '
-          'Chọn hạn chót mới để biết mỗi tháng cần để dành bao nhiêu.';
+      return t.previewOverdue(formatVnd(goal.remaining));
     }
     final perMonth = goal.monthlyNeeded(DateTime.now());
     if (perMonth == null) {
-      return 'Còn thiếu ${formatVnd(goal.remaining)}. '
-          'Chọn hạn chót để biết mỗi tháng cần để dành bao nhiêu.';
+      return t.previewNoDeadline(formatVnd(goal.remaining));
     }
-    return 'Mỗi tháng cần để dành ${formatVnd(perMonth)} '
-        'trong ${goal.monthsLeft(DateTime.now())} tháng.';
+    return t.previewMonthly(
+      formatVnd(perMonth),
+      goal.monthsLeft(DateTime.now())!,
+    );
   }
 
   @override
@@ -215,18 +216,18 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_isEdit ? 'Sửa mục tiêu' : 'Thêm mục tiêu'),
+          title: Text(_isEdit ? t.editGoal : t.addGoal),
           actions: [
             if (_isEdit)
               IconButton(
-                tooltip: 'Xóa mục tiêu',
+                tooltip: t.deleteGoal,
                 icon: Icon(Icons.delete_outline_rounded, color: colors.error),
                 onPressed: _delete,
               ),
           ],
         ),
         bottomNavigationBar: BottomSaveBar(
-          label: _isEdit ? 'Lưu thay đổi' : 'Thêm mục tiêu',
+          label: _isEdit ? t.saveChanges : t.addGoal,
           onSave: _save,
         ),
         body: Form(
@@ -241,21 +242,21 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                   children: [
                     TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Tên mục tiêu',
-                        hintText: 'Vd. Mua xe máy',
+                      decoration: InputDecoration(
+                        labelText: t.goalName,
+                        hintText: t.goalNameHint,
                         prefixIcon: Icon(Icons.flag_outlined),
                       ),
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.next,
                       onChanged: (_) => _markDirty(),
-                      validator: (v) => validateRequired(v, 'tên mục tiêu'),
+                      validator: (v) => validateRequired(v, t.goalNameLower),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _targetController,
-                      decoration: const InputDecoration(
-                        labelText: 'Số tiền mục tiêu',
+                      decoration: InputDecoration(
+                        labelText: t.goalTarget,
                         prefixIcon: Icon(Icons.track_changes_rounded),
                         suffixText: '₫',
                       ),
@@ -284,11 +285,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                     const SizedBox(height: 16),
                     if (_linkedAsset case final linked?)
                       InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Đã tích lũy được',
+                        decoration: InputDecoration(
+                          labelText: t.savedSoFar,
                           prefixIcon: Icon(Icons.savings_outlined),
-                          helperText: 'Tự cập nhật theo giá trị tài sản '
-                              'mỗi khi bạn nạp, rút hoặc sửa giá.',
+                          helperText: t.linkedSavedHelper,
                           helperMaxLines: 2,
                         ),
                         child: Text(
@@ -299,8 +299,8 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                     else
                       TextFormField(
                         controller: _savedController,
-                        decoration: const InputDecoration(
-                          labelText: 'Đã tích lũy được',
+                        decoration: InputDecoration(
+                          labelText: t.savedSoFar,
                           prefixIcon: Icon(Icons.savings_outlined),
                           suffixText: '₫',
                         ),
@@ -311,9 +311,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                       ),
                     const SizedBox(height: 16),
                     DateField(
-                      label: 'Hạn chót (không bắt buộc)',
+                      label: t.deadlineOptional,
                       value: _deadline,
-                      emptyText: 'Không đặt hạn',
+                      emptyText: t.noDeadline,
                       onTap: _pickDeadline,
                       onClear: () => setState(() {
                         _deadline = null;
@@ -336,7 +336,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                             Row(
                               children: [
                                 Text(
-                                  'Tiến độ dự kiến',
+                                  t.projectedProgress,
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -400,15 +400,15 @@ class _AssetLinkField extends StatelessWidget {
     return DropdownButtonFormField<String?>(
       initialValue: value,
       isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Góp từ tài sản (không bắt buộc)',
+      decoration: InputDecoration(
+        labelText: t.linkAssetOptional,
         prefixIcon: Icon(Icons.link_rounded),
       ),
       items: [
-        const DropdownMenuItem<String?>(
+        DropdownMenuItem<String?>(
           value: null,
           child: Text(
-            'Không liên kết, tự nhập số tiền',
+            t.noLinkManual,
             overflow: TextOverflow.ellipsis,
           ),
         ),

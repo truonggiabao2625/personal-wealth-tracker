@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../core/utils/vnd_input_formatter.dart';
+import '../../l10n/l10n.dart';
 
 // Các mảnh giao diện dùng chung cho form thêm/sửa (tài sản, giao dịch,
 // mục tiêu).
@@ -59,12 +60,12 @@ Future<bool> confirmDelete(BuildContext context, String itemName) async {
     context: context,
     builder: (context) => AlertDialog(
       icon: Icon(Icons.delete_outline_rounded, color: colors.error),
-      title: const Text('Xóa?'),
-      content: Text('Xóa "$itemName"? Không thể hoàn tác.'),
+      title: Text(t.deleteQuestion),
+      content: Text(t.deleteConfirm(itemName)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Hủy'),
+          child: Text(t.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -73,7 +74,7 @@ Future<bool> confirmDelete(BuildContext context, String itemName) async {
             foregroundColor: colors.onError,
           ),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Xóa'),
+          child: Text(t.delete),
         ),
       ],
     ),
@@ -88,19 +89,19 @@ Future<bool> confirmDiscardChanges(BuildContext context) async {
     context: context,
     builder: (context) => AlertDialog(
       icon: Icon(Icons.edit_off_rounded, color: colors.primary),
-      title: const Text('Bỏ thay đổi?'),
-      content: const Text(
-        'Thông tin bạn vừa nhập chưa được lưu. Bạn có chắc muốn thoát?',
+      title: Text(t.discardTitle),
+      content: Text(
+        t.discardMessage,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Ở lại'),
+          child: Text(t.stay),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Thoát'),
+          child: Text(t.leave),
         ),
       ],
     ),
@@ -128,12 +129,12 @@ Future<DateTime?> pickDate(
     initialDate: initialDay,
     firstDate: firstDay,
     lastDate: lastDay,
-    helpText: 'Chọn ngày',
-    cancelText: 'Hủy',
-    confirmText: 'Chọn',
-    fieldLabelText: 'Ngày',
-    errorFormatText: 'Ngày không hợp lệ',
-    errorInvalidText: 'Ngày nằm ngoài phạm vi',
+    helpText: t.pickDate,
+    cancelText: t.cancel,
+    confirmText: t.choose,
+    fieldLabelText: t.dateLabel,
+    errorFormatText: t.dateInvalid,
+    errorInvalidText: t.dateOutOfRange,
   );
 }
 
@@ -145,14 +146,15 @@ class DateField extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.onClear,
-    this.emptyText = 'Chưa chọn',
+    this.emptyText,
   });
 
   final String label;
   final DateTime? value;
   final VoidCallback onTap;
   final VoidCallback? onClear;
-  final String emptyText;
+  /// Chữ hiện khi chưa chọn ngày; mặc định "Chưa chọn".
+  final String? emptyText;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +172,7 @@ class DateField extends StatelessWidget {
           prefixIcon: const Icon(Icons.event_rounded),
           suffixIcon: date != null && onClear != null
               ? IconButton(
-                  tooltip: 'Bỏ chọn ngày',
+                  tooltip: t.clearDate,
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () {
                     HapticFeedback.selectionClick();
@@ -180,7 +182,7 @@ class DateField extends StatelessWidget {
               : Icon(Icons.chevron_right_rounded, color: muted),
         ),
         child: Text(
-          date == null ? emptyText : formatDate(date),
+          date == null ? emptyText ?? t.notSelected : formatDate(date),
           style: date == null
               ? Theme.of(context).textTheme.bodyLarge?.copyWith(color: muted)
               : null,

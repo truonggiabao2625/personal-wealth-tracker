@@ -1,20 +1,23 @@
 import 'model_utils.dart';
+import '../../l10n/l10n.dart';
 
 /// Loại giao dịch trên một tài sản.
 enum TransactionType {
   /// Tiền mới bỏ vào tài sản.
-  deposit('Nạp thêm'),
+  deposit,
 
   /// Tiền lấy ra khỏi tài sản.
-  withdraw('Rút ra'),
+  withdraw,
 
   /// Giá trị đổi do thị trường (vàng, cổ phiếu lên/xuống, lãi tiết kiệm),
   /// không phải tiền vào/ra. Tạo tự động khi sửa giá trị tài sản.
-  adjust('Điều chỉnh giá');
+  adjust;
 
-  const TransactionType(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    TransactionType.deposit => t.txDeposit,
+    TransactionType.withdraw => t.txWithdraw,
+    TransactionType.adjust => t.txAdjust,
+  };
 }
 
 /// Một thay đổi trên tài sản: nạp thêm, rút ra hoặc điều chỉnh giá
@@ -84,6 +87,20 @@ class AssetTransaction {
       'note': note,
     };
   }
+}
+
+/// Ghi chú tự tạo khi sửa giá trị tài sản ở các bản cũ (lưu sẵn chữ
+/// tiếng Việt trên Firestore).
+const legacyAdjustNote = 'Cập nhật giá trị';
+
+/// Ghi chú để hiển thị: giao dịch điều chỉnh giá tự tạo thì hiện
+/// "Cập nhật giá trị" theo ngôn ngữ đang dùng, dù dữ liệu cũ lưu tiếng Việt.
+String displayNote(AssetTransaction item) {
+  if (item.type == TransactionType.adjust &&
+      (item.note.isEmpty || item.note == legacyAdjustNote)) {
+    return t.adjustNote;
+  }
+  return item.note;
 }
 
 /// Tiền vào trừ tiền ra trong cùng tháng với [now].
