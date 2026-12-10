@@ -141,6 +141,22 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     },
                   ),
                 ),
+                const SizedBox(height: 8),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: const Icon(Icons.currency_exchange_rounded),
+                    title: const Text('Giá vàng & tỷ giá'),
+                    subtitle: const Text(
+                      'Giá vàng SJC, DOJI, PNJ và tỷ giá Vietcombank',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      context.push('/thi-truong');
+                    },
+                  ),
+                ),
                 const SizedBox(height: 28),
                 const SectionHeader(title: 'Thống kê theo tháng'),
                 _MonthlyCard(summaries: monthlySummaries(transactions, now)),
@@ -661,6 +677,17 @@ class _MonthlyCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
+                if (summaries.every((s) => s.inflow == 0 && s.outflow == 0))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      'Chưa có khoản nạp/rút nào trong 6 tháng qua. '
+                      'Biểu đồ chỉ tính tiền thật vào/ra, không tính cập nhật giá.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
                 MonthlyBarChart(
                   bars: [
                     for (final s in summaries)

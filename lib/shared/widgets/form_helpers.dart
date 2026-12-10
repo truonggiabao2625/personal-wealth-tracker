@@ -107,7 +107,7 @@ Future<bool> confirmDiscardChanges(BuildContext context) async {
   return ok == true;
 }
 
-/// Mở lịch chọn ngày với chữ tiếng Việt trên các nút.
+/// Mở lịch chọn ngày (tiếng Việt, ngày/tháng/năm theo locale của app).
 Future<DateTime?> pickDate(
   BuildContext context, {
   required DateTime initial,
@@ -123,7 +123,6 @@ Future<DateTime?> pickDate(
     cancelText: 'Hủy',
     confirmText: 'Chọn',
     fieldLabelText: 'Ngày',
-    fieldHintText: 'tháng/ngày/năm',
     errorFormatText: 'Ngày không hợp lệ',
     errorInvalidText: 'Ngày nằm ngoài phạm vi',
   );

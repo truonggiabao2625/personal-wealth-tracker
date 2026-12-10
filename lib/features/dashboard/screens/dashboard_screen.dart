@@ -90,6 +90,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final now = DateTime.now();
     showModalBottomSheet<void>(
       context: context,
+      // Hiện trên cả thanh tab bên dưới.
+      useRootNavigator: true,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
         final colors = theme.colorScheme;
@@ -112,7 +114,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const EmptyState(
                     icon: Icons.notifications_none_rounded,
                     title: 'Không có nhắc nhở mới',
-                    message: 'Bạn đã hoàn thành các mục tiêu hiện tại.',
+                    message: 'Chưa có mục tiêu nào đang thực hiện.',
                   )
                 else
                   Card(
@@ -125,6 +127,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ],
                     ),
                   ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(sheetContext);
+                      context.go('/cai-dat');
+                    },
+                    icon: const Icon(Icons.notifications_active_outlined),
+                    label: const Text('Đặt lịch nhắc hằng tháng'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -532,11 +546,15 @@ class _QuickActionButton extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: colors.tertiary),
               const SizedBox(height: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // Chữ to (cài đặt cỡ chữ của điện thoại) thì thu nhỏ cho
+              // vừa ô thay vì cắt mất chữ.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelMedium,
+                  maxLines: 1,
+                ),
               ),
             ],
           ),

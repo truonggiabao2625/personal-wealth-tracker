@@ -403,7 +403,10 @@ class _AssetLinkField extends StatelessWidget {
       items: [
         const DropdownMenuItem<String?>(
           value: null,
-          child: Text('Không liên kết, tự nhập số tiền'),
+          child: Text(
+            'Không liên kết, tự nhập số tiền',
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         for (final asset in assets)
           DropdownMenuItem<String?>(

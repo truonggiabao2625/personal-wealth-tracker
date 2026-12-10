@@ -16,6 +16,7 @@ class UserPreferences {
   const UserPreferences({
     this.theme = ThemePreference.system,
     this.targetAllocation = const {},
+    this.reminder,
   });
 
   final ThemePreference theme;
@@ -23,6 +24,9 @@ class UserPreferences {
   /// Tỷ trọng mong muốn của từng loại tài sản, tính bằng % (tổng 100).
   /// Rỗng là chưa đặt.
   final Map<AssetType, int> targetAllocation;
+
+  /// Lịch nhắc tích lũy hằng tháng; null là tắt.
+  final MonthlyReminder? reminder;
 
   factory UserPreferences.fromMap(Map<String, dynamic>? map) {
     if (map == null) return const UserPreferences();
@@ -42,8 +46,60 @@ class UserPreferences {
           ThemePreference.values.asNameMap()[map['theme']] ??
           ThemePreference.system,
       targetAllocation: targets,
+      reminder: MonthlyReminder.fromMap(map['reminder']),
     );
   }
+}
+
+/// Nhắc tích lũy vào một ngày cố định mỗi tháng.
+/// Ngày chỉ từ 1 đến 28 để tháng nào cũng có.
+class MonthlyReminder {
+  const MonthlyReminder({required this.day, this.hour = 20, this.minute = 0})
+    : assert(day >= 1 && day <= 28),
+      assert(hour >= 0 && hour < 24),
+      assert(minute >= 0 && minute < 60);
+
+  final int day;
+  final int hour;
+  final int minute;
+
+  /// Đọc từ Firestore; sai hoặc thiếu dữ liệu thì trả null (tắt).
+  static MonthlyReminder? fromMap(Object? raw) {
+    if (raw is! Map) return null;
+    final day = raw['day'];
+    final hour = raw['hour'];
+    final minute = raw['minute'];
+    if (day is! int || day < 1 || day > 28) return null;
+    if (hour is! int || hour < 0 || hour > 23) return null;
+    if (minute is! int || minute < 0 || minute > 59) return null;
+    return MonthlyReminder(day: day, hour: hour, minute: minute);
+  }
+
+  Map<String, dynamic> toMap() => {'day': day, 'hour': hour, 'minute': minute};
+
+  /// Vd. "Ngày 5 hằng tháng, 20:00".
+  String get label =>
+      'Ngày $day hằng tháng, '
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+  /// Lần nhắc kế tiếp sau [now] (cùng múi giờ với [now]).
+  DateTime nextAfter(DateTime now) {
+    DateTime at(int year, int month) => now.isUtc
+        ? DateTime.utc(year, month, day, hour, minute)
+        : DateTime(year, month, day, hour, minute);
+    final thisMonth = at(now.year, now.month);
+    return thisMonth.isAfter(now) ? thisMonth : at(now.year, now.month + 1);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is MonthlyReminder &&
+      other.day == day &&
+      other.hour == hour &&
+      other.minute == minute;
+
+  @override
+  int get hashCode => Object.hash(day, hour, minute);
 }
 
 /// Độ lệch giữa tỷ trọng hiện tại và tỷ trọng mục tiêu của một loại tài sản.

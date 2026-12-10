@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Giữ icon thông báo khi build release: Dart gọi icon này bằng tên nên
+     R8 không biết là đang dùng và có thể xóa mất. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_launcher_monochrome" />

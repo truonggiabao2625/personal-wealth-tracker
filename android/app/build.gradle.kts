@@ -23,10 +23,13 @@ if (hasUploadKey) {
 
 android {
     namespace = "com.example.finvault_mobile"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications cần compileSdk 37 trở lên.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications cần desugaring để hẹn giờ thông báo.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -76,4 +79,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

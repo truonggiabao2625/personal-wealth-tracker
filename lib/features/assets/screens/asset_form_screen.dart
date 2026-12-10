@@ -10,6 +10,7 @@ import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
+import '../../market/widgets/gold_value_dialog.dart';
 import '../widgets/asset_type_style.dart';
 
 /// Thêm, sửa và xóa tài sản.
@@ -58,6 +59,13 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
 
   void _markDirty() {
     if (!_dirty) setState(() => _dirty = true);
+  }
+
+  Future<void> _fillFromGoldPrice() async {
+    final value = await showGoldValueDialog(context);
+    if (value == null || !mounted) return;
+    _valueController.text = formatThousands(value);
+    _markDirty();
   }
 
   Future<void> _save() async {
@@ -214,6 +222,17 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                       controller: _valueController,
                       onChanged: _markDirty,
                     ),
+                    if (_type == AssetType.gold) ...[
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: _fillFromGoldPrice,
+                          icon: const Icon(Icons.calculate_outlined),
+                          label: const Text('Tính theo giá vàng hôm nay'),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _noteController,

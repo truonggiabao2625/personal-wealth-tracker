@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
@@ -19,6 +20,11 @@ class FinVaultApp extends StatelessWidget {
         darkTheme: AppTheme.dark,
         themeMode: themeMode,
         routerConfig: appRouter,
+        // Lịch chọn ngày/giờ, menu Sao chép/Dán, chú thích nút... bằng
+        // tiếng Việt, ngày theo thứ tự ngày/tháng/năm.
+        locale: const Locale('vi', 'VN'),
+        supportedLocales: const [Locale('vi', 'VN')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Icon thanh trạng thái và thanh điều hướng của hệ thống đổi màu
         // theo giao diện sáng/tối đang dùng.
         builder: (context, child) {

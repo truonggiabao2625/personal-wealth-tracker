@@ -4,7 +4,7 @@ import '../models/asset.dart';
 import '../models/user_preferences.dart';
 import 'firestore_helpers.dart';
 
-/// Đọc/ghi cài đặt riêng (giao diện, tỷ trọng mục tiêu) tại
+/// Đọc/ghi cài đặt riêng (giao diện, tỷ trọng mục tiêu, lịch nhắc) tại
 /// `users/{uid}/settings/preferences`.
 class PreferencesRepository {
   DocumentReference<Map<String, dynamic>> get _doc =>
@@ -27,6 +27,13 @@ class PreferencesRepository {
       },
       // mergeFields: thay cả map cũ, không trộn với các loại đã đặt trước.
     }, SetOptions(mergeFields: ['targetAllocation'])),
+  );
+
+  /// Lưu lịch nhắc tích lũy; null là tắt nhắc.
+  Future<void> setReminder(MonthlyReminder? reminder) => runWrite(
+    () => _doc.set({
+      'reminder': reminder?.toMap(),
+    }, SetOptions(mergeFields: ['reminder'])),
   );
 }
 

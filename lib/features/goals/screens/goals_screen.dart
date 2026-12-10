@@ -71,14 +71,17 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mục tiêu')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          context.push('/muc-tieu/them');
-        },
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Thêm mục tiêu'),
-      ),
+      // Chưa có mục tiêu thì nút ở giữa màn hình đã đủ, không lặp lại.
+      floatingActionButton: goals.isEmpty
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                context.push('/muc-tieu/them');
+              },
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Thêm mục tiêu'),
+            ),
       body: goals.isEmpty
           ? Center(
               child: EmptyState(
