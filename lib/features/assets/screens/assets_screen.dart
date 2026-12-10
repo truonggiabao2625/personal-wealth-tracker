@@ -199,7 +199,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                                       color: _filter!
                                           .color(context)
                                           .withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       '$sharePercent% danh mục',

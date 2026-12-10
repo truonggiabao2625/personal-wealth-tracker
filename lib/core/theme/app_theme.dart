@@ -2,41 +2,52 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Màu, font chữ và kiểu các thành phần dùng chung cho cả app:
-/// tông vàng trên nền đen, font Be Vietnam Pro (dấu tiếng Việt đẹp).
+/// phong cách trắng đen tối giản, điểm nhấn cam cháy, góc bo nhỏ,
+/// font Be Vietnam Pro (dấu tiếng Việt đẹp).
 /// Mọi màn hình lấy màu qua `Theme.of(context).colorScheme`, không hardcode.
-/// Dark mode sau này sẽ thêm bản sáng `light` ở đây.
 class AppTheme {
   AppTheme._();
 
-  static const _gold = Color(0xFFFFC107); // vàng hổ phách
+  static const _ink = Color(0xFF0A0A0A); // đen mực
+  static const _orange = Color(0xFFFF5A1F); // cam cháy
 
-  /// Bo góc chung cho nút, ô nhập, thẻ.
-  static const radius = 16.0;
+  /// Bo góc chung cho nút, ô nhập, thẻ (nhỏ để có cảm giác vuông vức).
+  static const radius = 6.0;
 
-  static final ColorScheme _darkScheme = ColorScheme.fromSeed(
-    seedColor: _gold,
-    brightness: Brightness.dark,
+  static final ColorScheme _lightScheme = ColorScheme.fromSeed(
+    seedColor: _orange,
+    brightness: Brightness.light,
   ).copyWith(
-    // Màu chính: vàng tươi, chữ trên nền vàng là đen.
-    primary: _gold,
-    onPrimary: Colors.black,
-    // Ô chọn trên thanh tab: nền vàng, icon đen.
-    secondaryContainer: _gold,
-    onSecondaryContainer: Colors.black,
-    // Nền và các lớp bề mặt: đen / xám rất tối, không ngả màu.
-    surface: const Color(0xFF0D0D0D),
-    surfaceContainerLowest: Colors.black,
-    surfaceContainerLow: const Color(0xFF141414),
-    surfaceContainer: const Color(0xFF1A1A1A),
-    surfaceContainerHigh: const Color(0xFF222222),
-    surfaceContainerHighest: const Color(0xFF2B2B2B),
-    onSurface: const Color(0xFFF2F2F2),
-    onSurfaceVariant: const Color(0xFFB3B3B3),
-    outline: const Color(0xFF4D4D4D),
-    outlineVariant: const Color(0xFF2E2E2E),
+    // Màu chính: đen, chữ trên nền đen là trắng.
+    primary: _ink,
+    onPrimary: Colors.white,
+    primaryContainer: const Color(0xFFEDEDED),
+    onPrimaryContainer: _ink,
+    // Ô chọn trên thanh tab: nền đen, icon trắng.
+    secondary: _ink,
+    onSecondary: Colors.white,
+    secondaryContainer: _ink,
+    onSecondaryContainer: Colors.white,
+    // Màu nhấn: cam cháy.
+    tertiary: _orange,
+    onTertiary: Colors.white,
+    tertiaryContainer: const Color(0xFFFFE3D8),
+    onTertiaryContainer: const Color(0xFF7A2300),
+    error: const Color(0xFFD32F2F),
+    // Nền trắng, các lớp bề mặt xám rất nhạt, không ngả màu.
+    surface: Colors.white,
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: const Color(0xFFF7F7F7),
+    surfaceContainer: const Color(0xFFF2F2F2),
+    surfaceContainerHigh: const Color(0xFFEBEBEB),
+    surfaceContainerHighest: const Color(0xFFE2E2E2),
+    onSurface: _ink,
+    onSurfaceVariant: const Color(0xFF666666),
+    outline: const Color(0xFF8C8C8C),
+    outlineVariant: const Color(0xFFDEDEDE),
   );
 
-  static final ThemeData dark = _build(_darkScheme);
+  static final ThemeData light = _build(_lightScheme);
 
   static ThemeData _build(ColorScheme colors) {
     final base = ThemeData(colorScheme: colors);
@@ -94,7 +105,7 @@ class AppTheme {
     }
 
     return base.copyWith(
-      extensions: const [AppColors.dark],
+      extensions: const [AppColors.light],
       textTheme: text,
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarThemeData(
@@ -130,7 +141,10 @@ class AppTheme {
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
-        elevation: 2,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
@@ -138,10 +152,11 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: colors.surfaceContainer,
-        selectedColor: colors.primary.withValues(alpha: 0.18),
+        // Ô đang chọn: nền cam nhạt.
+        selectedColor: colors.tertiaryContainer,
         side: BorderSide(color: colors.outlineVariant),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radius),
         ),
         labelStyle: text.labelLarge,
         checkmarkColor: colors.primary,
@@ -150,8 +165,8 @@ class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          selectedBackgroundColor: colors.primary.withValues(alpha: 0.18),
-          selectedForegroundColor: colors.primary,
+          selectedBackgroundColor: colors.primary,
+          selectedForegroundColor: colors.onPrimary,
           side: BorderSide(color: colors.outlineVariant),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
@@ -164,10 +179,10 @@ class AppTheme {
         showDragHandle: true,
         dragHandleColor: colors.outline,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
         ),
       ),
-      // Ô nhập: nền xám tối, viền mờ, bấm vào thì viền vàng.
+      // Ô nhập: nền xám nhạt, viền mờ, bấm vào thì viền đen.
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: colors.surfaceContainerHigh,
@@ -216,10 +231,12 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: colors.surfaceContainerHighest,
-        contentTextStyle: text.bodyMedium,
+        // Thông báo nền đen chữ trắng.
+        backgroundColor: colors.primary,
+        contentTextStyle: text.bodyMedium?.copyWith(color: colors.onPrimary),
+        actionTextColor: colors.tertiary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(radius),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -255,22 +272,24 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Bảng màu phân biệt các phần trên biểu đồ (vd. từng loại tài sản).
   final List<Color> chart;
 
-  static const dark = AppColors(
-    gain: Color(0xFF66BB6A),
-    loss: Color(0xFFEF5350),
+  /// Tăng: đen (kèm dấu + và mũi tên), giảm: cam cháy.
+  /// Biểu đồ chỉ dùng đen, xám và các sắc cam cho đúng phong cách.
+  static const light = AppColors(
+    gain: Color(0xFF0A0A0A),
+    loss: Color(0xFFFF5A1F),
     chart: [
-      Color(0xFFFFC107), // vàng
-      Color(0xFF26C6DA), // xanh ngọc
-      Color(0xFF9575CD), // tím
-      Color(0xFFFF8A65), // cam san hô
-      Color(0xFF66BB6A), // xanh lá
-      Color(0xFFF06292), // hồng
-      Color(0xFF90A4AE), // xám xanh
+      Color(0xFF0A0A0A), // đen
+      Color(0xFFFF5A1F), // cam cháy
+      Color(0xFF9E9E9E), // xám vừa
+      Color(0xFFFFB199), // cam nhạt
+      Color(0xFF4A4A4A), // xám đậm
+      Color(0xFFB23A12), // cam gỉ sét
+      Color(0xFFCFCFCF), // xám nhạt
     ],
   );
 
   static AppColors of(BuildContext context) =>
-      Theme.of(context).extension<AppColors>() ?? dark;
+      Theme.of(context).extension<AppColors>() ?? light;
 
   /// Màu thứ [index] trong bảng màu biểu đồ (lặp lại nếu vượt quá).
   Color chartColor(int index) => chart[index % chart.length];

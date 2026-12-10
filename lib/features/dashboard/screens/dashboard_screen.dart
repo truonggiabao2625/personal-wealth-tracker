@@ -332,7 +332,7 @@ class _Greeting extends StatelessWidget {
   }
 }
 
-/// Thẻ tổng tài sản: nền vàng, có nút ẩn/hiện số tiền mượt mà.
+/// Thẻ tổng tài sản: khối đen, có nút ẩn/hiện số tiền mượt mà.
 class _NetWorthCard extends StatefulWidget {
   const _NetWorthCard({
     required this.total,
@@ -363,21 +363,11 @@ class _NetWorthCardState extends State<_NetWorthCard> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 18, 12, 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.primary,
-            Color.lerp(colors.primary, colors.surface, 0.3)!,
-          ],
-        ),
+        // Khối đen phẳng, bóng cam đổ cứng.
+        color: colors.primary,
+        borderRadius: BorderRadius.circular(8),
         boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: 0.25),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
-          ),
+          BoxShadow(color: colors.tertiary, offset: const Offset(6, 6)),
         ],
       ),
       child: Column(
@@ -508,7 +498,7 @@ class _QuickActionButton extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 22, color: colors.primary),
+              Icon(icon, size: 22, color: colors.tertiary),
               const SizedBox(height: 6),
               Text(
                 label,
@@ -524,7 +514,7 @@ class _QuickActionButton extends StatelessWidget {
   }
 }
 
-/// Nhãn nhỏ nền tối mờ trên thẻ vàng.
+/// Nhãn nhỏ nền cam trên thẻ tổng tài sản.
 class _Pill extends StatelessWidget {
   const _Pill({required this.icon, required this.text});
 
@@ -539,8 +529,8 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: onCard.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: theme.colorScheme.tertiary,
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -662,7 +652,7 @@ class _AllocationCardState extends State<_AllocationCard> {
       children: [
         for (final part in parts)
           InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(6),
             onTap: () {
               HapticFeedback.selectionClick();
               setState(() {
@@ -677,7 +667,7 @@ class _AllocationCardState extends State<_AllocationCard> {
                 color: _selectedType == part.key
                     ? part.key.color(context).withValues(alpha: 0.12)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Row(
                 children: [

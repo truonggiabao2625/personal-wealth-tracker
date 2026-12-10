@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Khung chung cho các màn tài khoản:
-/// nền đen có quầng sáng vàng phía trên, nội dung căn giữa và cuộn được
+/// nền trắng có quầng cam nhạt phía trên, nội dung căn giữa và cuộn được
 /// khi bàn phím bật. [showBack] hiện nút quay lại trên thanh tiêu đề.
 class AuthLayout extends StatelessWidget {
   const AuthLayout({super.key, required this.children, this.showBack = false});
@@ -31,8 +31,8 @@ class AuthLayout extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: RadialGradient(
                   colors: [
-                    colors.primary.withValues(alpha: 0.18),
-                    colors.primary.withValues(alpha: 0),
+                    colors.tertiary.withValues(alpha: 0.10),
+                    colors.tertiary.withValues(alpha: 0),
                   ],
                 ),
               ),

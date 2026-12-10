@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Phần đầu các màn tài khoản: huy hiệu icon màu vàng, tiêu đề và mô tả.
+/// Phần đầu các màn tài khoản: huy hiệu icon khối đen, tiêu đề và mô tả.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({
     super.key,
@@ -25,21 +25,11 @@ class AuthHeader extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                colors.primary,
-                Color.lerp(colors.primary, colors.surface, 0.35)!,
-              ],
-            ),
+            color: colors.primary,
+            borderRadius: BorderRadius.circular(8),
+            // Khối đen với bóng cam đổ cứng, kiểu tối giản.
             boxShadow: [
-              BoxShadow(
-                color: colors.primary.withValues(alpha: 0.35),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
+              BoxShadow(color: colors.tertiary, offset: const Offset(6, 6)),
             ],
           ),
           child: Icon(icon, size: 32, color: colors.onPrimary),

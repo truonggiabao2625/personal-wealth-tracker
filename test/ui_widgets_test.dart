@@ -18,7 +18,7 @@ Widget _wrap(Widget child, {Size size = const Size(412, 915), double textScale =
       textScaler: TextScaler.linear(textScale),
     ),
     child: MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       home: child,
     ),
   );
@@ -203,7 +203,7 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(theme: AppTheme.dark, routerConfig: router),
+      MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     );
     await tester.pumpAndSettle();
     expect(find.text('Nội dung Tổng quan'), findsOneWidget);
