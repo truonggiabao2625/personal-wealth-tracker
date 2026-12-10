@@ -3,13 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_links.dart';
+import '../../../core/theme/theme_controller.dart';
+import '../../../data/models/user_preferences.dart';
+import '../../../data/repositories/firestore_helpers.dart';
+import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../auth/data/auth_repository.dart';
+import '../widgets/account_dialogs.dart';
 import '../widgets/delete_account_dialog.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
-/// Hiện đã có: thông tin người đăng nhập, Đăng xuất và Xóa tài khoản (TV1).
+/// Hiện đã có: thông tin người đăng nhập, giao diện sáng/tối, đổi tên,
+/// đổi mật khẩu, Đăng xuất và Xóa tài khoản (TV1).
 /// TV4 thêm các mục tiện ích bằng `_SectionTitle` + `Card` giống nhóm "Tài khoản".
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -66,6 +72,12 @@ class SettingsScreen extends StatelessWidget {
                       verified: user?.emailVerified ?? false,
                     ),
                     const SizedBox(height: 28),
+                    const _SectionTitle('Giao diện'),
+                    const Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: _ThemeTile(),
+                    ),
+                    const SizedBox(height: 28),
                     const _SectionTitle('Thông tin'),
                     Card(
                       clipBehavior: Clip.antiAlias,
@@ -93,6 +105,26 @@ class SettingsScreen extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
+                          ListTile(
+                            leading: const Icon(Icons.badge_outlined),
+                            title: const Text('Đổi tên hiển thị'),
+                            subtitle: Text(
+                              name.isEmpty ? 'Chưa đặt tên' : name,
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => showEditNameDialog(context, name),
+                          ),
+                          const Divider(indent: 56),
+                          // Tài khoản Google không có mật khẩu trong FinVault.
+                          if (authRepository.hasPassword) ...[
+                            ListTile(
+                              leading: const Icon(Icons.password_rounded),
+                              title: const Text('Đổi mật khẩu'),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: () => showChangePasswordDialog(context),
+                            ),
+                            const Divider(indent: 56),
+                          ],
                           ListTile(
                             leading: const Icon(Icons.logout_rounded),
                             title: const Text('Đăng xuất'),
@@ -162,8 +194,9 @@ class _ProfileCard extends StatelessWidget {
             foregroundColor: colors.onPrimary,
             child: Text(
               name.isNotEmpty ? name[0].toUpperCase() : '?',
-              style: theme.textTheme.headlineSmall
-                  ?.copyWith(color: colors.onPrimary),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: colors.onPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -180,8 +213,9 @@ class _ProfileCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   email,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -234,6 +268,93 @@ class _SectionTitle extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
+    );
+  }
+}
+
+/// Chọn giao diện: theo điện thoại, sáng hoặc tối.
+class _ThemeTile extends StatelessWidget {
+  const _ThemeTile();
+
+  static ThemePreference _current(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return ThemePreference.light;
+      case ThemeMode.dark:
+        return ThemePreference.dark;
+      case ThemeMode.system:
+        return ThemePreference.system;
+    }
+  }
+
+  static IconData _icon(ThemePreference theme) {
+    switch (theme) {
+      case ThemePreference.system:
+        return Icons.brightness_auto_rounded;
+      case ThemePreference.light:
+        return Icons.light_mode_outlined;
+      case ThemePreference.dark:
+        return Icons.dark_mode_outlined;
+    }
+  }
+
+  Future<void> _choose(BuildContext context, ThemePreference current) async {
+    HapticFeedback.selectionClick();
+    final picked = await showModalBottomSheet<ThemePreference>(
+      context: context,
+      // Hiện trên cả thanh tab bên dưới.
+      useRootNavigator: true,
+      builder: (sheetContext) => SafeArea(
+        child: RadioGroup<ThemePreference>(
+          groupValue: current,
+          onChanged: (v) => Navigator.pop(sheetContext, v),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Giao diện',
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
+                  ),
+                ),
+              ),
+              for (final theme in ThemePreference.values)
+                RadioListTile<ThemePreference>(
+                  value: theme,
+                  title: Text(theme.label),
+                  secondary: Icon(_icon(theme)),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || picked == current) return;
+    try {
+      await themeController.set(picked);
+    } on DataFailure catch (e) {
+      if (context.mounted) showError(context, e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeController,
+      builder: (context, mode, _) {
+        final current = _current(mode);
+        return ListTile(
+          leading: Icon(_icon(current)),
+          title: const Text('Giao diện sáng/tối'),
+          subtitle: Text(current.label),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => _choose(context, current),
+        );
+      },
     );
   }
 }

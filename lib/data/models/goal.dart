@@ -1,3 +1,4 @@
+import 'asset.dart';
 import 'model_utils.dart';
 
 /// Mục tiêu tích lũy. Số tiền tính bằng đồng (VND).
@@ -8,6 +9,7 @@ class Goal {
     required this.target,
     required this.saved,
     this.deadline,
+    this.assetId,
   });
 
   final String id;
@@ -15,6 +17,10 @@ class Goal {
   final int target;
   final int saved;
   final DateTime? deadline;
+
+  /// Tài sản liên kết: nếu có, số đã tích lũy lấy theo giá trị tài sản này
+  /// (xem [linkGoalsToAssets]). null là tự nhập tay.
+  final String? assetId;
 
   /// Đọc từ document `users/{uid}/goals/{id}`.
   factory Goal.fromMap(String id, Map<String, dynamic> map) {
@@ -24,6 +30,7 @@ class Goal {
       target: readInt(map['target']),
       saved: readInt(map['saved']),
       deadline: readOptionalDate(map['deadline']),
+      assetId: _readAssetId(map['assetId']),
     );
   }
 
@@ -34,7 +41,19 @@ class Goal {
       'target': target,
       'saved': saved,
       'deadline': deadline,
+      'assetId': assetId,
     };
+  }
+
+  Goal copyWith({int? saved}) {
+    return Goal(
+      id: id,
+      name: name,
+      target: target,
+      saved: saved ?? this.saved,
+      deadline: deadline,
+      assetId: assetId,
+    );
   }
 
   /// Tỉ lệ hoàn thành từ 0 đến 1.
@@ -65,4 +84,21 @@ class Goal {
     if (months == null) return null;
     return (remaining / months).ceil();
   }
+}
+
+String? _readAssetId(Object? value) =>
+    value is String && value.isNotEmpty ? value : null;
+
+/// Thay số đã tích lũy của các mục tiêu có liên kết tài sản bằng giá trị
+/// hiện tại của tài sản đó (âm thì coi là 0). Tài sản đã bị xóa thì giữ
+/// nguyên số đã lưu.
+List<Goal> linkGoalsToAssets(List<Goal> goals, List<Asset> assets) {
+  final values = {for (final a in assets) a.id: a.value};
+  return [
+    for (final goal in goals)
+      if (values[goal.assetId] case final value?)
+        goal.copyWith(saved: value < 0 ? 0 : value)
+      else
+        goal,
+  ];
 }

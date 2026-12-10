@@ -25,6 +25,18 @@ int? parseVnd(String text) {
   return int.tryParse(digits);
 }
 
+/// Tiền có dấu: +1.000 ₫, -1.000 ₫, 0 ₫. Dùng cho lãi/lỗ, tăng/giảm.
+String formatSignedVnd(int amount) =>
+    amount > 0 ? '+${formatVnd(amount)}' : formatVnd(amount);
+
+/// Tỷ lệ có dấu, một chữ số thập phân: 0.125 -> "+12,5%".
+String formatSignedPercent(double rate) {
+  final text = (rate * 100).abs().toStringAsFixed(1).replaceAll('.', ',');
+  if (rate > 0) return '+$text%';
+  if (rate < 0) return '-$text%';
+  return '$text%';
+}
+
 /// Ngày dạng 27/11/2026.
 String formatDate(DateTime date) => _date.format(date);
 

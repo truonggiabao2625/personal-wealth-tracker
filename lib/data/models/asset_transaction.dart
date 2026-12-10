@@ -99,3 +99,18 @@ int netFlowInMonth(List<AssetTransaction> items, DateTime now) {
   }
   return sum;
 }
+
+/// Giá trị tài sản sau khi bỏ giao dịch [before] và áp giao dịch [after].
+/// - Thêm mới: chỉ có [after].
+/// - Sửa: có cả hai.
+/// - Xóa: chỉ có [before].
+/// Kết quả âm nghĩa là thao tác không hợp lệ (rút nhiều hơn số đang có).
+int assetValueAfter(
+  int currentValue, {
+  AssetTransaction? before,
+  AssetTransaction? after,
+}) {
+  return currentValue -
+      (before?.signedAmount ?? 0) +
+      (after?.signedAmount ?? 0);
+}

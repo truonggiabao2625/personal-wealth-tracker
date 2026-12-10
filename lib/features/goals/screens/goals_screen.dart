@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../data/models/asset.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/goal_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
@@ -24,6 +28,26 @@ class GoalsScreen extends StatefulWidget {
 class _GoalsScreenState extends State<GoalsScreen> {
   final Stream<List<Goal>> _goalsStream = goalRepository.watchAll();
 
+  /// Tài sản để tính tiến độ mục tiêu có liên kết; chưa tải xong thì
+  /// mục tiêu tạm hiện số đã lưu.
+  List<Asset> _assets = const [];
+  late final StreamSubscription<List<Asset>> _assetsSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _assetsSub = assetRepository.watchAll().listen(
+          (v) => setState(() => _assets = v),
+          onError: (_) {},
+        );
+  }
+
+  @override
+  void dispose() {
+    _assetsSub.cancel();
+    super.dispose();
+  }
+
   Future<void> _onRefresh() async {
     HapticFeedback.lightImpact();
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -39,7 +63,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
 
-  Widget _buildLoaded(BuildContext context, List<Goal> goals) {
+  Widget _buildLoaded(BuildContext context, List<Goal> stored) {
+    final goals = linkGoalsToAssets(stored, _assets);
+    final assetNames = {for (final a in _assets) a.id: a.name};
     final active = goals.where((g) => !g.isDone).toList();
     final done = goals.where((g) => g.isDone).toList();
 
@@ -85,7 +111,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           for (final goal in active)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
-                              child: _GoalCard(goal: goal),
+                              child: _GoalCard(
+                                goal: goal,
+                                linkedAssetName: assetNames[goal.assetId],
+                              ),
                             ),
                         ],
                         if (done.isNotEmpty) ...[
@@ -96,7 +125,10 @@ class _GoalsScreenState extends State<GoalsScreen> {
                           for (final goal in done)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
-                              child: _GoalCard(goal: goal),
+                              child: _GoalCard(
+                                goal: goal,
+                                linkedAssetName: assetNames[goal.assetId],
+                              ),
                             ),
                         ],
                       ],
@@ -206,9 +238,12 @@ class _SummaryCard extends StatelessWidget {
 
 /// Thẻ một mục tiêu: tiến độ, hạn chót, số cần để dành mỗi tháng.
 class _GoalCard extends StatelessWidget {
-  const _GoalCard({required this.goal});
+  const _GoalCard({required this.goal, this.linkedAssetName});
 
   final Goal goal;
+
+  /// Tên tài sản liên kết, null nếu mục tiêu tự nhập số tiền.
+  final String? linkedAssetName;
 
   @override
   Widget build(BuildContext context) {
@@ -269,6 +304,22 @@ class _GoalCard extends StatelessWidget {
                           style:
                               theme.textTheme.bodySmall?.copyWith(color: muted),
                         ),
+                        if (linkedAssetName != null)
+                          Row(
+                            children: [
+                              Icon(Icons.link_rounded, size: 14, color: muted),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  'Theo tài sản $linkedAssetName',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall
+                                      ?.copyWith(color: muted),
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
                   ),

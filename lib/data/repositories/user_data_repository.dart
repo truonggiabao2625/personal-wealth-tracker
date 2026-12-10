@@ -10,7 +10,13 @@ import 'firestore_helpers.dart';
 class UserDataRepository {
   /// Các collection con đang có dưới `users/{uid}`.
   /// Thêm collection mới cho người dùng thì nhớ thêm tên vào đây.
-  static const subcollections = ['assets', 'transactions', 'goals', 'netWorth'];
+  static const subcollections = [
+    'assets',
+    'transactions',
+    'goals',
+    'netWorth',
+    'settings',
+  ];
 
   /// Một batch Firestore ghi tối đa 500 thao tác.
   static const _batchLimit = 450;

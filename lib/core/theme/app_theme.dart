@@ -47,9 +47,44 @@ class AppTheme {
     outlineVariant: const Color(0xFFDEDEDE),
   );
 
-  static final ThemeData light = _build(_lightScheme);
+  /// Giao diện tối: đảo trắng/đen, vẫn giữ điểm nhấn cam cháy.
+  static final ColorScheme _darkScheme = ColorScheme.fromSeed(
+    seedColor: _orange,
+    brightness: Brightness.dark,
+  ).copyWith(
+    // Màu chính: trắng ngà, chữ trên nền trắng là đen.
+    primary: _paper,
+    onPrimary: _ink,
+    primaryContainer: const Color(0xFF2A2A2A),
+    onPrimaryContainer: _paper,
+    secondary: _paper,
+    onSecondary: _ink,
+    secondaryContainer: _paper,
+    onSecondaryContainer: _ink,
+    tertiary: _orange,
+    onTertiary: Colors.white,
+    tertiaryContainer: const Color(0xFF3D1A0C),
+    onTertiaryContainer: const Color(0xFFFFD2C0),
+    error: const Color(0xFFFF6B6B),
+    // Nền đen, các lớp bề mặt xám đậm dần.
+    surface: const Color(0xFF0E0E0E),
+    surfaceContainerLowest: const Color(0xFF080808),
+    surfaceContainerLow: const Color(0xFF151515),
+    surfaceContainer: const Color(0xFF1B1B1B),
+    surfaceContainerHigh: const Color(0xFF242424),
+    surfaceContainerHighest: const Color(0xFF2E2E2E),
+    onSurface: _paper,
+    onSurfaceVariant: const Color(0xFFA6A6A6),
+    outline: const Color(0xFF707070),
+    outlineVariant: const Color(0xFF2E2E2E),
+  );
 
-  static ThemeData _build(ColorScheme colors) {
+  static const _paper = Color(0xFFF2F2F2); // trắng ngà
+
+  static final ThemeData light = _build(_lightScheme, AppColors.light);
+  static final ThemeData dark = _build(_darkScheme, AppColors.dark);
+
+  static ThemeData _build(ColorScheme colors, AppColors appColors) {
     final base = ThemeData(colorScheme: colors);
 
     // Font Be Vietnam Pro cho mọi cỡ chữ, tiêu đề đậm hơn mặc định.
@@ -105,7 +140,7 @@ class AppTheme {
     }
 
     return base.copyWith(
-      extensions: const [AppColors.light],
+      extensions: [appColors],
       textTheme: text,
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarThemeData(
@@ -284,6 +319,22 @@ class AppColors extends ThemeExtension<AppColors> {
       Color(0xFFFFB199), // cam nhạt
       Color(0xFF4A4A4A), // xám đậm
       Color(0xFFB23A12), // cam gỉ sét
+      Color(0xFFCFCFCF), // xám nhạt
+    ],
+  );
+
+  /// Bản tối: tăng là trắng, giảm vẫn cam cháy; xám sáng hơn để nổi
+  /// trên nền đen.
+  static const dark = AppColors(
+    gain: Color(0xFFF2F2F2),
+    loss: Color(0xFFFF5A1F),
+    chart: [
+      Color(0xFFF2F2F2), // trắng
+      Color(0xFFFF5A1F), // cam cháy
+      Color(0xFF9E9E9E), // xám vừa
+      Color(0xFFFFB199), // cam nhạt
+      Color(0xFF6B6B6B), // xám đậm
+      Color(0xFFE0703F), // cam đất
       Color(0xFFCFCFCF), // xám nhạt
     ],
   );

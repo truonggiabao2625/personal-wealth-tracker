@@ -172,3 +172,28 @@ List<MonthSummary> monthlySummaries(
   }
   return result;
 }
+
+/// Giá trị một tài sản qua từng giao dịch, cũ nhất lên đầu, điểm cuối là
+/// giá trị hiện tại. Điểm đầu là giá trị trước giao dịch đầu tiên
+/// (giá trị lúc tạo tài sản). Không có giao dịch thì chỉ có một điểm.
+List<NetWorthPoint> assetValueHistory(
+  Asset asset,
+  List<AssetTransaction> transactions,
+) {
+  final own = transactions.where((t) => t.assetId == asset.id).toList()
+    ..sort((a, b) => a.date.compareTo(b.date));
+  if (own.isEmpty) {
+    return [NetWorthPoint(date: asset.updatedAt, total: asset.value)];
+  }
+
+  var value = asset.value;
+  for (final t in own) {
+    value -= t.signedAmount;
+  }
+  final result = [NetWorthPoint(date: own.first.date, total: value)];
+  for (final t in own) {
+    value += t.signedAmount;
+    result.add(NetWorthPoint(date: t.date, total: value));
+  }
+  return result;
+}

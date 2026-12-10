@@ -10,8 +10,10 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset.dart';
 import '../../../data/models/asset_transaction.dart';
 import '../../../data/models/goal.dart';
+import '../../../data/models/user_preferences.dart';
 import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/goal_repository.dart';
+import '../../../data/repositories/preferences_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
@@ -36,6 +38,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<Asset>? _assets;
   List<AssetTransaction>? _transactions;
   List<Goal>? _goals;
+
+  /// Chỉ dùng để cảnh báo lệch tỷ trọng; chưa tải được thì bỏ qua.
+  UserPreferences _preferences = const UserPreferences();
   bool _hasError = false;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
@@ -58,6 +63,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       goalRepository.watchAll().listen(
             (v) => setState(() => _goals = v),
             onError: onError,
+          ),
+      preferencesRepository.watch().listen(
+            (v) => setState(() => _preferences = v),
+            onError: (_) {},
           ),
     ]);
   }
@@ -133,7 +142,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (assets == null || transactions == null || allGoals == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final goals = allGoals.where((g) => !g.isDone).toList();
+    final goals = linkGoalsToAssets(allGoals, assets)
+        .where((g) => !g.isDone)
+        .toList();
     // Repository đã sắp xếp mới nhất lên đầu.
     final recent = transactions;
 
@@ -164,6 +175,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const _QuickActionsRow(),
                     const SizedBox(height: 28),
                     const SectionHeader(title: 'Phân bổ tài sản'),
+                    _DriftWarning(
+                      offCount: allocationDrift(
+                        assets,
+                        _preferences.targetAllocation,
+                      ).where((d) => d.isOff()).length,
+                    ),
                     _AllocationCard(assets: assets),
                     const SizedBox(height: 28),
                     SectionHeader(
@@ -295,7 +312,6 @@ class _Greeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = authRepository.currentUser?.displayName?.trim() ?? '';
 
     return Row(
       children: [
@@ -308,11 +324,19 @@ class _Greeting extends StatelessWidget {
                 style: theme.textTheme.bodyLarge
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
-              Text(
-                name.isNotEmpty ? name : 'bạn',
-                style: theme.textTheme.headlineSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // Nghe userChanges để tên đổi ở Cài đặt hiện ngay ở đây.
+              StreamBuilder(
+                stream: authRepository.userChanges(),
+                initialData: authRepository.currentUser,
+                builder: (context, snapshot) {
+                  final name = snapshot.data?.displayName?.trim() ?? '';
+                  return Text(
+                    name.isNotEmpty ? name : 'bạn',
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
               ),
             ],
           ),
@@ -869,6 +893,58 @@ class _GoalMiniCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dải cảnh báo khi danh mục lệch khỏi tỷ trọng mục tiêu; bấm để xem
+/// chi tiết trong Báo cáo. Không lệch thì không hiện gì.
+class _DriftWarning extends StatelessWidget {
+  const _DriftWarning({required this.offCount});
+
+  final int offCount;
+
+  @override
+  Widget build(BuildContext context) {
+    if (offCount == 0) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: colors.tertiaryContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: BorderSide(color: colors.tertiary),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            context.push('/tong-quan/bao-cao');
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: colors.tertiary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '$offCount loại tài sản lệch khỏi tỷ trọng mục tiêu',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onTertiaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded,
+                    color: colors.onTertiaryContainer),
               ],
             ),
           ),

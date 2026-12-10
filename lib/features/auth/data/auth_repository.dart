@@ -135,6 +135,63 @@ class AuthRepository {
     }
   }
 
+  /// Đổi tên hiển thị: cập nhật cả Firebase Auth và hồ sơ `users/{uid}`.
+  Future<void> updateDisplayName(String name) async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthFailure(
+        'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+      );
+    }
+    final trimmed = name.trim();
+    try {
+      await user.updateDisplayName(trimmed);
+      // Tải lại để userChanges phát tên mới cho các màn đang hiện.
+      await user.reload();
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_messageFor(e.code));
+    }
+    try {
+      await runWrite(
+        () => _firestore.collection('users').doc(user.uid).set({
+          'name': trimmed,
+        }, SetOptions(merge: true)),
+      );
+    } on DataFailure catch (e) {
+      throw AuthFailure(e.message);
+    }
+  }
+
+  /// Đổi mật khẩu (chỉ tài khoản đăng ký bằng email): xác nhận mật khẩu
+  /// hiện tại rồi đặt mật khẩu mới.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null) {
+      throw const AuthFailure(
+        'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+      );
+    }
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: email, password: currentPassword),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'invalid-credential' || e.code == 'wrong-password') {
+        throw const AuthFailure('Mật khẩu hiện tại không đúng.');
+      }
+      throw AuthFailure(_messageFor(e.code));
+    }
+    try {
+      await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_messageFor(e.code));
+    }
+  }
+
   Future<void> signOut() async {
     await _signOutGoogle();
     await _auth.signOut();

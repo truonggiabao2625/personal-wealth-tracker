@@ -44,4 +44,14 @@ void main() {
       expect(formatRelativeDate(DateTime(2026, 11, 20), now), '20/11/2026');
     });
   });
+
+  test('formatSignedVnd và formatSignedPercent có dấu', () {
+    String clean(String v) => v.replaceAll('\u00A0', ' ');
+    expect(clean(formatSignedVnd(1500000)), '+1.500.000 ₫');
+    expect(clean(formatSignedVnd(-500000)), '-500.000 ₫');
+    expect(clean(formatSignedVnd(0)), '0 ₫');
+    expect(formatSignedPercent(0.125), '+12,5%');
+    expect(formatSignedPercent(-0.0833), '-8,3%');
+    expect(formatSignedPercent(0), '0,0%');
+  });
 }

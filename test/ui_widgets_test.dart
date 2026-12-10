@@ -1,4 +1,5 @@
 import 'package:finvault_mobile/core/theme/app_theme.dart';
+import 'package:finvault_mobile/data/models/asset.dart';
 import 'package:finvault_mobile/data/models/asset_transaction.dart';
 import 'package:finvault_mobile/features/goals/screens/goal_form_screen.dart';
 import 'package:finvault_mobile/features/transactions/widgets/transaction_tile.dart';
@@ -95,7 +96,9 @@ void main() {
 
   testWidgets('GoalFormScreen cập nhật xem trước tiến độ khi nhập tiền',
       (tester) async {
-    await tester.pumpWidget(_wrap(const GoalFormScreen()));
+    await tester.pumpWidget(
+      _wrap(GoalFormScreen(assets: Stream.value(const <Asset>[]))),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Tiến độ dự kiến'), findsNothing);
