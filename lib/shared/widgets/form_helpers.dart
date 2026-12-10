@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../core/utils/vnd_input_formatter.dart';
 
 // Các mảnh giao diện dùng chung cho form thêm/sửa (tài sản, giao dịch,
 // mục tiêu).
@@ -114,11 +115,19 @@ Future<DateTime?> pickDate(
   required DateTime first,
   required DateTime last,
 }) {
+  // Lịch chỉ nhận ngày (bỏ giờ) và ngày đang chọn phải nằm trong khoảng,
+  // nếu không sẽ lỗi. Vd. sửa mục tiêu có hạn chót hôm nay hoặc đã qua.
+  DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
+  final firstDay = day(first);
+  final lastDay = day(last);
+  var initialDay = day(initial);
+  if (initialDay.isBefore(firstDay)) initialDay = firstDay;
+  if (initialDay.isAfter(lastDay)) initialDay = lastDay;
   return showDatePicker(
     context: context,
-    initialDate: initial,
-    firstDate: first,
-    lastDate: last,
+    initialDate: initialDay,
+    firstDate: firstDay,
+    lastDate: lastDay,
     helpText: 'Chọn ngày',
     cancelText: 'Hủy',
     confirmText: 'Chọn',
@@ -204,6 +213,7 @@ class QuickAmountChips extends StatelessWidget {
     HapticFeedback.selectionClick();
     final current = parseVnd(controller.text) ?? 0;
     final next = current + delta;
+    if ('$next'.length > maxVndDigits) return;
     final formatted = formatThousands(next);
     controller.value = TextEditingValue(
       text: formatted,

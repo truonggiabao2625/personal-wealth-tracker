@@ -289,7 +289,9 @@ class _ReminderTile extends StatelessWidget {
       ),
       title: Text(goal.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        perMonth == null
+        goal.isOverdue(now)
+            ? 'Đã quá hạn · còn thiếu ${formatVnd(goal.remaining)}'
+            : perMonth == null
             ? 'Còn thiếu ${formatVnd(goal.remaining)}'
             : 'Nên để dành ${formatVnd(perMonth)}/tháng',
         maxLines: 1,

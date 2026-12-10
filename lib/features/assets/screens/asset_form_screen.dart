@@ -215,7 +215,9 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                         VndInputFormatter(),
                       ],
                       onChanged: (_) => _markDirty(),
-                      validator: validateAmount,
+                      // Cho phép 0: tài sản đã rút hết tiền vẫn phải sửa
+                      // được tên, ghi chú; sổ tiết kiệm mới mở cũng có thể 0.
+                      validator: validateAmountOrZero,
                     ),
                     const SizedBox(height: 10),
                     QuickAmountChips(

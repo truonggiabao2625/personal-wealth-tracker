@@ -67,6 +67,14 @@ class Goal {
 
   bool get isDone => remaining == 0;
 
+  /// Đã qua ngày hạn chót mà chưa đủ tiền. Hạn là hôm nay thì chưa quá hạn.
+  bool isOverdue(DateTime now) {
+    final end = deadline;
+    if (end == null || isDone) return false;
+    return DateTime(end.year, end.month, end.day)
+        .isBefore(DateTime(now.year, now.month, now.day));
+  }
+
   /// Số tháng còn lại tính từ [now] tới hạn chót, làm tròn lên, ít nhất 1.
   /// Trả null nếu không đặt hạn chót.
   int? monthsLeft(DateTime now) {
