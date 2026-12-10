@@ -6,10 +6,12 @@ import '../../../core/constants/app_links.dart';
 import '../../../shared/widgets/open_link.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../auth/data/auth_repository.dart';
+import '../widgets/account_dialogs.dart';
 import '../widgets/delete_account_dialog.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
-/// Hiện đã có: thông tin người đăng nhập, Đăng xuất và Xóa tài khoản (TV1).
+/// Hiện đã có: thông tin người đăng nhập, đổi tên, đổi mật khẩu, Đăng xuất
+/// và Xóa tài khoản (TV1).
 /// TV4 thêm các mục tiện ích bằng `_SectionTitle` + `Card` giống nhóm "Tài khoản".
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -94,6 +96,26 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           ListTile(
+                            leading: const Icon(Icons.badge_outlined),
+                            title: const Text('Đổi tên hiển thị'),
+                            subtitle: Text(
+                              name.isEmpty ? 'Chưa đặt tên' : name,
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => showEditNameDialog(context, name),
+                          ),
+                          const Divider(indent: 56),
+                          // Tài khoản Google không có mật khẩu trong FinVault.
+                          if (authRepository.hasPassword) ...[
+                            ListTile(
+                              leading: const Icon(Icons.password_rounded),
+                              title: const Text('Đổi mật khẩu'),
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap: () => showChangePasswordDialog(context),
+                            ),
+                            const Divider(indent: 56),
+                          ],
+                          ListTile(
                             leading: const Icon(Icons.logout_rounded),
                             title: const Text('Đăng xuất'),
                             trailing: const Icon(Icons.chevron_right_rounded),
@@ -162,8 +184,9 @@ class _ProfileCard extends StatelessWidget {
             foregroundColor: colors.onPrimary,
             child: Text(
               name.isNotEmpty ? name[0].toUpperCase() : '?',
-              style: theme.textTheme.headlineSmall
-                  ?.copyWith(color: colors.onPrimary),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: colors.onPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 16),
@@ -180,8 +203,9 @@ class _ProfileCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   email,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

@@ -37,6 +37,38 @@ class TransactionRepository {
     await runWrite(batch.commit);
     netWorthRepository.recordToday().ignore();
   }
+
+  /// Sửa giao dịch đã có (cùng tài sản). Giá trị tài sản được bù phần
+  /// chênh lệch giữa số tiền cũ và mới, trong cùng một batch.
+  Future<void> update({
+    required AssetTransaction before,
+    required AssetTransaction after,
+  }) async {
+    final user = _user;
+    final batch = FirebaseFirestore.instance.batch();
+    batch.update(user.collection('transactions').doc(before.id), after.toMap());
+    batch.update(user.collection('assets').doc(before.assetId), {
+      'value': FieldValue.increment(after.signedAmount - before.signedAmount),
+      'updatedAt': DateTime.now(),
+    });
+
+    await runWrite(batch.commit);
+    netWorthRepository.recordToday().ignore();
+  }
+
+  /// Xóa giao dịch và hoàn lại giá trị tài sản như trước khi có giao dịch.
+  Future<void> delete(AssetTransaction item) async {
+    final user = _user;
+    final batch = FirebaseFirestore.instance.batch();
+    batch.delete(user.collection('transactions').doc(item.id));
+    batch.update(user.collection('assets').doc(item.assetId), {
+      'value': FieldValue.increment(-item.signedAmount),
+      'updatedAt': DateTime.now(),
+    });
+
+    await runWrite(batch.commit);
+    netWorthRepository.recordToday().ignore();
+  }
 }
 
 final transactionRepository = TransactionRepository();

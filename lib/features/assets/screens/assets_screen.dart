@@ -1,10 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset.dart';
+import '../../../data/models/asset_transaction.dart';
+import '../../../data/models/report.dart';
 import '../../../data/repositories/asset_repository.dart';
+import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/stream_view.dart';
@@ -37,8 +43,23 @@ class _AssetsScreenState extends State<AssetsScreen> {
   final _searchController = TextEditingController();
   final Stream<List<Asset>> _assetsStream = assetRepository.watchAll();
 
+  /// Giao dịch để tính lãi/lỗ từng tài sản; chưa tải xong thì để trống
+  /// (thẻ tài sản chỉ ẩn dòng lãi/lỗ, không chặn cả màn hình).
+  List<AssetTransaction> _transactions = const [];
+  late final StreamSubscription<List<AssetTransaction>> _transactionsSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _transactionsSub = transactionRepository.watchAll().listen(
+          (v) => setState(() => _transactions = v),
+          onError: (_) {},
+        );
+  }
+
   @override
   void dispose() {
+    _transactionsSub.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -94,6 +115,9 @@ class _AssetsScreenState extends State<AssetsScreen> {
       countsByType[a.type] = (countsByType[a.type] ?? 0) + 1;
     }
     final shown = _applyFiltersAndSort(all);
+    final profits = {
+      for (final p in profitByAsset(all, _transactions)) p.asset.id: p,
+    };
     final shownTotal = totalValue(shown);
     final sharePercent = total == 0 ? 0 : (shownTotal * 100 / total).round();
 
@@ -290,7 +314,11 @@ class _AssetsScreenState extends State<AssetsScreen> {
                     for (final asset in shown)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                        child: _AssetCard(asset: asset, total: total),
+                        child: _AssetCard(
+                          asset: asset,
+                          total: total,
+                          profit: profits[asset.id],
+                        ),
                       ),
                 ],
               ),
@@ -304,10 +332,17 @@ class _AssetsScreenState extends State<AssetsScreen> {
 
 /// Thẻ một tài sản; bấm vào để sửa.
 class _AssetCard extends StatelessWidget {
-  const _AssetCard({required this.asset, required this.total});
+  const _AssetCard({
+    required this.asset,
+    required this.total,
+    this.profit,
+  });
 
   final Asset asset;
   final int total;
+
+  /// Lãi/lỗ của tài sản; null hoặc bằng 0 thì không hiện.
+  final AssetProfit? profit;
 
   @override
   Widget build(BuildContext context) {
@@ -350,6 +385,8 @@ class _AssetCard extends StatelessWidget {
                           '${formatRelativeDate(asset.updatedAt, DateTime.now())}',
                           style: theme.textTheme.bodySmall?.copyWith(color: muted),
                         ),
+                        if (profit != null && profit!.profit != 0)
+                          _ProfitLine(profit: profit!),
                       ],
                     ),
                   ),
@@ -395,6 +432,47 @@ class _AssetCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Dòng lãi/lỗ nhỏ trên thẻ tài sản, vd. "Lãi +1.500.000 ₫ (+15,0%)".
+class _ProfitLine extends StatelessWidget {
+  const _ProfitLine({required this.profit});
+
+  final AssetProfit profit;
+
+  @override
+  Widget build(BuildContext context) {
+    final appColors = AppColors.of(context);
+    final isLoss = profit.profit < 0;
+    final color = isLoss ? appColors.loss : appColors.gain;
+    final rate = profit.rate;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          Icon(
+            isLoss ? Icons.trending_down_rounded : Icons.trending_up_rounded,
+            size: 16,
+            color: color,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              '${isLoss ? 'Lỗ' : 'Lãi'} ${formatSignedVnd(profit.profit)}'
+              '${rate == null ? '' : ' (${formatSignedPercent(rate)})'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }

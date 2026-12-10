@@ -199,4 +199,38 @@ void main() {
       expect(netFlowInMonth(items, DateTime(2026, 11, 27)), 70);
     });
   });
+
+  group('assetValueAfter', () {
+    AssetTransaction tx(TransactionType type, int amount) => AssetTransaction(
+          id: 't',
+          assetId: 'a',
+          assetName: 'A',
+          type: type,
+          amount: amount,
+          date: DateTime(2026, 12, 1),
+        );
+
+    test('thêm, sửa, xóa giao dịch', () {
+      // Thêm nạp 300 vào tài sản đang có 1000.
+      expect(assetValueAfter(1000, after: tx(TransactionType.deposit, 300)),
+          1300);
+      // Sửa lần rút 200 thành rút 500.
+      expect(
+        assetValueAfter(
+          800,
+          before: tx(TransactionType.withdraw, 200),
+          after: tx(TransactionType.withdraw, 500),
+        ),
+        500,
+      );
+      // Xóa lần nạp 300.
+      expect(assetValueAfter(1300, before: tx(TransactionType.deposit, 300)),
+          1000);
+    });
+
+    test('kết quả âm khi xóa khoản nạp đã bị rút hết', () {
+      expect(assetValueAfter(100, before: tx(TransactionType.deposit, 300)),
+          -200);
+    });
+  });
 }

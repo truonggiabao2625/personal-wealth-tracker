@@ -295,7 +295,6 @@ class _Greeting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final name = authRepository.currentUser?.displayName?.trim() ?? '';
 
     return Row(
       children: [
@@ -308,11 +307,19 @@ class _Greeting extends StatelessWidget {
                 style: theme.textTheme.bodyLarge
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
-              Text(
-                name.isNotEmpty ? name : 'bạn',
-                style: theme.textTheme.headlineSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // Nghe userChanges để tên đổi ở Cài đặt hiện ngay ở đây.
+              StreamBuilder(
+                stream: authRepository.userChanges(),
+                initialData: authRepository.currentUser,
+                builder: (context, snapshot) {
+                  final name = snapshot.data?.displayName?.trim() ?? '';
+                  return Text(
+                    name.isNotEmpty ? name : 'bạn',
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
               ),
             ],
           ),

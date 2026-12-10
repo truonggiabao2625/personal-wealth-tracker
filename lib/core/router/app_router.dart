@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/asset.dart';
+import '../../data/models/asset_transaction.dart';
 import '../../data/models/goal.dart';
 import '../../features/assets/screens/asset_form_screen.dart';
 import '../../features/assets/screens/assets_screen.dart';
@@ -92,6 +93,14 @@ final appRouter = GoRouter(
                     path: 'them',
                     parentNavigatorKey: _rootKey,
                     builder: (context, state) => const TransactionFormScreen(),
+                  ),
+                  GoRoute(
+                    // Giao dịch cần sửa truyền qua `extra`.
+                    path: 'sua',
+                    parentNavigatorKey: _rootKey,
+                    builder: (context, state) => TransactionFormScreen(
+                      item: state.extra as AssetTransaction?,
+                    ),
                   ),
                 ],
               ),

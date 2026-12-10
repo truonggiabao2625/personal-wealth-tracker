@@ -18,18 +18,6 @@ import '../../../shared/widgets/stream_view.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../widgets/report_charts.dart';
 
-/// Số tiền có dấu: +1.000 ₫ / -1.000 ₫ / 0 ₫.
-String _signedVnd(int value) =>
-    value > 0 ? '+${formatVnd(value)}' : formatVnd(value);
-
-/// Phần trăm có dấu, một chữ số thập phân: +12,5%.
-String _signedPercent(double rate) {
-  final text = (rate * 100).abs().toStringAsFixed(1).replaceAll('.', ',');
-  if (rate > 0) return '+$text%';
-  if (rate < 0) return '-$text%';
-  return '$text%';
-}
-
 /// Màn báo cáo: tăng trưởng tài sản, lãi/lỗ từng tài sản, thống kê theo tháng.
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -196,8 +184,8 @@ class _GrowthCardState extends State<_GrowthCard> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                      '${_signedVnd(change)}'
-                      '${rate == null ? '' : ' (${_signedPercent(rate)})'}'
+                      '${formatSignedVnd(change)}'
+                      '${rate == null ? '' : ' (${formatSignedPercent(rate)})'}'
                       ' trong ${series.length} ngày',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: changeColor,
@@ -305,7 +293,7 @@ class _ProfitCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        _signedVnd(totalProfit),
+                        formatSignedVnd(totalProfit),
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: colorOf(totalProfit),
                         ),
@@ -315,7 +303,7 @@ class _ProfitCard extends StatelessWidget {
                 ),
                 if (totalRate != null)
                   _RateBadge(
-                    text: _signedPercent(totalRate),
+                    text: formatSignedPercent(totalRate),
                     color: colorOf(totalProfit),
                   ),
               ],
@@ -346,14 +334,14 @@ class _ProfitCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    _signedVnd(item.profit),
+                    formatSignedVnd(item.profit),
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: colorOf(item.profit),
                     ),
                   ),
                   if (item.rate != null)
                     Text(
-                      _signedPercent(item.rate!),
+                      formatSignedPercent(item.rate!),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colorOf(item.profit),
                       ),
@@ -468,7 +456,7 @@ class _MonthlyCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        _signedVnd(s.totalChange),
+                        formatSignedVnd(s.totalChange),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: s.totalChange < 0
                               ? appColors.loss
@@ -485,7 +473,7 @@ class _MonthlyCard extends StatelessWidget {
                     _MonthRow(label: 'Tiền ra', value: formatVnd(s.outflow)),
                     _MonthRow(
                       label: 'Chênh lệch giá',
-                      value: _signedVnd(s.priceChange),
+                      value: formatSignedVnd(s.priceChange),
                     ),
                   ],
                 ],

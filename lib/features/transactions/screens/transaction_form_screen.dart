@@ -15,10 +15,14 @@ import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 
-/// TV2: thêm giao dịch nạp/rút cho một tài sản.
-/// Lưu xong, giá trị tài sản được cộng (nạp) hoặc trừ (rút) tương ứng.
+/// TV2: thêm, sửa hoặc xóa giao dịch nạp/rút của một tài sản.
+/// Lưu xong, giá trị tài sản được cộng (nạp) hoặc trừ (rút) tương ứng;
+/// sửa/xóa thì giá trị tài sản được bù lại cho khớp.
 class TransactionFormScreen extends StatefulWidget {
-  const TransactionFormScreen({super.key});
+  const TransactionFormScreen({super.key, this.item});
+
+  /// Giao dịch cần sửa; null là thêm mới.
+  final AssetTransaction? item;
 
   @override
   State<TransactionFormScreen> createState() => _TransactionFormScreenState();
@@ -39,13 +43,23 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
   List<Asset>? _assets;
   late final StreamSubscription<List<Asset>> _assetsSub;
 
+  bool get _isEdit => widget.item != null;
+
   @override
   void initState() {
     super.initState();
+    final item = widget.item;
+    if (item != null) {
+      _type = item.type;
+      _assetId = item.assetId;
+      _amountController.text = formatThousands(item.amount);
+      _date = item.date;
+      _noteController.text = item.note;
+    }
     _assetsSub = assetRepository.watchAll().listen(
-          (assets) => setState(() => _assets = assets),
-          onError: (_) => setState(() => _assets = const []),
-        );
+      (assets) => setState(() => _assets = assets),
+      onError: (_) => setState(() => _assets = const []),
+    );
   }
 
   Asset? get _selectedAsset {
@@ -89,16 +103,35 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     });
   }
 
-  /// Số tiền hợp lệ, và khi rút thì không được quá giá trị tài sản.
+  /// Giao dịch đang nhập trên form.
+  AssetTransaction _draft(Asset asset) {
+    return AssetTransaction(
+      id: widget.item?.id ?? '',
+      assetId: asset.id,
+      assetName: asset.name,
+      type: _type,
+      amount: parseVnd(_amountController.text) ?? 0,
+      date: _date,
+      note: _noteController.text.trim(),
+    );
+  }
+
+  /// Số tiền hợp lệ, và sau khi lưu giá trị tài sản không được âm.
   String? _validateAmount(String? value) {
     final error = validateAmount(value);
     if (error != null) return error;
     final asset = _selectedAsset;
+    if (asset == null) return null;
+    // Giá trị tài sản nếu không có giao dịch đang sửa.
+    final base = assetValueAfter(asset.value, before: widget.item);
     final amount = parseVnd(value ?? '') ?? 0;
-    if (_type == TransactionType.withdraw &&
-        asset != null &&
-        amount > asset.value) {
-      return 'Chỉ rút được tối đa ${formatVnd(asset.value)}';
+    if (_type == TransactionType.withdraw && amount > base) {
+      return base > 0
+          ? 'Chỉ rút được tối đa ${formatVnd(base)}'
+          : 'Tài sản không còn tiền để rút';
+    }
+    if (_type == TransactionType.deposit && base + amount < 0) {
+      return 'Cần nạp ít nhất ${formatVnd(-base)} vì tài sản đã rút bớt sau đó';
     }
     return null;
   }
@@ -109,20 +142,52 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     if (asset == null) return;
     setState(() => _saving = true);
     try {
-      await transactionRepository.add(
-        AssetTransaction(
-          id: '',
-          assetId: asset.id,
-          assetName: asset.name,
-          type: _type,
-          amount: parseVnd(_amountController.text) ?? 0,
-          date: _date,
-          note: _noteController.text.trim(),
-        ),
-      );
+      final before = widget.item;
+      if (before == null) {
+        await transactionRepository.add(_draft(asset));
+      } else {
+        await transactionRepository.update(
+          before: before,
+          after: _draft(asset),
+        );
+      }
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, 'Đã thêm giao dịch');
+      showSaved(
+        context,
+        _isEdit ? 'Đã cập nhật giao dịch' : 'Đã thêm giao dịch',
+      );
+      context.pop();
+    } on DataFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showError(context, e.message);
+    }
+  }
+
+  Future<void> _delete() async {
+    final item = widget.item!;
+    final asset = _selectedAsset;
+    // Xóa một lần nạp mà tiền đó đã bị rút ra sau này thì tài sản sẽ âm.
+    if (asset != null && assetValueAfter(asset.value, before: item) < 0) {
+      showError(
+        context,
+        'Không xóa được: số tiền này đã được rút ra sau đó. '
+        'Hãy xóa hoặc sửa giao dịch rút trước.',
+      );
+      return;
+    }
+    final ok = await confirmDelete(
+      context,
+      '${item.type.label} ${formatVnd(item.amount)}',
+    );
+    if (!mounted || !ok) return;
+    setState(() => _saving = true);
+    try {
+      await transactionRepository.delete(item);
+      if (!mounted) return;
+      _allowPop = true;
+      showSaved(context, 'Đã xóa giao dịch');
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -146,7 +211,20 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
         if (!didPop) _handleBack();
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Thêm giao dịch')),
+        appBar: AppBar(
+          title: Text(_isEdit ? 'Sửa giao dịch' : 'Thêm giao dịch'),
+          actions: [
+            if (_isEdit)
+              IconButton(
+                tooltip: 'Xóa giao dịch',
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                onPressed: _saving || _assets == null ? null : _delete,
+              ),
+          ],
+        ),
         bottomNavigationBar: BottomSaveBar(
           label: 'Lưu giao dịch',
           onSave: _save,
@@ -196,8 +274,17 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                         _assets == null
                             ? 'Đang tải tài sản...'
                             : _assets!.isEmpty
-                                ? 'Chưa có tài sản, hãy thêm tài sản trước'
-                                : 'Chọn tài sản',
+                            ? 'Chưa có tài sản, hãy thêm tài sản trước'
+                            : 'Chọn tài sản',
+                      ),
+                      // Dropdown bị khóa thì Flutter hiện disabledHint thay
+                      // cho mục đang chọn.
+                      disabledHint: Text(
+                        _selectedAsset == null
+                            ? widget.item?.assetName ?? ''
+                            : '${_selectedAsset!.name} · '
+                                  '${formatVnd(_selectedAsset!.value)}',
+                        overflow: TextOverflow.ellipsis,
                       ),
                       items: [
                         for (final asset in _assets ?? const <Asset>[])
@@ -209,13 +296,17 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                             ),
                           ),
                       ],
-                      onChanged: (v) {
-                        HapticFeedback.selectionClick();
-                        setState(() {
-                          _assetId = v;
-                          _dirty = true;
-                        });
-                      },
+                      // Khi sửa thì không đổi tài sản: muốn chuyển sang tài
+                      // sản khác thì xóa giao dịch này rồi thêm mới.
+                      onChanged: _isEdit
+                          ? null
+                          : (v) {
+                              HapticFeedback.selectionClick();
+                              setState(() {
+                                _assetId = v;
+                                _dirty = true;
+                              });
+                            },
                       validator: (v) =>
                           v == null ? 'Vui lòng chọn tài sản' : null,
                     ),

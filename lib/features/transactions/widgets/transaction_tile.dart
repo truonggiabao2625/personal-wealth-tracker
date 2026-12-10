@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
@@ -56,7 +57,8 @@ class TransactionTile extends StatelessWidget {
 
     return ListTile(
       minVerticalPadding: 10,
-      onTap: onTap ??
+      onTap:
+          onTap ??
           () {
             HapticFeedback.selectionClick();
             showTransactionDetailSheet(context, item);
@@ -82,6 +84,8 @@ class TransactionTile extends StatelessWidget {
 
 /// Bottom sheet hiển thị đầy đủ thông tin của một giao dịch.
 void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
+  // Context của màn bên dưới, dùng để mở màn sửa sau khi đóng sheet.
+  final outerContext = context;
   final theme = Theme.of(context);
   final colors = theme.colorScheme;
   final style = _styleOf(context, item);
@@ -90,7 +94,8 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
   showModalBottomSheet<void>(
     context: context,
     builder: (context) => SafeArea(
-      child: Padding(
+      // Cuộn được để không bị tràn trên màn hình thấp hoặc khi xoay ngang.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -122,8 +127,9 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                       const SizedBox(height: 2),
                       Text(
                         style.amountText,
-                        style: theme.textTheme.headlineSmall
-                            ?.copyWith(color: color),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: color,
+                        ),
                       ),
                     ],
                   ),
@@ -141,7 +147,10 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                 children: [
                   _DetailRow(label: 'Tài sản', value: item.assetName),
                   const Divider(),
-                  _DetailRow(label: 'Ngày giao dịch', value: formatDate(item.date)),
+                  _DetailRow(
+                    label: 'Ngày giao dịch',
+                    value: formatDate(item.date),
+                  ),
                   if (item.note.isNotEmpty) ...[
                     const Divider(),
                     _DetailRow(label: 'Ghi chú', value: item.note),
@@ -149,6 +158,24 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                 ],
               ),
             ),
+            const SizedBox(height: 16),
+            if (item.isCashFlow)
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  outerContext.push('/tong-quan/giao-dich/sua', extra: item);
+                },
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Sửa hoặc xóa giao dịch'),
+              )
+            else
+              Text(
+                'Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. '
+                'Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
           ],
         ),
       ),
