@@ -1,6 +1,6 @@
 import 'model_utils.dart';
 
-/// Loại tài sản (CN13 – phân loại tài sản).
+/// Loại tài sản, dùng để phân loại tài sản.
 enum AssetType {
   cash('Tiền mặt'),
   savings('Tiết kiệm'),

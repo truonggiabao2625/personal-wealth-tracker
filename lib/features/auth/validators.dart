@@ -1,4 +1,4 @@
-// Các hàm kiểm tra ô nhập cho form tài khoản (CN1, CN2, CN3).
+// Các hàm kiểm tra ô nhập cho form tài khoản.
 // Mỗi hàm trả về câu báo lỗi, hoặc null nếu hợp lệ.
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');

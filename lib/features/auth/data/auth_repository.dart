@@ -15,7 +15,7 @@ class AuthFailure implements Exception {
   String toString() => message;
 }
 
-/// CN1, CN2, CN3 – Lớp bọc Firebase Auth: đăng ký, đăng nhập (email hoặc
+/// Lớp bọc Firebase Auth: đăng ký, đăng nhập (email hoặc
 /// Google), quên mật khẩu, đăng xuất, xóa tài khoản. Màn hình chỉ gọi lớp này,
 /// không gọi thẳng FirebaseAuth.
 /// Khi tạo tài khoản mới còn tạo hồ sơ `users/{uid}`: { name, email, createdAt }.
@@ -43,7 +43,7 @@ class AuthRepository {
   /// Như [authStateChanges] nhưng phát thêm khi hồ sơ đổi (ví dụ họ tên).
   Stream<User?> userChanges() => _auth.userChanges();
 
-  /// CN2 – Đăng nhập bằng email.
+  /// Đăng nhập bằng email.
   Future<void> signIn(String email, String password) async {
     try {
       await _auth.signInWithEmailAndPassword(
@@ -55,7 +55,7 @@ class AuthRepository {
     }
   }
 
-  /// CN1 – Đăng ký: tạo tài khoản, lưu họ tên, rồi tạo hồ sơ
+  /// Đăng ký: tạo tài khoản, lưu họ tên, rồi tạo hồ sơ
   /// `users/{uid}` trên Firestore (dữ liệu của người dùng nằm dưới đây).
   Future<void> register(String name, String email, String password) async {
     final User user;
@@ -73,7 +73,7 @@ class AuthRepository {
     await _createProfile(user, name.trim());
   }
 
-  /// CN2 – Đăng nhập bằng tài khoản Google. Lần đầu đăng nhập sẽ tự tạo
+  /// Đăng nhập bằng tài khoản Google. Lần đầu đăng nhập sẽ tự tạo
   /// tài khoản FinVault, nên màn Đăng ký cũng dùng hàm này.
   /// Trả về false nếu người dùng đóng hộp chọn tài khoản (không phải lỗi).
   Future<bool> signInWithGoogle() async {
@@ -125,7 +125,7 @@ class AuthRepository {
     }
   }
 
-  /// CN3 – Gửi thư đặt lại mật khẩu (thư viết bằng tiếng Việt).
+  /// Gửi thư đặt lại mật khẩu (thư viết bằng tiếng Việt).
   Future<void> sendPasswordReset(String email) async {
     try {
       await _auth.setLanguageCode('vi');

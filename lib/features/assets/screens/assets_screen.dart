@@ -19,7 +19,7 @@ enum _AssetSort {
   final String label;
 }
 
-/// TV2: danh sách tài sản, thêm/sửa/xóa, phân loại, tìm kiếm và sắp xếp (CN7–9, 13).
+/// TV2: danh sách tài sản, thêm/sửa/xóa, phân loại, tìm kiếm và sắp xếp.
 /// Dữ liệu đọc từ Firestore `users/{uid}/assets`, tự cập nhật khi thay đổi.
 class AssetsScreen extends StatefulWidget {
   const AssetsScreen({super.key});
@@ -233,7 +233,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
                       ),
                     ),
                   ),
-                  // CN13 – Lọc theo loại
+                  // Lọc theo loại
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -302,7 +302,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
   }
 }
 
-/// CN7/CN8 – Thẻ một tài sản; bấm vào để sửa.
+/// Thẻ một tài sản; bấm vào để sửa.
 class _AssetCard extends StatelessWidget {
   const _AssetCard({required this.asset, required this.total});
 

@@ -11,7 +11,7 @@ import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/stream_view.dart';
 import '../widgets/transaction_tile.dart';
 
-/// TV2: lịch sử giao dịch nạp/rút, nhóm theo ngày, lọc theo loại (ghi số CN theo đề).
+/// TV2: lịch sử giao dịch nạp/rút, nhóm theo ngày, lọc theo loại.
 /// Dữ liệu đọc từ Firestore `users/{uid}/transactions`, mới nhất lên đầu.
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});

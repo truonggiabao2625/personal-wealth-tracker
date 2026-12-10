@@ -4,7 +4,7 @@ import 'firestore_helpers.dart';
 /// Lịch sử tài sản ròng: mỗi ngày một document
 /// `users/{uid}/netWorth/{yyyy-MM-dd}` = { total, date }.
 /// Ghi tự động sau mỗi lần tài sản thay đổi; TV3 dùng để vẽ biểu đồ
-/// tăng trưởng (CN15–18).
+/// tăng trưởng.
 class NetWorthRepository {
   /// Cộng lại toàn bộ tài sản và ghi vào ngày hôm nay.
   Future<void> recordToday() async {

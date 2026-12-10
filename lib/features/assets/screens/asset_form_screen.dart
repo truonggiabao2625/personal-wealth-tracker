@@ -12,7 +12,7 @@ import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../widgets/asset_type_style.dart';
 
-/// CN7 – Thêm tài sản, CN8 – Sửa tài sản, CN9 – Xóa tài sản.
+/// Thêm, sửa và xóa tài sản.
 /// Truyền [asset] để sửa; để null là thêm mới.
 /// Sửa giá trị sẽ tự ghi một giao dịch "Điều chỉnh giá" cho phần chênh lệch.
 class AssetFormScreen extends StatefulWidget {
@@ -160,7 +160,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                   children: [
                     Text('Loại tài sản', style: theme.textTheme.titleSmall),
                     const SizedBox(height: 10),
-                    // CN13 – Chọn loại
+                    // Chọn loại
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

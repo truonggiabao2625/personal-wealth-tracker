@@ -15,7 +15,7 @@ import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/responsive_center.dart';
 
-/// TV2: thêm giao dịch nạp/rút cho một tài sản (ghi số CN theo đề).
+/// TV2: thêm giao dịch nạp/rút cho một tài sản.
 /// Lưu xong, giá trị tài sản được cộng (nạp) hoặc trừ (rút) tương ứng.
 class TransactionFormScreen extends StatefulWidget {
   const TransactionFormScreen({super.key});

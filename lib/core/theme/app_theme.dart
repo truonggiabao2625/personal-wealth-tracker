@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 /// Màu, font chữ và kiểu các thành phần dùng chung cho cả app:
 /// tông vàng trên nền đen, font Be Vietnam Pro (dấu tiếng Việt đẹp).
 /// Mọi màn hình lấy màu qua `Theme.of(context).colorScheme`, không hardcode.
-/// Dark mode (CN27) sau này sẽ thêm bản sáng `light` ở đây.
+/// Dark mode sau này sẽ thêm bản sáng `light` ở đây.
 class AppTheme {
   AppTheme._();
 
