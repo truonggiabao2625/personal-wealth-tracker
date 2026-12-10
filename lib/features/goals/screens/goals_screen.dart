@@ -381,7 +381,11 @@ class _GoalCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          perMonth == null
+                          goal.isOverdue(now)
+                              ? 'Đã quá hạn, còn thiếu '
+                                  '${formatVnd(goal.remaining)}. '
+                                  'Hãy dời hạn chót cho phù hợp.'
+                              : perMonth == null
                               ? 'Còn thiếu ${formatVnd(goal.remaining)}'
                               : 'Cần để dành ${formatVnd(perMonth)}/tháng '
                                   'trong ${goal.monthsLeft(now)} tháng để kịp hạn',

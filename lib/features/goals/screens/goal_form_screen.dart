@@ -185,6 +185,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   String _previewText(Goal? goal) {
     if (goal == null) return 'Nhập số tiền mục tiêu để xem gợi ý.';
     if (goal.isDone) return 'Bạn đã tích lũy đủ cho mục tiêu này!';
+    if (goal.isOverdue(DateTime.now())) {
+      return 'Hạn chót đã qua, còn thiếu ${formatVnd(goal.remaining)}. '
+          'Chọn hạn chót mới để biết mỗi tháng cần để dành bao nhiêu.';
+    }
     final perMonth = goal.monthlyNeeded(DateTime.now());
     if (perMonth == null) {
       return 'Còn thiếu ${formatVnd(goal.remaining)}. '

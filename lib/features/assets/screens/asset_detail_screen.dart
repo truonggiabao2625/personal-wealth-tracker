@@ -15,6 +15,7 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/responsive_center.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/stream_view.dart';
+import '../../../shared/widgets/skeleton.dart';
 import '../../reports/widgets/report_charts.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 import '../widgets/asset_type_style.dart';
@@ -100,7 +101,7 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
     if (_hasError) {
       body = const LoadErrorView();
     } else if (transactions == null) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const SkeletonList(hero: true, rows: 4);
     } else {
       final profit = profitByAsset([asset], transactions).first;
       body = ListView(
