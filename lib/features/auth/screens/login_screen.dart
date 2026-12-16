@@ -68,7 +68,6 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 20),
         AuthHeader(
-          icon: Icons.account_balance_wallet_rounded,
           title: t.welcomeBack,
           subtitle: t.loginSubtitle,
         ),

@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Phần đầu các màn tài khoản: huy hiệu icon khối đen, tiêu đề và mô tả.
+import '../../../shared/widgets/app_logo.dart';
+
+/// Phần đầu các màn tài khoản: logo hoặc huy hiệu icon khối đen,
+/// tiêu đề và mô tả.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     required this.subtitle,
   });
 
-  final IconData icon;
+  /// Bỏ trống thì hiện logo app.
+  final IconData? icon;
   final String title;
   final String subtitle;
 
@@ -21,26 +25,31 @@ class AuthHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: colors.primary,
-            borderRadius: BorderRadius.circular(8),
-            // Khối đen với bóng cam đổ cứng, kiểu tối giản.
-            boxShadow: [
-              BoxShadow(color: colors.tertiary, offset: const Offset(6, 6)),
-            ],
+        if (icon == null)
+          const AppLogo()
+        else
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: colors.primary,
+              borderRadius: BorderRadius.circular(8),
+              // Khối đen với bóng cam đổ cứng, kiểu tối giản.
+              boxShadow: [
+                BoxShadow(color: colors.tertiary, offset: const Offset(6, 6)),
+              ],
+            ),
+            child: Icon(icon, size: 32, color: colors.onPrimary),
           ),
-          child: Icon(icon, size: 32, color: colors.onPrimary),
-        ),
         const SizedBox(height: 28),
         Text(title, style: theme.textTheme.headlineMedium),
         const SizedBox(height: 8),
         Text(
           subtitle,
-          style: theme.textTheme.bodyLarge
-              ?.copyWith(color: colors.onSurfaceVariant, height: 1.4),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: colors.onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
         const SizedBox(height: 32),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'app_logo.dart';
 import 'responsive_center.dart';
 import '../../l10n/l10n.dart';
 
@@ -73,17 +74,9 @@ class HomeShell extends StatelessWidget {
                       .labelMedium
                       ?.copyWith(color: colors.onSurfaceVariant),
                   labelType: NavigationRailLabelType.all,
-                  leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: CircleAvatar(
-                      radius: 20,
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        size: 20,
-                      ),
-                    ),
+                  leading: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: AppLogo(size: 40),
                   ),
                   destinations: [
                     for (final item in _items)
