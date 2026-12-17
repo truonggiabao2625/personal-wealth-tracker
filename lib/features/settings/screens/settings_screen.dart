@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_links.dart';
+import '../../../core/constants/app_version.dart';
 import '../../../core/l10n/language_controller.dart';
 import '../../../core/theme/theme_controller.dart';
 import '../../../data/models/user_preferences.dart';
@@ -15,6 +16,7 @@ import '../widgets/account_dialogs.dart';
 import '../widgets/reminder_tile.dart';
 import '../widgets/delete_account_dialog.dart';
 import '../widgets/export_tile.dart';
+import '../widgets/feedback_tile.dart';
 import '../../../l10n/l10n.dart';
 
 /// TV1 + TV4: hồ sơ, khóa app, thông báo, dark mode, ngôn ngữ, xóa tài khoản.
@@ -105,6 +107,8 @@ class SettingsScreen extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
+                          const FeedbackTile(),
+                          const Divider(indent: 56),
                           ListTile(
                             leading: const Icon(Icons.privacy_tip_outlined),
                             title: Text(t.privacyPolicy),
@@ -114,9 +118,15 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           const Divider(indent: 56),
                           ListTile(
-                            leading: Icon(Icons.mail_outline_rounded),
+                            leading: const Icon(Icons.mail_outline_rounded),
                             title: Text(t.contactSupport),
-                            subtitle: Text(AppLinks.contactEmail),
+                            subtitle: const Text(AppLinks.contactEmail),
+                          ),
+                          const Divider(indent: 56),
+                          ListTile(
+                            leading: const Icon(Icons.info_outline_rounded),
+                            title: Text(t.appVersionTitle),
+                            subtitle: Text(appVersionLabel),
                           ),
                         ],
                       ),

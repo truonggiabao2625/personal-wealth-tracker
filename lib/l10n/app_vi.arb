@@ -796,5 +796,36 @@
   "linkOpenFailed": "Không mở được trang. Kiểm tra trình duyệt trên máy.",
   "loading": "Đang tải",
   "updateReady": "Đã tải bản mới. Khởi động lại để cập nhật.",
-  "restartApp": "Khởi động lại"
+  "restartApp": "Khởi động lại",
+  "sendFeedback": "Gửi góp ý",
+  "sendFeedbackSubtitle": "Báo lỗi hoặc đề xuất tính năng",
+  "appVersionTitle": "Phiên bản",
+  "copy": "Sao chép",
+  "noMailApp": "Máy chưa có ứng dụng email. Hãy gửi tới {email}.",
+  "@noMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackMailSubject": "Góp ý FinVault {version}",
+  "@feedbackMailSubject": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackMailBody": "Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: {version}\nMáy: {device}",
+  "@feedbackMailBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -2467,6 +2467,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khởi động lại'**
   String get restartApp;
+
+  /// No description provided for @sendFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi góp ý'**
+  String get sendFeedback;
+
+  /// No description provided for @sendFeedbackSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo lỗi hoặc đề xuất tính năng'**
+  String get sendFeedbackSubtitle;
+
+  /// No description provided for @appVersionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản'**
+  String get appVersionTitle;
+
+  /// No description provided for @copy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get copy;
+
+  /// No description provided for @noMailApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có ứng dụng email. Hãy gửi tới {email}.'**
+  String noMailApp(String email);
+
+  /// No description provided for @feedbackMailSubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp ý FinVault {version}'**
+  String feedbackMailSubject(String version);
+
+  /// No description provided for @feedbackMailBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: {version}\nMáy: {device}'**
+  String feedbackMailBody(String version, String device);
 }
 
 class _AppLocalizationsDelegate

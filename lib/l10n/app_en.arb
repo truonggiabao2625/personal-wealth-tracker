@@ -394,5 +394,12 @@
   "linkOpenFailed": "Couldn't open the page. Check the browser on your phone.",
   "loading": "Loading",
   "updateReady": "New version downloaded. Restart to update.",
-  "restartApp": "Restart"
+  "restartApp": "Restart",
+  "sendFeedback": "Send feedback",
+  "sendFeedbackSubtitle": "Report a bug or suggest a feature",
+  "appVersionTitle": "Version",
+  "copy": "Copy",
+  "noMailApp": "No email app found. Please write to {email}.",
+  "feedbackMailSubject": "FinVault feedback {version}",
+  "feedbackMailBody": "My feedback:\n\n\nIf it is a bug, steps to reproduce:\n\n\n---\nVersion: {version}\nDevice: {device}"
 }

@@ -1342,4 +1342,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get restartApp => 'Khởi động lại';
+
+  @override
+  String get sendFeedback => 'Gửi góp ý';
+
+  @override
+  String get sendFeedbackSubtitle => 'Báo lỗi hoặc đề xuất tính năng';
+
+  @override
+  String get appVersionTitle => 'Phiên bản';
+
+  @override
+  String get copy => 'Sao chép';
+
+  @override
+  String noMailApp(String email) {
+    return 'Máy chưa có ứng dụng email. Hãy gửi tới $email.';
+  }
+
+  @override
+  String feedbackMailSubject(String version) {
+    return 'Góp ý FinVault $version';
+  }
+
+  @override
+  String feedbackMailBody(String version, String device) {
+    return 'Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: $version\nMáy: $device';
+  }
 }

@@ -1402,4 +1402,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restartApp => 'Restart';
+
+  @override
+  String get sendFeedback => 'Send feedback';
+
+  @override
+  String get sendFeedbackSubtitle => 'Report a bug or suggest a feature';
+
+  @override
+  String get appVersionTitle => 'Version';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String noMailApp(String email) {
+    return 'No email app found. Please write to $email.';
+  }
+
+  @override
+  String feedbackMailSubject(String version) {
+    return 'FinVault feedback $version';
+  }
+
+  @override
+  String feedbackMailBody(String version, String device) {
+    return 'My feedback:\n\n\nIf it is a bug, steps to reproduce:\n\n\n---\nVersion: $version\nDevice: $device';
+  }
 }
