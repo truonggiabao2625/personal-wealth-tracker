@@ -10,6 +10,7 @@ import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/goal_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/live_data_mixin.dart';
+import '../../../shared/widgets/name_amount_row.dart';
 import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/goal_progress_bar.dart';
@@ -61,13 +62,16 @@ class _GoalsScreenState extends State<GoalsScreen> with LiveDataMixin {
     if (goals.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(t.navGoals)),
+        // Cuộn được để không bị tràn khi xoay ngang.
         body: Center(
-          child: EmptyState(
-            icon: Icons.flag_outlined,
-            title: t.noGoalsYet,
-            message: t.noGoalsHint,
-            actionLabel: t.addGoal,
-            onAction: _addGoal,
+          child: SingleChildScrollView(
+            child: EmptyState(
+              icon: Icons.flag_outlined,
+              title: t.noGoalsYet,
+              message: t.noGoalsHint,
+              actionLabel: t.addGoal,
+              onAction: _addGoal,
+            ),
           ),
         ),
       );
@@ -161,10 +165,15 @@ class _SummaryCard extends StatelessWidget {
                       strokeCap: StrokeCap.round,
                       backgroundColor: colors.surfaceContainerHighest,
                     ),
-                    Center(
-                      child: Text(
-                        '${(animatedProgress * 100).round()}%',
-                        style: theme.textTheme.titleMedium,
+                    // FittedBox: chữ to thì thu nhỏ cho vừa vòng tròn.
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${(animatedProgress * 100).round()}%',
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                     ),
                   ],
@@ -336,20 +345,19 @@ class _GoalCard extends StatelessWidget {
               const SizedBox(height: 14),
               GoalProgressBar(progress: goal.progress),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${formatVnd(goal.saved)} / ${formatVnd(goal.target)}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                    ),
-                  ),
-                  if (!goal.isDone)
-                    Text(
-                      t.remainingAmount(formatVnd(goal.remaining)),
-                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                    ),
-                ],
+              NameAmountRow(
+                name: Text(
+                  '${formatVnd(goal.saved)} / ${formatVnd(goal.target)}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+                amount: goal.isDone
+                    ? null
+                    : Text(
+                        t.remainingAmount(formatVnd(goal.remaining)),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: muted,
+                        ),
+                      ),
               ),
               if (!goal.isDone) ...[
                 const SizedBox(height: 12),

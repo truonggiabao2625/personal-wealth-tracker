@@ -6,6 +6,7 @@ import '../../../data/models/report.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/divided_card.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/name_amount_row.dart';
 import '../../assets/widgets/asset_type_style.dart';
 
 /// Lãi/lỗ của từng tài sản so với tiền gốc đã bỏ vào.
@@ -51,15 +52,19 @@ class ProfitCard extends StatelessWidget {
                             color: colors.onSurfaceVariant,
                           ),
                         ),
-                        Text(
-                          formatSignedVnd(total.profit),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: appColors.forAmount(total.profit),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            formatSignedVnd(total.profit),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: appColors.forAmount(total.profit),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
                   if (total.rate != null)
                     _RateBadge(
                       text: formatSignedPercent(total.rate!),
@@ -82,30 +87,29 @@ class ProfitCard extends StatelessWidget {
         for (final item in items)
           ListTile(
             leading: AssetTypeIcon(type: item.asset.type),
-            title: Text(
-              item.asset.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(t.principalShort(formatVnd(item.invested))),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatSignedVnd(item.profit),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: appColors.forAmount(item.profit),
-                  ),
+            title: NameAmountRow(
+              name: Text(
+                item.asset.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              amount: Text(
+                formatSignedVnd(item.profit),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: appColors.forAmount(item.profit),
                 ),
-                if (item.rate != null)
-                  Text(
-                    formatSignedPercent(item.rate!),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: appColors.forAmount(item.profit),
+              ),
+            ),
+            subtitle: NameAmountRow(
+              name: Text(t.principalShort(formatVnd(item.invested))),
+              amount: item.rate == null
+                  ? null
+                  : Text(
+                      formatSignedPercent(item.rate!),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: appColors.forAmount(item.profit),
+                      ),
                     ),
-                  ),
-              ],
             ),
           ),
       ],

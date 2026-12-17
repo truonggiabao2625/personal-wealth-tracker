@@ -1622,16 +1622,10 @@ abstract class AppLocalizations {
   /// **'Lưu giao dịch'**
   String get saveTransaction;
 
-  /// No description provided for @loadingAssets.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đang tải tài sản...'**
-  String get loadingAssets;
-
   /// No description provided for @noAssetsAddFirst.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có tài sản, hãy thêm tài sản trước'**
+  /// **'Hãy thêm một tài sản trước, rồi nạp hoặc rút tiền.'**
   String get noAssetsAddFirst;
 
   /// No description provided for @chooseAsset.
@@ -1711,6 +1705,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.'**
   String get autoTxExplain;
+
+  /// No description provided for @valueChangeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao giá trị thay đổi?'**
+  String get valueChangeTitle;
+
+  /// No description provided for @valueChangeRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {from} thành {to}'**
+  String valueChangeRange(String from, String to);
+
+  /// No description provided for @reasonPriceUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá lên'**
+  String get reasonPriceUp;
+
+  /// No description provided for @reasonPriceDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá xuống'**
+  String get reasonPriceDown;
+
+  /// No description provided for @reasonPriceHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính vào lãi/lỗ. Vd. giá vàng, cổ phiếu, lãi tiết kiệm'**
+  String get reasonPriceHint;
+
+  /// No description provided for @reasonMoneyIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa nạp thêm'**
+  String get reasonMoneyIn;
+
+  /// No description provided for @reasonMoneyOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã rút hoặc tiêu bớt'**
+  String get reasonMoneyOut;
+
+  /// No description provided for @reasonMoneyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính là tiền vào/ra, không phải lãi/lỗ'**
+  String get reasonMoneyHint;
+
+  /// No description provided for @reasonMistake.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập sai, sửa lại'**
+  String get reasonMistake;
+
+  /// No description provided for @reasonMistakeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ sửa số, không tính lãi/lỗ'**
+  String get reasonMistakeHint;
+
+  /// No description provided for @notProfitAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính là lãi/lỗ'**
+  String get notProfitAction;
+
+  /// No description provided for @notProfitTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính là lãi/lỗ?'**
+  String get notProfitTitle;
+
+  /// No description provided for @notProfitMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn khi {amount} này chỉ là do sửa số nhập sai. Giá trị tài sản giữ nguyên, dòng này sẽ bị xóa khỏi lịch sử.'**
+  String notProfitMessage(String amount);
+
+  /// No description provided for @notProfitConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ khỏi lãi/lỗ'**
+  String get notProfitConfirm;
+
+  /// No description provided for @notProfitDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ khỏi lãi/lỗ'**
+  String get notProfitDone;
 
   /// No description provided for @goalUpdated.
   ///
@@ -2341,6 +2425,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tháng {month}/{year}'**
   String monthYear(int month, int year);
+
+  /// No description provided for @monthShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'T{month}'**
+  String monthShort(String month);
+
+  /// No description provided for @plusMillions.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{count} tr'**
+  String plusMillions(int count);
 
   /// No description provided for @priceChange.
   ///

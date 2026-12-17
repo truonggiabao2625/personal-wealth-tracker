@@ -4,16 +4,18 @@ import 'package:flutter/services.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset.dart';
+import '../../../data/models/asset_transaction.dart';
 import '../../../data/repositories/asset_repository.dart';
 import '../../../shared/widgets/edit_form_mixin.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../market/widgets/gold_value_dialog.dart';
 import '../widgets/asset_type_style.dart';
+import '../widgets/value_change_sheet.dart';
 import '../../../l10n/l10n.dart';
 
 /// Thêm, sửa và xóa tài sản.
 /// Truyền [asset] để sửa; để null là thêm mới.
-/// Sửa giá trị sẽ tự ghi một giao dịch "Điều chỉnh giá" cho phần chênh lệch.
+/// Sửa giá trị thì app hỏi vì sao đổi, rồi ghi giao dịch cho đúng loại.
 class AssetFormScreen extends StatefulWidget {
   const AssetFormScreen({super.key, this.asset});
 
@@ -80,12 +82,17 @@ class _AssetFormScreenState extends State<AssetFormScreen> with EditFormMixin {
     );
     if (old == null) {
       await submit(() => assetRepository.add(asset), t.assetAdded);
-    } else {
-      await submit(
-        () => assetRepository.update(before: old, after: asset),
-        t.assetUpdated,
-      );
+      return;
     }
+    // Giá trị không đổi thì không có gì để hỏi.
+    final reason = value == old.value
+        ? ValueChangeReason.mistake
+        : await askValueChangeReason(context, from: old.value, to: value);
+    if (!mounted || reason == null) return;
+    await submit(
+      () => assetRepository.update(before: old, after: asset, reason: reason),
+      t.assetUpdated,
+    );
   }
 
   /// Số lượng vàng cần lưu cùng tài sản có giá trị [value].

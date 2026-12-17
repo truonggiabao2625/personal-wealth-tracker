@@ -319,9 +319,7 @@ class _ConverterCardState extends State<_ConverterCard> {
       (r) => r.code == _code,
       orElse: () => widget.rates.first,
     );
-    final amount = double.tryParse(
-      _amount.text.replaceAll('.', '').replaceAll(',', '.'),
-    );
+    final amount = parseCurrencyAmount(_amount.text);
     final vnd = amount == null ? null : rate.toVnd(amount);
 
     return Card(
@@ -342,7 +340,7 @@ class _ConverterCardState extends State<_ConverterCard> {
                       decimal: true,
                     ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9,]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
                     onChanged: (_) => setState(() {}),
                   ),
@@ -352,6 +350,7 @@ class _ConverterCardState extends State<_ConverterCard> {
                   width: 120,
                   child: DropdownButtonFormField<String>(
                     initialValue: rate.code,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: t.currency),
                     items: [
                       for (final r in widget.rates)

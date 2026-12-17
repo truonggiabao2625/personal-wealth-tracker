@@ -8,6 +8,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/name_amount_row.dart';
 import '../../assets/widgets/asset_type_style.dart';
 
 /// Phân bổ tài sản theo loại: biểu đồ vòng bên trái, chú thích bên phải. Bấm một loại để
@@ -56,13 +57,12 @@ class _AllocationCardState extends State<AllocationCard> {
     final legend = Column(
       children: [for (final part in parts) _buildLegendRow(part)],
     );
-    // Người dùng để chữ to thì chú thích cần cả chiều ngang thẻ.
-    final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
 
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-        child: bigText
+        // Chữ to thì chú thích cần cả chiều ngang thẻ.
+        child: isBigText(context)
             ? Column(children: [chart, const SizedBox(height: 12), legend])
             : Row(
                 children: [
@@ -161,12 +161,25 @@ class _AllocationCardState extends State<AllocationCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    type.label,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: isSelected ? FontWeight.w700 : null,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          type.label,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: isSelected ? FontWeight.w700 : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _percentOf(part.value),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ],
                   ),
+                  // Số tiền có dòng riêng nên số dài không bị ngắt đôi.
                   Text(
                     formatVnd(part.value),
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -176,8 +189,6 @@ class _AllocationCardState extends State<AllocationCard> {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Text(_percentOf(part.value), style: theme.textTheme.titleSmall),
           ],
         ),
       ),

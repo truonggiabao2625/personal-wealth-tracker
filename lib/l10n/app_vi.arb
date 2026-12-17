@@ -379,8 +379,7 @@
   "transactionDeleted": "Đã xóa giao dịch",
   "deleteTransaction": "Xóa giao dịch",
   "saveTransaction": "Lưu giao dịch",
-  "loadingAssets": "Đang tải tài sản...",
-  "noAssetsAddFirst": "Chưa có tài sản, hãy thêm tài sản trước",
+  "noAssetsAddFirst": "Hãy thêm một tài sản trước, rồi nạp hoặc rút tiền.",
   "chooseAsset": "Chọn tài sản",
   "pleaseChooseAsset": "Vui lòng chọn tài sản",
   "transactionDate": "Ngày giao dịch",
@@ -394,6 +393,38 @@
   "edit": "Sửa",
   "editOrDeleteTransaction": "Sửa hoặc xóa giao dịch",
   "autoTxExplain": "Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.",
+  "valueChangeTitle": "Vì sao giá trị thay đổi?",
+  "valueChangeRange": "Từ {from} thành {to}",
+  "@valueChangeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonPriceUp": "Giá lên",
+  "reasonPriceDown": "Giá xuống",
+  "reasonPriceHint": "Tính vào lãi/lỗ. Vd. giá vàng, cổ phiếu, lãi tiết kiệm",
+  "reasonMoneyIn": "Vừa nạp thêm",
+  "reasonMoneyOut": "Đã rút hoặc tiêu bớt",
+  "reasonMoneyHint": "Tính là tiền vào/ra, không phải lãi/lỗ",
+  "reasonMistake": "Nhập sai, sửa lại",
+  "reasonMistakeHint": "Chỉ sửa số, không tính lãi/lỗ",
+  "notProfitAction": "Không tính là lãi/lỗ",
+  "notProfitTitle": "Không tính là lãi/lỗ?",
+  "notProfitMessage": "Chọn khi {amount} này chỉ là do sửa số nhập sai. Giá trị tài sản giữ nguyên, dòng này sẽ bị xóa khỏi lịch sử.",
+  "@notProfitMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notProfitConfirm": "Bỏ khỏi lãi/lỗ",
+  "notProfitDone": "Đã bỏ khỏi lãi/lỗ",
   "goalUpdated": "Đã cập nhật mục tiêu",
   "goalAdded": "Đã thêm mục tiêu",
   "editGoal": "Sửa mục tiêu",
@@ -737,6 +768,22 @@
         "type": "int"
       },
       "year": {
+        "type": "int"
+      }
+    }
+  },
+  "monthShort": "T{month}",
+  "@monthShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plusMillions": "+{count} tr",
+  "@plusMillions": {
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

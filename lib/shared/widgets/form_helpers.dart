@@ -281,13 +281,12 @@ class QuickAmountChips extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback? onChanged;
 
-  static const _presets = <(String label, int amount)>[
-    ('+500K', 500000),
-    ('+1 tr', 1000000),
-    ('+5 tr', 5000000),
-    ('+10 tr', 10000000),
-    ('+50 tr', 50000000),
-  ];
+  static const _presets = [500000, 1000000, 5000000, 10000000, 50000000];
+
+  /// 500000 -> "+500K", 5000000 -> "+5 tr" (tiếng Anh là "+5M").
+  String _label(int amount) => amount < 1000000
+      ? '+${amount ~/ 1000}K'
+      : t.plusMillions(amount ~/ 1000000);
 
   void _addAmount(int delta) {
     HapticFeedback.selectionClick();
@@ -307,14 +306,13 @@ class QuickAmountChips extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
+        spacing: 8,
         children: [
-          for (var i = 0; i < _presets.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
+          for (final amount in _presets)
             ActionChip(
-              label: Text(_presets[i].$1),
-              onPressed: () => _addAmount(_presets[i].$2),
+              label: Text(_label(amount)),
+              onPressed: () => _addAmount(amount),
             ),
-          ],
         ],
       ),
     );

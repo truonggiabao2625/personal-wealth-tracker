@@ -52,7 +52,7 @@ class MonthlyCard extends StatelessWidget {
                       bars: [
                         for (final s in summaries)
                           MonthBar(
-                            label: 'T${s.month.month}',
+                            label: t.monthShort('${s.month.month}'),
                             inflow: s.inflow,
                             outflow: s.outflow,
                           ),

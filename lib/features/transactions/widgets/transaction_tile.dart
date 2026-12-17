@@ -10,6 +10,7 @@ import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/form_helpers.dart';
+import '../../../shared/widgets/name_amount_row.dart';
 import '../../../l10n/l10n.dart';
 
 /// Màu, icon và dấu của một giao dịch: nạp xanh, rút đỏ, điều chỉnh giá
@@ -73,12 +74,18 @@ class TransactionTile extends StatelessWidget {
         ),
         child: Icon(style.icon, color: color, size: 20),
       ),
-      title: Text(item.assetName, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Text(
-        style.amountText,
-        style: theme.textTheme.titleSmall?.copyWith(color: color),
+      title: NameAmountRow(
+        name: Text(
+          item.assetName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        amount: Text(
+          style.amountText,
+          style: theme.textTheme.titleSmall?.copyWith(color: color),
+        ),
       ),
+      subtitle: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }
@@ -134,14 +141,11 @@ class SwipeableTransactionTile extends StatelessWidget {
       '${item.type.label} ${formatVnd(item.amount)}',
     );
     if (!ok || !context.mounted) return;
-    try {
-      final synced = await transactionRepository.delete(item);
-      if (context.mounted) {
-        showSaved(context, t.transactionDeleted, synced: synced);
-      }
-    } on DataFailure catch (e) {
-      if (context.mounted) showError(context, e.message);
-    }
+    await _deleteAndNotify(
+      context,
+      () => transactionRepository.delete(item),
+      t.transactionDeleted,
+    );
   }
 
   @override
@@ -206,6 +210,46 @@ class SwipeableTransactionTile extends StatelessWidget {
         child: tile,
       ),
     );
+  }
+}
+
+/// Bỏ một lần "Điều chỉnh giá" khỏi lãi/lỗ, dùng khi đó chỉ là sửa số nhập
+/// sai. Hỏi lại trước vì dòng này sẽ mất khỏi lịch sử.
+Future<void> _removeFromProfit(
+  BuildContext context,
+  AssetTransaction item,
+) async {
+  final ok = await confirmDialog(
+    context,
+    icon: Icons.money_off_rounded,
+    title: t.notProfitTitle,
+    message: t.notProfitMessage(formatSignedVnd(item.signedAmount)),
+    confirmLabel: t.notProfitConfirm,
+  );
+  if (!ok || !context.mounted) return;
+  await _deleteAndNotify(
+    context,
+    () => transactionRepository.deleteAdjustment(item),
+    t.notProfitDone,
+  );
+}
+
+/// Chạy lệnh xóa [write] rồi báo [message], hoặc báo lỗi.
+/// Vừa xóa là dòng giao dịch biến mất khỏi danh sách cùng với context của nó,
+/// nên thông báo dùng context của Navigator (luôn còn).
+Future<void> _deleteAndNotify(
+  BuildContext context,
+  Future<bool> Function() write,
+  String message,
+) async {
+  final navigator = Navigator.of(context);
+  try {
+    final synced = await write();
+    if (navigator.mounted) {
+      showSaved(navigator.context, message, synced: synced);
+    }
+  } on DataFailure catch (e) {
+    if (navigator.mounted) showError(navigator.context, e.message);
   }
 }
 
@@ -295,13 +339,23 @@ void showTransactionDetailSheet(BuildContext context, AssetTransaction item) {
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(t.editOrDeleteTransaction),
               )
-            else
+            else ...[
               Text(
                 t.autoTxExplain,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
               ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  _removeFromProfit(outerContext, item);
+                },
+                icon: const Icon(Icons.money_off_rounded),
+                label: Text(t.notProfitAction),
+              ),
+            ],
           ],
         ),
       ),

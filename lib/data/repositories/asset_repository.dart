@@ -28,9 +28,14 @@ class AssetRepository {
     return commitAndRecordNetWorth(batch);
   }
 
-  /// Lưu tài sản đã sửa. Nếu giá trị đổi, ghi thêm một giao dịch
-  /// "Điều chỉnh giá" để lịch sử khớp với giá trị mới.
-  Future<bool> update({required Asset before, required Asset after}) {
+  /// Lưu tài sản đã sửa. Nếu giá trị đổi thì ghi thêm một giao dịch tùy theo
+  /// [reason]: giá lên/xuống, nạp/rút, hoặc không ghi gì nếu chỉ sửa số nhập
+  /// sai. Đổi tên thì các giao dịch cũ cũng đổi tên theo.
+  Future<bool> update({
+    required Asset before,
+    required Asset after,
+    ValueChangeReason reason = ValueChangeReason.price,
+  }) async {
     final now = DateTime.now();
     final batch = FirebaseFirestore.instance.batch();
     batch.update(
@@ -38,20 +43,20 @@ class AssetRepository {
       after.copyWith(updatedAt: now).toMap(),
     );
 
-    final change = after.value - before.value;
-    if (change != 0) {
-      final adjust = AssetTransaction(
-        id: '',
-        assetId: before.id,
-        assetName: after.name,
-        type: TransactionType.adjust,
-        amount: change,
-        date: now,
-        // Để trống: màn hình tự hiện "Cập nhật giá trị" theo ngôn ngữ đang
-        // dùng (xem `displayNote`).
-        note: '',
-      );
-      batch.set(_transactions.doc(), adjust.toMap());
+    if (after.name != before.name) {
+      for (final doc in await _documentsOf(_transactions, before.id)) {
+        batch.update(doc.reference, {'assetName': after.name});
+      }
+    }
+
+    final transaction = transactionForChange(
+      before: before,
+      after: after,
+      reason: reason,
+      now: now,
+    );
+    if (transaction != null) {
+      batch.set(_transactions.doc(), transaction.toMap());
     }
 
     return commitAndRecordNetWorth(batch);
@@ -60,22 +65,16 @@ class AssetRepository {
   /// Xóa tài sản và toàn bộ giao dịch của nó. Mục tiêu đang liên kết được
   /// gỡ liên kết và giữ số đã tích lũy ở giá trị cuối của tài sản.
   Future<bool> delete(Asset asset) async {
-    final QuerySnapshot<Map<String, dynamic>> related;
-    final QuerySnapshot<Map<String, dynamic>> linkedGoals;
-    try {
-      [related, linkedGoals] = await Future.wait([
-        getOrCached(_transactions.where('assetId', isEqualTo: asset.id)),
-        getOrCached(_goals.where('assetId', isEqualTo: asset.id)),
-      ]);
-    } on FirebaseException catch (e) {
-      throw DataFailure(messageForFirestoreError(e.code));
-    }
+    final [transactions, linkedGoals] = await Future.wait([
+      _documentsOf(_transactions, asset.id),
+      _documentsOf(_goals, asset.id),
+    ]);
 
     final batch = FirebaseFirestore.instance.batch();
-    for (final doc in related.docs) {
+    for (final doc in transactions) {
       batch.delete(doc.reference);
     }
-    for (final doc in linkedGoals.docs) {
+    for (final doc in linkedGoals) {
       batch.update(doc.reference, {
         'saved': savedFromAsset(asset),
         'assetId': null,
@@ -84,6 +83,22 @@ class AssetRepository {
     batch.delete(_assets.doc(asset.id));
 
     return commitAndRecordNetWorth(batch);
+  }
+
+  /// Các document trong [collection] (giao dịch hoặc mục tiêu) thuộc về tài
+  /// sản [assetId], đọc một lần.
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _documentsOf(
+    CollectionReference<Map<String, dynamic>> collection,
+    String assetId,
+  ) async {
+    try {
+      final found = await getOrCached(
+        collection.where('assetId', isEqualTo: assetId),
+      );
+      return found.docs;
+    } on FirebaseException catch (e) {
+      throw DataFailure(messageForFirestoreError(e.code));
+    }
   }
 }
 

@@ -1,4 +1,5 @@
 import '../../core/utils/search_text.dart';
+import 'asset.dart';
 import 'model_utils.dart';
 import '../../l10n/l10n.dart';
 
@@ -11,7 +12,7 @@ enum TransactionType {
   withdraw,
 
   /// Giá trị đổi do thị trường (vàng, cổ phiếu lên/xuống, lãi tiết kiệm),
-  /// không phải tiền vào/ra. Tạo tự động khi sửa giá trị tài sản.
+  /// không phải tiền vào/ra. Đây là phần tính vào lãi/lỗ.
   adjust;
 
   String get label => switch (this) {
@@ -38,7 +39,8 @@ class AssetTransaction {
   final String id;
   final String assetId;
 
-  /// Tên tài sản lúc giao dịch, để hiển thị mà không phải đọc lại tài sản.
+  /// Tên tài sản, chép sẵn để hiển thị mà không phải đọc lại tài sản.
+  /// Đổi tên tài sản thì tên này cũng được đổi theo.
   final String assetName;
   final TransactionType type;
 
@@ -80,6 +82,47 @@ class AssetTransaction {
       'note': note,
     };
   }
+}
+
+/// Vì sao giá trị tài sản đổi khi sửa trong form. App hỏi người dùng, vì chỉ
+/// nhìn số thì không biết là giá lên, nạp thêm hay chỉ sửa số nhập sai.
+enum ValueChangeReason {
+  /// Giá lên/xuống: tính vào lãi/lỗ.
+  price,
+
+  /// Đã nạp thêm hoặc rút bớt: tính là tiền vào/ra.
+  money,
+
+  /// Nhập sai nên sửa lại: không ghi gì vào lịch sử.
+  mistake,
+}
+
+/// Giao dịch cần ghi khi sửa tài sản từ [before] sang [after] vì [reason].
+/// Trả về null khi không cần ghi: giá trị không đổi, hoặc chỉ sửa số nhập sai.
+AssetTransaction? transactionForChange({
+  required Asset before,
+  required Asset after,
+  required ValueChangeReason reason,
+  required DateTime now,
+}) {
+  final change = after.value - before.value;
+  if (change == 0 || reason == ValueChangeReason.mistake) return null;
+
+  final TransactionType type;
+  if (reason == ValueChangeReason.price) {
+    type = TransactionType.adjust;
+  } else {
+    type = change > 0 ? TransactionType.deposit : TransactionType.withdraw;
+  }
+  return AssetTransaction(
+    id: '',
+    assetId: before.id,
+    assetName: after.name,
+    type: type,
+    // Điều chỉnh giá giữ dấu; nạp/rút luôn ghi số dương.
+    amount: type == TransactionType.adjust ? change : change.abs(),
+    date: now,
+  );
 }
 
 /// Ghi chú tự tạo khi sửa giá trị tài sản ở các bản cũ (lưu sẵn chữ

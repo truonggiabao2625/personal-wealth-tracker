@@ -302,18 +302,24 @@ class _MonthFlow extends StatelessWidget {
                 Icon(trendIcon(net), size: 18, color: appColors.forAmount(net)),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    label(t.netThisMonth, t.netFlow),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  formatSignedVnd(net),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: appColors.forAmount(net),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        label(t.netThisMonth, t.netFlow),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        formatSignedVnd(net),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: appColors.forAmount(net),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

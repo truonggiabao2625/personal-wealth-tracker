@@ -159,6 +159,14 @@ class ExchangeRate {
   }
 }
 
+/// Đọc số ngoại tệ người dùng gõ; nhận cả "1.5" lẫn "1,5".
+/// Ngoại tệ chỉ có tối đa 2 số lẻ, nên dấu đứng trước đúng 3 chữ số là dấu
+/// ngăn hàng nghìn ("1.000" là một nghìn), còn lại là dấu thập phân.
+double? parseCurrencyAmount(String text) {
+  final withoutGroups = text.replaceAll(RegExp(r'[.,](?=\d{3}(\D|$))'), '');
+  return double.tryParse(withoutGroups.replaceAll(',', '.'));
+}
+
 /// Bảng tỷ giá tại một thời điểm.
 class RateBoard {
   const RateBoard({required this.items, this.updatedAt});

@@ -64,6 +64,26 @@ void main() {
     });
   });
 
+  test('đọc số ngoại tệ: dấu chấm và dấu phẩy đều dùng được', () {
+    const cases = {
+      '100': 100.0,
+      '1.5': 1.5,
+      '1,5': 1.5,
+      '1.50': 1.5,
+      '1.000': 1000.0,
+      '1,000': 1000.0,
+      '1.234,56': 1234.56,
+      '1,234.56': 1234.56,
+      '1.000.000': 1000000.0,
+      // Đang gõ dở vẫn tính được.
+      '12.': 12.0,
+      '': null,
+    };
+    cases.forEach((text, value) {
+      expect(parseCurrencyAmount(text), value, reason: '"$text"');
+    });
+  });
+
   group('MonthlyReminder', () {
     test('lần nhắc kế tiếp', () {
       const r = MonthlyReminder(day: 5, hour: 20);

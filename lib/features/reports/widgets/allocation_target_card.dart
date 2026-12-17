@@ -89,15 +89,22 @@ class AllocationTargetCard extends StatelessWidget {
                     Icon(d.type.icon, size: 18, color: d.type.color(context)),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        d.type.label,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                    ),
-                    Text(
-                      t.currentVsTarget(fmt(d.currentPercent), d.targetPercent),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        children: [
+                          Text(d.type.label, style: theme.textTheme.titleSmall),
+                          Text(
+                            t.currentVsTarget(
+                              fmt(d.currentPercent),
+                              d.targetPercent,
+                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

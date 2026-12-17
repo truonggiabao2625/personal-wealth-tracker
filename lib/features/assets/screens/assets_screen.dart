@@ -12,6 +12,7 @@ import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/live_data_mixin.dart';
+import '../../../shared/widgets/name_amount_row.dart';
 import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/search_field.dart';
 import '../widgets/asset_type_style.dart';
@@ -263,7 +264,6 @@ class _AssetsScreenState extends State<AssetsScreen> with LiveDataMixin {
                     child: Text(
                       t.percentOfPortfolio('$percent'),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: filter.color(context),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -358,22 +358,17 @@ class _AssetCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                asset.name,
-                                style: theme.textTheme.titleSmall,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              formatVnd(asset.value),
-                              style: theme.textTheme.titleSmall,
-                            ),
-                          ],
+                        NameAmountRow(
+                          name: Text(
+                            asset.name,
+                            style: theme.textTheme.titleSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          amount: Text(
+                            formatVnd(asset.value),
+                            style: theme.textTheme.titleSmall,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         // Wrap: không đủ chỗ thì lãi/lỗ tự xuống dòng.

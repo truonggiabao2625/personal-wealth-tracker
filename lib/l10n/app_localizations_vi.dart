@@ -834,10 +834,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get saveTransaction => 'Lưu giao dịch';
 
   @override
-  String get loadingAssets => 'Đang tải tài sản...';
-
-  @override
-  String get noAssetsAddFirst => 'Chưa có tài sản, hãy thêm tài sản trước';
+  String get noAssetsAddFirst =>
+      'Hãy thêm một tài sản trước, rồi nạp hoặc rút tiền.';
 
   @override
   String get chooseAsset => 'Chọn tài sản';
@@ -878,6 +876,56 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get autoTxExplain =>
       'Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.';
+
+  @override
+  String get valueChangeTitle => 'Vì sao giá trị thay đổi?';
+
+  @override
+  String valueChangeRange(String from, String to) {
+    return 'Từ $from thành $to';
+  }
+
+  @override
+  String get reasonPriceUp => 'Giá lên';
+
+  @override
+  String get reasonPriceDown => 'Giá xuống';
+
+  @override
+  String get reasonPriceHint =>
+      'Tính vào lãi/lỗ. Vd. giá vàng, cổ phiếu, lãi tiết kiệm';
+
+  @override
+  String get reasonMoneyIn => 'Vừa nạp thêm';
+
+  @override
+  String get reasonMoneyOut => 'Đã rút hoặc tiêu bớt';
+
+  @override
+  String get reasonMoneyHint => 'Tính là tiền vào/ra, không phải lãi/lỗ';
+
+  @override
+  String get reasonMistake => 'Nhập sai, sửa lại';
+
+  @override
+  String get reasonMistakeHint => 'Chỉ sửa số, không tính lãi/lỗ';
+
+  @override
+  String get notProfitAction => 'Không tính là lãi/lỗ';
+
+  @override
+  String get notProfitTitle => 'Không tính là lãi/lỗ?';
+
+  @override
+  String notProfitMessage(String amount) {
+    return 'Chọn khi $amount này chỉ là do sửa số nhập sai. Giá trị tài sản giữ nguyên, dòng này sẽ bị xóa khỏi lịch sử.';
+  }
+
+  @override
+  String get notProfitConfirm => 'Bỏ khỏi lãi/lỗ';
+
+  @override
+  String get notProfitDone => 'Đã bỏ khỏi lãi/lỗ';
 
   @override
   String get goalUpdated => 'Đã cập nhật mục tiêu';
@@ -1266,6 +1314,16 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String monthYear(int month, int year) {
     return 'Tháng $month/$year';
+  }
+
+  @override
+  String monthShort(String month) {
+    return 'T$month';
+  }
+
+  @override
+  String plusMillions(int count) {
+    return '+$count tr';
   }
 
   @override

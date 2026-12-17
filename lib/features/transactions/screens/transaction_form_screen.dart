@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/formatters.dart';
@@ -8,6 +9,7 @@ import '../../../data/models/asset_transaction.dart';
 import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../shared/widgets/edit_form_mixin.dart';
+import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/form_helpers.dart';
 import '../../../shared/widgets/live_data_mixin.dart';
 import '../../../l10n/l10n.dart';
@@ -21,6 +23,7 @@ class TransactionFormScreen extends StatefulWidget {
     this.item,
     this.initialAssetId,
     this.initialType,
+    this.assets,
   });
 
   /// Giao dịch cần sửa; null là thêm mới.
@@ -30,6 +33,9 @@ class TransactionFormScreen extends StatefulWidget {
   /// (vd. bấm "Rút ra" trong màn chi tiết tài sản).
   final String? initialAssetId;
   final TransactionType? initialType;
+
+  /// Để test truyền dữ liệu giả; mặc định đọc từ Firestore.
+  final Stream<List<Asset>>? assets;
 
   @override
   State<TransactionFormScreen> createState() => _TransactionFormScreenState();
@@ -49,9 +55,8 @@ class _TransactionFormScreenState extends State<TransactionFormScreen>
   @override
   void listenToData() {
     listen(
-      assetRepository.watchAll(),
+      widget.assets ?? assetRepository.watchAll(),
       (data) => _assets = data,
-      onError: () => _assets = const [],
     );
   }
 
@@ -173,14 +178,41 @@ class _TransactionFormScreenState extends State<TransactionFormScreen>
     );
   }
 
+  /// Chưa có tài sản nào thì không có chỗ để nạp/rút: mời thêm tài sản
+  /// trước. Thêm xong quay lại, form tự hiện ra.
+  Widget _buildNoAssets() {
+    return Center(
+      child: SingleChildScrollView(
+        child: EmptyState(
+          icon: Icons.account_balance_wallet_outlined,
+          title: t.noAssetsYet,
+          message: t.noAssetsAddFirst,
+          actionLabel: t.addAsset,
+          onAction: () => context.push('/tai-san/them'),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final title = _isEdit ? t.editTransaction : t.addTransaction;
+    final assets = _assets;
+    if (loadFailed || assets == null || assets.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: loadFailed || assets == null
+            ? loadingOrError()
+            : _buildNoAssets(),
+      );
+    }
+
     return buildForm(
-      title: _isEdit ? t.editTransaction : t.addTransaction,
+      title: title,
       saveLabel: t.saveTransaction,
       onSave: _save,
       deleteLabel: _isEdit ? t.deleteTransaction : null,
-      onDelete: _assets == null ? null : _delete,
+      onDelete: _delete,
       children: [
         SegmentedButton<TransactionType>(
           segments: [
@@ -210,13 +242,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen>
             labelText: t.csvAsset,
             prefixIcon: Icon(Icons.account_balance_wallet_outlined),
           ),
-          hint: Text(
-            _assets == null
-                ? t.loadingAssets
-                : _assets!.isEmpty
-                ? t.noAssetsAddFirst
-                : t.chooseAsset,
-          ),
+          hint: Text(t.chooseAsset),
           // Dropdown bị khóa thì Flutter hiện disabledHint thay
           // cho mục đang chọn.
           disabledHint: Text(
@@ -227,7 +253,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen>
             overflow: TextOverflow.ellipsis,
           ),
           items: [
-            for (final asset in _assets ?? const <Asset>[])
+            for (final asset in assets)
               DropdownMenuItem(
                 value: asset.id,
                 child: Text(

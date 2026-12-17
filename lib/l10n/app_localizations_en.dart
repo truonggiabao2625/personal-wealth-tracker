@@ -846,10 +846,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveTransaction => 'Save transaction';
 
   @override
-  String get loadingAssets => 'Loading assets...';
-
-  @override
-  String get noAssetsAddFirst => 'No assets yet. Add an asset first';
+  String get noAssetsAddFirst =>
+      'Add an asset first, then deposit or withdraw money.';
 
   @override
   String get chooseAsset => 'Choose an asset';
@@ -890,6 +888,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoTxExplain =>
       'This transaction was created automatically when you changed the asset\'s value. To change it, edit the value under Assets.';
+
+  @override
+  String get valueChangeTitle => 'Why did the value change?';
+
+  @override
+  String valueChangeRange(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String get reasonPriceUp => 'Price went up';
+
+  @override
+  String get reasonPriceDown => 'Price went down';
+
+  @override
+  String get reasonPriceHint =>
+      'Counts as profit/loss, e.g. gold, stocks, savings interest';
+
+  @override
+  String get reasonMoneyIn => 'I added money';
+
+  @override
+  String get reasonMoneyOut => 'I withdrew or spent some';
+
+  @override
+  String get reasonMoneyHint => 'Counts as money in/out, not profit/loss';
+
+  @override
+  String get reasonMistake => 'Fixing a wrong number';
+
+  @override
+  String get reasonMistakeHint => 'Only corrects the value, no profit/loss';
+
+  @override
+  String get notProfitAction => 'Don\'t count as profit/loss';
+
+  @override
+  String get notProfitTitle => 'Don\'t count as profit/loss?';
+
+  @override
+  String notProfitMessage(String amount) {
+    return 'Choose this if $amount only came from fixing a wrong number. The asset keeps its value and this entry is removed from the history.';
+  }
+
+  @override
+  String get notProfitConfirm => 'Remove from profit/loss';
+
+  @override
+  String get notProfitDone => 'Removed from profit/loss';
 
   @override
   String get goalUpdated => 'Goal updated';
@@ -1320,6 +1368,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String monthYear(int month, int year) {
     return '$month/$year';
+  }
+
+  @override
+  String monthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      'other': 'Dec',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String plusMillions(int count) {
+    return '+${count}M';
   }
 
   @override

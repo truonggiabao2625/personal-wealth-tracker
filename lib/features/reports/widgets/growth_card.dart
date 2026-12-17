@@ -52,9 +52,15 @@ class _GrowthCardState extends State<GrowthCard> {
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: 7, label: Text(t.daysN(7))),
-                ButtonSegment(value: 30, label: Text(t.daysN(30))),
-                ButtonSegment(value: 90, label: Text(t.daysN(90))),
+                for (final days in const [7, 30, 90])
+                  ButtonSegment(
+                    value: days,
+                    // Chữ to thì thu nhỏ cho vừa nút, không bị cắt mất.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(t.daysN(days)),
+                    ),
+                  ),
               ],
               selected: {_days},
               onSelectionChanged: (value) {
@@ -63,9 +69,13 @@ class _GrowthCardState extends State<GrowthCard> {
               },
             ),
             const SizedBox(height: 16),
-            Text(
-              formatVnd(widget.currentTotal),
-              style: theme.textTheme.headlineSmall,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                formatVnd(widget.currentTotal),
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
             if (series.length >= 2) ...[
               const SizedBox(height: 2),

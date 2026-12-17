@@ -253,17 +253,22 @@ class _YearTable extends StatelessWidget {
       children: [
         for (final row in shown)
           ListTile(
-            title: Text(t.yearN(row.year)),
+            // Wrap: chữ to không đủ chỗ thì số tiền tự xuống dòng.
+            title: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              children: [
+                Text(t.yearN(row.year)),
+                Text(formatVnd(row.balance), style: theme.textTheme.titleSmall),
+              ],
+            ),
             subtitle: Text(
               t.principalAndInterest(
                 formatVnd(row.contributed),
                 formatVnd(row.interest),
               ),
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            ),
-            trailing: Text(
-              formatVnd(row.balance),
-              style: theme.textTheme.titleSmall,
             ),
           ),
       ],

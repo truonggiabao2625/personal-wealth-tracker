@@ -107,22 +107,32 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
             child: Row(
               children: [
                 Text(t.total, style: theme.textTheme.titleSmall),
-                const Spacer(),
-                Text(
-                  '$sum%',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: ok ? colors.onSurface : colors.onTertiaryContainer,
+                const SizedBox(width: 12),
+                // Wrap: chữ to thì phần "còn thiếu" xuống dòng dưới con số.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        '$sum%',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: ok
+                              ? colors.onSurface
+                              : colors.onTertiaryContainer,
+                        ),
+                      ),
+                      if (sum < 100)
+                        Text(
+                          t.percentMissing(100 - sum),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                if (!ok) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    sum < 100 ? t.percentMissing(100 - sum) : '',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

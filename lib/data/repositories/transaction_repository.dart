@@ -51,6 +51,11 @@ class TransactionRepository {
     return commitAndRecordNetWorth(batch);
   }
 
+  /// Xóa một lần "Điều chỉnh giá" vì thật ra chỉ là sửa số nhập sai.
+  /// Giá trị tài sản giữ nguyên, chỉ là không còn tính vào lãi/lỗ.
+  Future<bool> deleteAdjustment(AssetTransaction item) =>
+      runWrite(_transactions.doc(item.id).delete);
+
   /// Cộng [amount] (có thể âm) vào giá trị tài sản. Dùng `increment` để máy
   /// chủ tự cộng, không bị sai khi hai máy cùng sửa một lúc.
   void _changeAssetValue(WriteBatch batch, String assetId, int amount) {
