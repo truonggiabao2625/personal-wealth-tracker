@@ -25,7 +25,7 @@ class TransactionRepository {
   /// Thêm giao dịch nạp/rút và cộng/trừ vào giá trị tài sản.
   /// Hai thao tác ghi cùng một batch: hoặc cả hai thành công, hoặc không
   /// thao tác nào, nên giá trị tài sản luôn khớp với lịch sử.
-  Future<void> add(AssetTransaction item) async {
+  Future<bool> add(AssetTransaction item) async {
     final user = _user;
     final batch = FirebaseFirestore.instance.batch();
     batch.set(user.collection('transactions').doc(), item.toMap());
@@ -34,13 +34,14 @@ class TransactionRepository {
       'updatedAt': DateTime.now(),
     });
 
-    await runWrite(batch.commit);
+    final synced = await runWrite(batch.commit);
     netWorthRepository.recordToday().ignore();
+    return synced;
   }
 
   /// Sửa giao dịch đã có (cùng tài sản). Giá trị tài sản được bù phần
   /// chênh lệch giữa số tiền cũ và mới, trong cùng một batch.
-  Future<void> update({
+  Future<bool> update({
     required AssetTransaction before,
     required AssetTransaction after,
   }) async {
@@ -52,12 +53,13 @@ class TransactionRepository {
       'updatedAt': DateTime.now(),
     });
 
-    await runWrite(batch.commit);
+    final synced = await runWrite(batch.commit);
     netWorthRepository.recordToday().ignore();
+    return synced;
   }
 
   /// Xóa giao dịch và hoàn lại giá trị tài sản như trước khi có giao dịch.
-  Future<void> delete(AssetTransaction item) async {
+  Future<bool> delete(AssetTransaction item) async {
     final user = _user;
     final batch = FirebaseFirestore.instance.batch();
     batch.delete(user.collection('transactions').doc(item.id));
@@ -66,8 +68,9 @@ class TransactionRepository {
       'updatedAt': DateTime.now(),
     });
 
-    await runWrite(batch.commit);
+    final synced = await runWrite(batch.commit);
     netWorthRepository.recordToday().ignore();
+    return synced;
   }
 }
 

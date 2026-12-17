@@ -43,6 +43,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   void initState() {
     super.initState();
+    _subscribe();
+  }
+
+  void _retry() {
+    setState(() => _hasError = false);
+    _subscribe();
+  }
+
+  void _subscribe() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    _subscriptions.clear();
     void onError(Object _) {
       if (mounted) setState(() => _hasError = true);
     }
@@ -84,7 +97,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     Widget body;
     if (_hasError) {
-      body = const LoadErrorView();
+      body = LoadErrorView(onRetry: _retry);
     } else if (assets == null ||
         transactions == null ||
         history == null ||

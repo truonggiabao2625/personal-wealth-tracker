@@ -29,17 +29,33 @@ DocumentReference<Map<String, dynamic>> currentUserDoc() {
 /// Khi mất mạng, Firestore vẫn lưu thay đổi trên máy (danh sách cập nhật
 /// ngay) và tự gửi lên khi có mạng lại, nhưng lệnh ghi sẽ chờ mãi.
 /// Vì vậy sau [timeout] coi như đã lưu xong để màn hình không bị treo.
-Future<void> runWrite(
+///
+/// Trả về true nếu máy chủ đã nhận, false nếu mới lưu trên máy và còn chờ
+/// đồng bộ (truyền vào `showSaved` để báo cho người dùng biết).
+Future<bool> runWrite(
   Future<void> Function() write, {
-  Duration timeout = const Duration(seconds: 8),
+  Duration timeout = const Duration(seconds: 3),
 }) async {
   try {
     await write().timeout(timeout);
+    return true;
   } on TimeoutException {
     // Đã nằm trong hàng chờ trên máy, sẽ tự đồng bộ khi có mạng.
+    return false;
   } on FirebaseException catch (e) {
     throw DataFailure(messageForFirestoreError(e.code));
   }
+}
+
+/// Đọc một lần; mạng chậm hoặc mất thì dùng dữ liệu đang có trên máy
+/// thay vì chờ lâu.
+Future<QuerySnapshot<Map<String, dynamic>>> getOrCached(
+  Query<Map<String, dynamic>> query,
+) {
+  return query.get().timeout(
+    const Duration(seconds: 3),
+    onTimeout: () => query.get(const GetOptions(source: Source.cache)),
+  );
 }
 
 /// Câu báo lỗi tiếng Việt cho mã lỗi Firestore.

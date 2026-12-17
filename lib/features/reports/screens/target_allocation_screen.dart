@@ -45,11 +45,12 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
     }
     setState(() => _saving = true);
     try {
-      await preferencesRepository.setTargetAllocation(_targets);
+      final synced = await preferencesRepository.setTargetAllocation(_targets);
       if (!mounted) return;
       showSaved(
         context,
         sum == 0 ? t.allocationCleared : t.allocationSaved,
+        synced: synced,
       );
       context.pop();
     } on DataFailure catch (e) {

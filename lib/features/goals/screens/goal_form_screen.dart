@@ -42,8 +42,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
 
   /// Tài sản liên kết; null là tự nhập số đã tích lũy.
   String? _assetId;
-  List<Asset> _assets = const [];
-  bool _assetsLoaded = false;
+
+  /// null nghĩa là chưa tải được danh sách tài sản.
+  List<Asset>? _assets;
   late final StreamSubscription<List<Asset>> _assetsSub;
   bool _dirty = false;
   bool _allowPop = false;
@@ -65,17 +66,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     _deadline = goal?.deadline;
     _assetId = goal?.assetId;
     _assetsSub = (widget.assets ?? assetRepository.watchAll()).listen(
-      (assets) => setState(() {
-        _assets = assets;
-        _assetsLoaded = true;
-      }),
-      onError: (_) => setState(() => _assetsLoaded = true),
+      (assets) => setState(() => _assets = assets),
+      onError: (_) {},
     );
   }
 
   /// Tài sản đang liên kết, null nếu không liên kết hoặc tài sản đã bị xóa.
   Asset? get _linkedAsset {
-    for (final asset in _assets) {
+    for (final asset in _assets ?? const <Asset>[]) {
       if (asset.id == _assetId) return asset;
     }
     return null;
@@ -84,7 +82,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   /// Số đã tích lũy: theo tài sản liên kết, hoặc số nhập tay.
   int get _savedValue {
     final linked = _linkedAsset;
-    if (linked != null) return linked.value < 0 ? 0 : linked.value;
+    if (linked != null) return savedFromAsset(linked);
     return parseVnd(_savedController.text) ?? 0;
   }
 
@@ -125,17 +123,19 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       target: parseVnd(_targetController.text) ?? 0,
       saved: _savedValue,
       deadline: _deadline,
-      assetId: _linkedAsset == null ? null : _assetId,
+      assetId: goalLinkToSave(_assetId, _assets),
     );
     try {
-      if (_isEdit) {
-        await goalRepository.update(goal);
-      } else {
-        await goalRepository.add(goal);
-      }
+      final synced = _isEdit
+          ? await goalRepository.update(goal)
+          : await goalRepository.add(goal);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, _isEdit ? t.goalUpdated : t.goalAdded);
+      showSaved(
+        context,
+        _isEdit ? t.goalUpdated : t.goalAdded,
+        synced: synced,
+      );
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -150,10 +150,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     if (!mounted || !ok) return;
     setState(() => _saving = true);
     try {
-      await goalRepository.delete(goal);
+      final synced = await goalRepository.delete(goal);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, t.goalDeleted);
+      showSaved(context, t.goalDeleted, synced: synced);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -229,6 +229,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
         bottomNavigationBar: BottomSaveBar(
           label: _isEdit ? t.saveChanges : t.addGoal,
           onSave: _save,
+          loading: _saving,
         ),
         body: Form(
           key: _formKey,
@@ -273,9 +274,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                     const SizedBox(height: 16),
                     // Chờ tải xong danh sách tài sản để ô chọn hiện đúng
                     // tài sản đã liên kết.
-                    if (_assetsLoaded)
+                    if (_assets case final assets?)
                       _AssetLinkField(
-                        assets: _assets,
+                        assets: assets,
                         value: _linkedAsset == null ? null : _assetId,
                         onChanged: (id) => setState(() {
                           _assetId = id;
@@ -292,7 +293,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
                           helperMaxLines: 2,
                         ),
                         child: Text(
-                          formatVnd(linked.value < 0 ? 0 : linked.value),
+                          formatVnd(savedFromAsset(linked)),
                           style: theme.textTheme.bodyLarge,
                         ),
                       )

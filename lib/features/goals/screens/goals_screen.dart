@@ -27,16 +27,19 @@ class GoalsScreen extends StatefulWidget {
 }
 
 class _GoalsScreenState extends State<GoalsScreen> {
-  final Stream<List<Goal>> _goalsStream = goalRepository.watchAll();
-
   /// Tài sản để tính tiến độ mục tiêu có liên kết; chưa tải xong thì
   /// mục tiêu tạm hiện số đã lưu.
   List<Asset> _assets = const [];
-  late final StreamSubscription<List<Asset>> _assetsSub;
+  StreamSubscription<List<Asset>>? _assetsSub;
 
   @override
   void initState() {
     super.initState();
+    _listenAssets();
+  }
+
+  void _listenAssets() {
+    _assetsSub?.cancel();
     _assetsSub = assetRepository.watchAll().listen(
           (v) => setState(() => _assets = v),
           onError: (_) {},
@@ -45,7 +48,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
   @override
   void dispose() {
-    _assetsSub.cancel();
+    _assetsSub?.cancel();
     super.dispose();
   }
 
@@ -58,7 +61,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamView<List<Goal>>(
-      stream: _goalsStream,
+      create: goalRepository.watchAll,
+      onRetry: _listenAssets,
       title: t.navGoals,
       builder: _buildLoaded,
     );

@@ -77,8 +77,9 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
     final note = _noteController.text.trim();
     try {
       final old = widget.asset;
+      final bool synced;
       if (old == null) {
-        await assetRepository.add(
+        synced = await assetRepository.add(
           Asset(
             id: '',
             name: name,
@@ -89,14 +90,18 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
           ),
         );
       } else {
-        await assetRepository.update(
+        synced = await assetRepository.update(
           before: old,
           after: old.copyWith(name: name, type: _type, value: value, note: note),
         );
       }
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, _isEdit ? t.assetUpdated : t.assetAdded);
+      showSaved(
+        context,
+        _isEdit ? t.assetUpdated : t.assetAdded,
+        synced: synced,
+      );
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;
@@ -111,10 +116,10 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
     if (!mounted || !ok) return;
     setState(() => _saving = true);
     try {
-      await assetRepository.delete(asset);
+      final synced = await assetRepository.delete(asset);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, t.assetDeleted);
+      showSaved(context, t.assetDeleted, synced: synced);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;

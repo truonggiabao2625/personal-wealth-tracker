@@ -45,16 +45,20 @@ class _AssetsScreenState extends State<AssetsScreen> {
   bool _searching = false;
   String _query = '';
   final _searchController = TextEditingController();
-  final Stream<List<Asset>> _assetsStream = assetRepository.watchAll();
 
   /// Giao dịch để tính lãi/lỗ từng tài sản; chưa tải xong thì để trống
   /// (thẻ tài sản chỉ ẩn dòng lãi/lỗ, không chặn cả màn hình).
   List<AssetTransaction> _transactions = const [];
-  late final StreamSubscription<List<AssetTransaction>> _transactionsSub;
+  StreamSubscription<List<AssetTransaction>>? _transactionsSub;
 
   @override
   void initState() {
     super.initState();
+    _listenTransactions();
+  }
+
+  void _listenTransactions() {
+    _transactionsSub?.cancel();
     _transactionsSub = transactionRepository.watchAll().listen(
           (v) => setState(() => _transactions = v),
           onError: (_) {},
@@ -63,7 +67,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
 
   @override
   void dispose() {
-    _transactionsSub.cancel();
+    _transactionsSub?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -103,7 +107,8 @@ class _AssetsScreenState extends State<AssetsScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamView<List<Asset>>(
-      stream: _assetsStream,
+      create: assetRepository.watchAll,
+      onRetry: _listenTransactions,
       title: t.navAssets,
       builder: _buildLoaded,
     );

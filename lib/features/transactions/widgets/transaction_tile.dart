@@ -143,8 +143,10 @@ class SwipeableTransactionTile extends StatelessWidget {
     );
     if (!ok || !context.mounted) return;
     try {
-      await transactionRepository.delete(item);
-      if (context.mounted) showSaved(context, t.transactionDeleted);
+      final synced = await transactionRepository.delete(item);
+      if (context.mounted) {
+        showSaved(context, t.transactionDeleted, synced: synced);
+      }
     } on DataFailure catch (e) {
       if (context.mounted) showError(context, e.message);
     }

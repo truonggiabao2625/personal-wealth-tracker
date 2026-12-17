@@ -54,6 +54,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _subscribe();
+  }
+
+  void _retry() {
+    setState(() => _hasError = false);
+    _subscribe();
+  }
+
+  void _subscribe() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    _subscriptions.clear();
     void onError(Object _) {
       if (mounted) setState(() => _hasError = true);
     }
@@ -166,7 +179,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_hasError) return const Scaffold(body: LoadErrorView());
+    if (_hasError) return Scaffold(body: LoadErrorView(onRetry: _retry));
     final assets = _assets;
     final transactions = _transactions;
     final allGoals = _goals;

@@ -157,10 +157,11 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     setState(() => _saving = true);
     try {
       final before = widget.item;
+      final bool synced;
       if (before == null) {
-        await transactionRepository.add(_draft(asset));
+        synced = await transactionRepository.add(_draft(asset));
       } else {
-        await transactionRepository.update(
+        synced = await transactionRepository.update(
           before: before,
           after: _draft(asset),
         );
@@ -170,6 +171,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
       showSaved(
         context,
         _isEdit ? t.transactionUpdated : t.transactionAdded,
+        synced: synced,
       );
       context.pop();
     } on DataFailure catch (e) {
@@ -197,10 +199,10 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
     if (!mounted || !ok) return;
     setState(() => _saving = true);
     try {
-      await transactionRepository.delete(item);
+      final synced = await transactionRepository.delete(item);
       if (!mounted) return;
       _allowPop = true;
-      showSaved(context, t.transactionDeleted);
+      showSaved(context, t.transactionDeleted, synced: synced);
       context.pop();
     } on DataFailure catch (e) {
       if (!mounted) return;

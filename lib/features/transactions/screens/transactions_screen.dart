@@ -23,8 +23,6 @@ class TransactionsScreen extends StatefulWidget {
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
   TransactionType? _filter;
-  final Stream<List<AssetTransaction>> _stream =
-      transactionRepository.watchAll();
 
   Future<void> _onRefresh() async {
     HapticFeedback.lightImpact();
@@ -35,7 +33,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   @override
   Widget build(BuildContext context) {
     return StreamView<List<AssetTransaction>>(
-      stream: _stream,
+      create: transactionRepository.watchAll,
       title: t.transactionHistory,
       builder: _buildLoaded,
     );

@@ -17,12 +17,12 @@ class GoalRepository {
         );
   }
 
-  Future<void> add(Goal goal) => runWrite(() => _goals.add(goal.toMap()));
+  Future<bool> add(Goal goal) => runWrite(() => _goals.add(goal.toMap()));
 
-  Future<void> update(Goal goal) =>
+  Future<bool> update(Goal goal) =>
       runWrite(() => _goals.doc(goal.id).set(goal.toMap()));
 
-  Future<void> delete(Goal goal) =>
+  Future<bool> delete(Goal goal) =>
       runWrite(() => _goals.doc(goal.id).delete());
 }
 

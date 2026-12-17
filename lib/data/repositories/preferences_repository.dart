@@ -23,7 +23,7 @@ class PreferencesRepository {
   );
 
   /// Lưu tỷ trọng mục tiêu; loại nào 0% thì bỏ đi. Rỗng là xóa mục tiêu.
-  Future<void> setTargetAllocation(Map<AssetType, int> targets) => runWrite(
+  Future<bool> setTargetAllocation(Map<AssetType, int> targets) => runWrite(
     () => _doc.set({
       'targetAllocation': {
         for (final e in targets.entries)
@@ -34,7 +34,7 @@ class PreferencesRepository {
   );
 
   /// Lưu lịch nhắc tích lũy; null là tắt nhắc.
-  Future<void> setReminder(MonthlyReminder? reminder) => runWrite(
+  Future<bool> setReminder(MonthlyReminder? reminder) => runWrite(
     () => _doc.set({
       'reminder': reminder?.toMap(),
     }, SetOptions(mergeFields: ['reminder'])),

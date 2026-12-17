@@ -6,51 +6,70 @@ import '../../l10n/l10n.dart';
 /// Hiển thị dữ liệu từ một [Stream] Firestore: đang tải thì hiện khung chờ,
 /// lỗi thì hiện thông báo, có dữ liệu thì gọi [builder].
 ///
-/// Lưu ý: tạo stream một lần trong `initState` rồi truyền vào đây, đừng
-/// gọi `repository.watchAll()` ngay trong `build` (mỗi lần build sẽ đăng ký
-/// lại từ đầu).
-class StreamView<T> extends StatelessWidget {
+/// [create] (vd. `goalRepository.watchAll`) chỉ được gọi khi mở màn hình và
+/// khi bấm "Thử lại", không gọi lại ở mỗi lần build.
+class StreamView<T> extends StatefulWidget {
   const StreamView({
     super.key,
-    required this.stream,
+    required this.create,
     required this.builder,
     this.title,
+    this.onRetry,
   });
 
-  final Stream<T> stream;
+  final Stream<T> Function() create;
   final Widget Function(BuildContext context, T data) builder;
 
   /// Nếu có, lúc đang tải/lỗi vẫn hiện thanh tiêu đề với chữ này
   /// (dùng khi [builder] trả về cả một Scaffold).
   final String? title;
 
+  /// Gọi thêm khi bấm "Thử lại", để màn hình tải lại các nguồn dữ liệu phụ.
+  final VoidCallback? onRetry;
+
+  @override
+  State<StreamView<T>> createState() => _StreamViewState<T>();
+}
+
+class _StreamViewState<T> extends State<StreamView<T>> {
+  late Stream<T> _stream = widget.create();
+
+  void _retry() {
+    setState(() => _stream = widget.create());
+    widget.onRetry?.call();
+  }
+
   Widget _wrap(Widget child) {
-    final t = title;
-    if (t == null) return child;
-    return Scaffold(appBar: AppBar(title: Text(t)), body: child);
+    final title = widget.title;
+    if (title == null) return child;
+    return Scaffold(appBar: AppBar(title: Text(title)), body: child);
   }
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<T>(
-      stream: stream,
+      // Key mới để bỏ lỗi cũ khi thử lại.
+      key: ObjectKey(_stream),
+      stream: _stream,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return _wrap(const LoadErrorView());
+          return _wrap(LoadErrorView(onRetry: _retry));
         }
         final data = snapshot.data;
         if (data == null) {
           return _wrap(const SkeletonList());
         }
-        return builder(context, data);
+        return widget.builder(context, data);
       },
     );
   }
 }
 
-/// Thông báo không tải được dữ liệu.
+/// Thông báo không tải được dữ liệu, kèm nút thử lại.
 class LoadErrorView extends StatelessWidget {
-  const LoadErrorView({super.key});
+  const LoadErrorView({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +96,12 @@ class LoadErrorView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(t.retry),
             ),
           ],
         ),

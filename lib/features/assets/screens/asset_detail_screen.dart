@@ -25,9 +25,18 @@ import '../../../l10n/l10n.dart';
 /// thay đổi và toàn bộ giao dịch của riêng tài sản này.
 /// [initial] là tài sản lúc bấm mở, dùng để hiện ngay trong lúc tải.
 class AssetDetailScreen extends StatefulWidget {
-  const AssetDetailScreen({super.key, required this.initial});
+  const AssetDetailScreen({
+    super.key,
+    required this.initial,
+    this.assets,
+    this.transactions,
+  });
 
   final Asset initial;
+
+  /// Nguồn dữ liệu thay cho Firestore, dùng khi viết test.
+  final Stream<List<Asset>>? assets;
+  final Stream<List<AssetTransaction>>? transactions;
 
   @override
   State<AssetDetailScreen> createState() => _AssetDetailScreenState();
@@ -37,19 +46,39 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
   late Asset _asset = widget.initial;
   List<AssetTransaction>? _transactions;
   bool _hasError = false;
+  bool _deleted = false;
   bool _closing = false;
   final _subscriptions = <StreamSubscription<Object?>>[];
 
   @override
   void initState() {
     super.initState();
+    _subscribe();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Chạy lại khi màn nằm trên (vd. màn sửa) vừa đóng.
+    ModalRoute.isCurrentOf(context);
+    _closeIfDeleted();
+  }
+
+  void _subscribe() {
+    for (final sub in _subscriptions) {
+      sub.cancel();
+    }
+    _subscriptions.clear();
     void onError(Object _) {
       if (mounted) setState(() => _hasError = true);
     }
 
     _subscriptions.addAll([
-      assetRepository.watchAll().listen(_onAssets, onError: onError),
-      transactionRepository.watchAll().listen(
+      (widget.assets ?? assetRepository.watchAll()).listen(
+        _onAssets,
+        onError: onError,
+      ),
+      (widget.transactions ?? transactionRepository.watchAll()).listen(
         (all) => setState(() {
           _transactions = [
             for (final t in all)
@@ -68,11 +97,24 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
         return;
       }
     }
-    // Tài sản đã bị xóa (vd. từ màn sửa): đóng màn chi tiết.
-    if (!_closing && mounted) {
-      _closing = true;
-      context.pop();
-    }
+    setState(() => _deleted = true);
+    _closeIfDeleted();
+  }
+
+  /// Tài sản đã bị xóa thì đóng màn chi tiết. Nếu màn sửa còn nằm trên thì
+  /// chờ nó tự đóng trước, vì `pop` luôn đóng màn trên cùng.
+  void _closeIfDeleted() {
+    if (!_deleted || _closing) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.pop();
+    });
+  }
+
+  void _retry() {
+    setState(() => _hasError = false);
+    _subscribe();
   }
 
   @override
@@ -100,7 +142,7 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
 
     Widget body;
     if (_hasError) {
-      body = const LoadErrorView();
+      body = LoadErrorView(onRetry: _retry);
     } else if (transactions == null) {
       body = const SkeletonList(hero: true, rows: 4);
     } else {

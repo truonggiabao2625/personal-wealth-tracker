@@ -44,7 +44,7 @@ class _ReminderTileState extends State<ReminderTile> {
   Future<void> _save(MonthlyReminder? reminder) async {
     setState(() => _busy = true);
     try {
-      await preferencesRepository.setReminder(reminder);
+      final synced = await preferencesRepository.setReminder(reminder);
       if (!mounted) return;
       setState(() => _reminder = reminder);
       showSaved(
@@ -52,6 +52,7 @@ class _ReminderTileState extends State<ReminderTile> {
         reminder == null
             ? t.reminderOff
             : t.reminderWillRemind(reminder.label),
+        synced: synced,
       );
     } on DataFailure catch (e) {
       if (mounted) showError(context, e.message);

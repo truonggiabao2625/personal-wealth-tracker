@@ -9,7 +9,8 @@ import '../../l10n/l10n.dart';
 // mục tiêu).
 
 /// Báo đã lưu kèm phản hồi xúc giác nhẹ và icon xác nhận.
-void showSaved(BuildContext context, String message) {
+/// [synced] = false: mới lưu trên máy, báo thêm là sẽ đồng bộ khi có mạng.
+void showSaved(BuildContext context, String message, {bool synced = true}) {
   HapticFeedback.mediumImpact();
   final accent = Theme.of(context).colorScheme.tertiary;
   ScaffoldMessenger.of(context).showSnackBar(
@@ -17,13 +18,13 @@ void showSaved(BuildContext context, String message) {
       content: Row(
         children: [
           Icon(
-            Icons.check_circle_rounded,
+            synced ? Icons.check_circle_rounded : Icons.cloud_off_rounded,
             color: accent,
             size: 20,
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(message),
+            child: Text(synced ? message : '$message. ${t.willSyncLater}'),
           ),
         ],
       ),
