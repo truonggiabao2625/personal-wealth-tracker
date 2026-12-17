@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.'**
   String get errSaveFailed;
 
+  /// No description provided for @willSyncLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ đồng bộ khi có mạng.'**
+  String get willSyncLater;
+
   /// No description provided for @loadFailedTitle.
   ///
   /// In vi, this message translates to:
@@ -185,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadFailedMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra kết nối Internet rồi mở lại màn hình này.'**
+  /// **'Kiểm tra kết nối Internet rồi bấm Thử lại.'**
   String get loadFailedMessage;
 
   /// No description provided for @deleteQuestion.
@@ -2449,6 +2455,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang tải'**
   String get loading;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải bản mới. Khởi động lại để cập nhật.'**
+  String get updateReady;
+
+  /// No description provided for @restartApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khởi động lại'**
+  String get restartApp;
 }
 
 class _AppLocalizationsDelegate

@@ -20,8 +20,9 @@
   "errNotFound": "Dữ liệu không còn tồn tại, có thể đã bị xóa.",
   "errOverloaded": "Hệ thống đang quá tải. Vui lòng thử lại sau.",
   "errSaveFailed": "Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.",
+  "willSyncLater": "Sẽ đồng bộ khi có mạng.",
   "loadFailedTitle": "Không tải được dữ liệu",
-  "loadFailedMessage": "Kiểm tra kết nối Internet rồi mở lại màn hình này.",
+  "loadFailedMessage": "Kiểm tra kết nối Internet rồi bấm Thử lại.",
   "deleteQuestion": "Xóa?",
   "deleteConfirm": "Xóa \"{item}\"? Không thể hoàn tác.",
   "@deleteConfirm": {
@@ -793,5 +794,7 @@
     }
   },
   "linkOpenFailed": "Không mở được trang. Kiểm tra trình duyệt trên máy.",
-  "loading": "Đang tải"
+  "loading": "Đang tải",
+  "updateReady": "Đã tải bản mới. Khởi động lại để cập nhật.",
+  "restartApp": "Khởi động lại"
 }

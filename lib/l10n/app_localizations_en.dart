@@ -56,11 +56,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong while saving. Please try again.';
 
   @override
+  String get willSyncLater => 'It will sync when you\'re back online.';
+
+  @override
   String get loadFailedTitle => 'Couldn\'t load data';
 
   @override
   String get loadFailedMessage =>
-      'Check your Internet connection and open this screen again.';
+      'Check your Internet connection and tap Retry.';
 
   @override
   String get deleteQuestion => 'Delete?';
@@ -1393,4 +1396,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loading => 'Loading';
+
+  @override
+  String get updateReady => 'New version downloaded. Restart to update.';
+
+  @override
+  String get restartApp => 'Restart';
 }

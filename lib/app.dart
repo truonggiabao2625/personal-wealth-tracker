@@ -6,6 +6,7 @@ import 'core/l10n/language_controller.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/update/update_service.dart';
 import 'l10n/l10n.dart';
 
 class FinVaultApp extends StatefulWidget {
@@ -56,6 +57,7 @@ class _FinVaultAppState extends State<FinVaultApp> {
         darkTheme: AppTheme.dark,
         themeMode: themeMode,
         routerConfig: appRouter,
+        scaffoldMessengerKey: updateService.messengerKey,
         // Lịch chọn ngày/giờ, menu Sao chép/Dán, chú thích nút... theo ngôn
         // ngữ đang dùng; ngày luôn theo thứ tự ngày/tháng/năm.
         locale: _locale,

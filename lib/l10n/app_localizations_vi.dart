@@ -54,11 +54,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errSaveFailed => 'Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.';
 
   @override
+  String get willSyncLater => 'Sẽ đồng bộ khi có mạng.';
+
+  @override
   String get loadFailedTitle => 'Không tải được dữ liệu';
 
   @override
-  String get loadFailedMessage =>
-      'Kiểm tra kết nối Internet rồi mở lại màn hình này.';
+  String get loadFailedMessage => 'Kiểm tra kết nối Internet rồi bấm Thử lại.';
 
   @override
   String get deleteQuestion => 'Xóa?';
@@ -1334,4 +1336,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loading => 'Đang tải';
+
+  @override
+  String get updateReady => 'Đã tải bản mới. Khởi động lại để cập nhật.';
+
+  @override
+  String get restartApp => 'Khởi động lại';
 }

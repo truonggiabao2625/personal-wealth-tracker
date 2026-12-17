@@ -13,8 +13,9 @@
   "errNotFound": "This data no longer exists. It may have been deleted.",
   "errOverloaded": "The service is busy. Please try again later.",
   "errSaveFailed": "Something went wrong while saving. Please try again.",
+  "willSyncLater": "It will sync when you're back online.",
   "loadFailedTitle": "Couldn't load data",
-  "loadFailedMessage": "Check your Internet connection and open this screen again.",
+  "loadFailedMessage": "Check your Internet connection and tap Retry.",
   "deleteQuestion": "Delete?",
   "deleteConfirm": "Delete \"{item}\"? This can't be undone.",
   "cancel": "Cancel",
@@ -391,5 +392,7 @@
   "decreaseType": "Decrease {type}",
   "increaseType": "Increase {type}",
   "linkOpenFailed": "Couldn't open the page. Check the browser on your phone.",
-  "loading": "Loading"
+  "loading": "Loading",
+  "updateReady": "New version downloaded. Restart to update.",
+  "restartApp": "Restart"
 }
