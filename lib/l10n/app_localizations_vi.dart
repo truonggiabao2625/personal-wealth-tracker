@@ -1369,4 +1369,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String feedbackMailBody(String version, String device) {
     return 'Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: $version\nMáy: $device';
   }
+
+  @override
+  String get goldTodayValue => 'Giá trị theo giá hôm nay';
+
+  @override
+  String get updateToTodayPrice => 'Cập nhật theo giá hôm nay';
+
+  @override
+  String get goldUpToDate => 'Đã đúng theo giá hôm nay.';
+
+  @override
+  String get goldUpdated => 'Đã cập nhật giá vàng';
+
+  @override
+  String get goldNoQuantity =>
+      'Nhập loại và số lượng vàng để cập nhật giá trị bằng một nút.';
+
+  @override
+  String get enterGoldQuantity => 'Nhập số lượng vàng';
+
+  @override
+  String get goldQuantityOutdated =>
+      'Giá trị đã thay đổi từ lần tính trước (nạp, rút hoặc sửa tay). Hãy kiểm tra lại số lượng vàng.';
+
+  @override
+  String get reenterGoldQuantity => 'Nhập lại số lượng';
+
+  @override
+  String get goldTypeNoPrice => 'Nguồn giá hiện không có loại vàng này.';
+
+  @override
+  String get removeGoldQuantity => 'Bỏ số lượng vàng';
 }

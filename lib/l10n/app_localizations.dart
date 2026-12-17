@@ -2509,6 +2509,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: {version}\nMáy: {device}'**
   String feedbackMailBody(String version, String device);
+
+  /// No description provided for @goldTodayValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị theo giá hôm nay'**
+  String get goldTodayValue;
+
+  /// No description provided for @updateToTodayPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật theo giá hôm nay'**
+  String get updateToTodayPrice;
+
+  /// No description provided for @goldUpToDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đúng theo giá hôm nay.'**
+  String get goldUpToDate;
+
+  /// No description provided for @goldUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật giá vàng'**
+  String get goldUpdated;
+
+  /// No description provided for @goldNoQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập loại và số lượng vàng để cập nhật giá trị bằng một nút.'**
+  String get goldNoQuantity;
+
+  /// No description provided for @enterGoldQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số lượng vàng'**
+  String get enterGoldQuantity;
+
+  /// No description provided for @goldQuantityOutdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị đã thay đổi từ lần tính trước (nạp, rút hoặc sửa tay). Hãy kiểm tra lại số lượng vàng.'**
+  String get goldQuantityOutdated;
+
+  /// No description provided for @reenterGoldQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lại số lượng'**
+  String get reenterGoldQuantity;
+
+  /// No description provided for @goldTypeNoPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn giá hiện không có loại vàng này.'**
+  String get goldTypeNoPrice;
+
+  /// No description provided for @removeGoldQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ số lượng vàng'**
+  String get removeGoldQuantity;
 }
 
 class _AppLocalizationsDelegate

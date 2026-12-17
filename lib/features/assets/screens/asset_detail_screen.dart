@@ -19,6 +19,7 @@ import '../../../shared/widgets/skeleton.dart';
 import '../../reports/widgets/report_charts.dart';
 import '../../transactions/widgets/transaction_tile.dart';
 import '../widgets/asset_type_style.dart';
+import '../widgets/gold_price_card.dart';
 import '../../../l10n/l10n.dart';
 
 /// Chi tiết một tài sản: giá trị, lãi/lỗ, biểu đồ giá trị qua các lần
@@ -156,6 +157,10 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
               children: [
                 _HeaderCard(asset: asset, profit: profit),
                 const SizedBox(height: 14),
+                if (asset.type == AssetType.gold) ...[
+                  GoldPriceCard(asset: asset),
+                  const SizedBox(height: 14),
+                ],
                 Row(
                   children: [
                     Expanded(

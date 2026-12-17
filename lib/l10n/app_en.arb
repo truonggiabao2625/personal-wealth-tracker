@@ -401,5 +401,15 @@
   "copy": "Copy",
   "noMailApp": "No email app found. Please write to {email}.",
   "feedbackMailSubject": "FinVault feedback {version}",
-  "feedbackMailBody": "My feedback:\n\n\nIf it is a bug, steps to reproduce:\n\n\n---\nVersion: {version}\nDevice: {device}"
+  "feedbackMailBody": "My feedback:\n\n\nIf it is a bug, steps to reproduce:\n\n\n---\nVersion: {version}\nDevice: {device}",
+  "goldTodayValue": "Value at today's price",
+  "updateToTodayPrice": "Update to today's price",
+  "goldUpToDate": "Already at today's price.",
+  "goldUpdated": "Gold value updated",
+  "goldNoQuantity": "Enter the gold type and quantity to update its value with one tap.",
+  "enterGoldQuantity": "Enter gold quantity",
+  "goldQuantityOutdated": "The value has changed since it was last calculated (deposit, withdrawal or manual edit). Please check the gold quantity.",
+  "reenterGoldQuantity": "Re-enter quantity",
+  "goldTypeNoPrice": "No price is available for this gold type right now.",
+  "removeGoldQuantity": "Remove gold quantity"
 }

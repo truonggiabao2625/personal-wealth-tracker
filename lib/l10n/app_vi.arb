@@ -827,5 +827,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "goldTodayValue": "Giá trị theo giá hôm nay",
+  "updateToTodayPrice": "Cập nhật theo giá hôm nay",
+  "goldUpToDate": "Đã đúng theo giá hôm nay.",
+  "goldUpdated": "Đã cập nhật giá vàng",
+  "goldNoQuantity": "Nhập loại và số lượng vàng để cập nhật giá trị bằng một nút.",
+  "enterGoldQuantity": "Nhập số lượng vàng",
+  "goldQuantityOutdated": "Giá trị đã thay đổi từ lần tính trước (nạp, rút hoặc sửa tay). Hãy kiểm tra lại số lượng vàng.",
+  "reenterGoldQuantity": "Nhập lại số lượng",
+  "goldTypeNoPrice": "Nguồn giá hiện không có loại vàng này.",
+  "removeGoldQuantity": "Bỏ số lượng vàng"
 }

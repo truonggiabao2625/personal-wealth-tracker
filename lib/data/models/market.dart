@@ -36,6 +36,15 @@ class GoldBoard {
   const GoldBoard({required this.items, this.world, this.updatedAt});
 
   final List<GoldPrice> items;
+
+  /// Giá của loại vàng [code]; null nếu nguồn giá hiện không có.
+  GoldPrice? priceOf(String code) {
+    for (final item in items) {
+      if (item.code == code) return item;
+    }
+    return null;
+  }
+
   final WorldGoldPrice? world;
   final DateTime? updatedAt;
 }
@@ -52,12 +61,15 @@ const goldNames = {
 };
 
 /// Tên loại vàng theo ngôn ngữ đang dùng; tên thương hiệu giữ nguyên.
-String goldName(GoldPrice gold) => switch (gold.code) {
+String goldName(GoldPrice gold) => goldCodeName(gold.code);
+
+/// Như [goldName] khi chỉ có mã; mã lạ thì hiện chính mã đó.
+String goldCodeName(String code) => switch (code) {
   'SJL1L10' => t.goldSjcBar,
   'SJ9999' => t.goldSjcRing,
   'DOHCML' => t.goldDojiHcm,
   'DOHNL' => t.goldDojiHn,
-  _ => gold.name,
+  _ => goldNames[code] ?? code,
 };
 
 /// Tên ngoại tệ theo ngôn ngữ đang dùng.

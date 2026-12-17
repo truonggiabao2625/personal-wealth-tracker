@@ -1429,4 +1429,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedbackMailBody(String version, String device) {
     return 'My feedback:\n\n\nIf it is a bug, steps to reproduce:\n\n\n---\nVersion: $version\nDevice: $device';
   }
+
+  @override
+  String get goldTodayValue => 'Value at today\'s price';
+
+  @override
+  String get updateToTodayPrice => 'Update to today\'s price';
+
+  @override
+  String get goldUpToDate => 'Already at today\'s price.';
+
+  @override
+  String get goldUpdated => 'Gold value updated';
+
+  @override
+  String get goldNoQuantity =>
+      'Enter the gold type and quantity to update its value with one tap.';
+
+  @override
+  String get enterGoldQuantity => 'Enter gold quantity';
+
+  @override
+  String get goldQuantityOutdated =>
+      'The value has changed since it was last calculated (deposit, withdrawal or manual edit). Please check the gold quantity.';
+
+  @override
+  String get reenterGoldQuantity => 'Re-enter quantity';
+
+  @override
+  String get goldTypeNoPrice =>
+      'No price is available for this gold type right now.';
+
+  @override
+  String get removeGoldQuantity => 'Remove gold quantity';
 }

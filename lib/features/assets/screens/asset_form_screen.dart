@@ -32,6 +32,12 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
   late final TextEditingController _valueController;
   late final TextEditingController _noteController;
   late AssetType _type;
+
+  /// Loại và số chỉ vàng đang chọn.
+  GoldHolding? _gold;
+
+  /// true nếu vừa tính lại theo giá vàng trong lần mở form này.
+  bool _goldPicked = false;
   bool _dirty = false;
   bool _allowPop = false;
   bool _saving = false;
@@ -48,6 +54,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
     );
     _noteController = TextEditingController(text: asset?.note ?? '');
     _type = asset?.type ?? AssetType.savings;
+    _gold = asset?.gold;
   }
 
   @override
@@ -63,9 +70,13 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
   }
 
   Future<void> _fillFromGoldPrice() async {
-    final value = await showGoldValueDialog(context);
-    if (value == null || !mounted) return;
-    _valueController.text = formatThousands(value);
+    final gold = await showGoldValueDialog(context, initial: _gold);
+    if (gold == null || !mounted) return;
+    _valueController.text = formatThousands(gold.baseValue);
+    setState(() {
+      _gold = gold;
+      _goldPicked = true;
+    });
     _markDirty();
   }
 
@@ -75,6 +86,13 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
     final name = _nameController.text.trim();
     final value = parseVnd(_valueController.text) ?? 0;
     final note = _noteController.text.trim();
+    // Chỉ coi số chỉ khớp với giá trị khi vừa tính trong form này. Sửa mỗi
+    // tên hay ghi chú thì giữ mốc cũ để vẫn biết tài sản đã nạp/rút.
+    final gold = _type != AssetType.gold
+        ? null
+        : _goldPicked
+        ? _gold?.withBaseValue(value)
+        : _gold;
     try {
       final old = widget.asset;
       final bool synced;
@@ -87,12 +105,19 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
             value: value,
             updatedAt: DateTime.now(),
             note: note,
+            gold: gold,
           ),
         );
       } else {
         synced = await assetRepository.update(
           before: old,
-          after: old.copyWith(name: name, type: _type, value: value, note: note),
+          after: old.copyWith(
+            name: name,
+            type: _type,
+            value: value,
+            note: note,
+            gold: () => gold,
+          ),
         );
       }
       if (!mounted) return;
@@ -234,11 +259,26 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                       const SizedBox(height: 4),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: TextButton.icon(
-                          onPressed: _fillFromGoldPrice,
-                          icon: const Icon(Icons.calculate_outlined),
-                          label: Text(t.useGoldPrice),
-                        ),
+                        child: _gold == null
+                            ? TextButton.icon(
+                                onPressed: _fillFromGoldPrice,
+                                icon: const Icon(Icons.calculate_outlined),
+                                label: Text(t.useGoldPrice),
+                              )
+                            : InputChip(
+                                avatar: const Icon(
+                                  Icons.calculate_outlined,
+                                  size: 18,
+                                ),
+                                label: Text(_gold!.label),
+                                onPressed: _fillFromGoldPrice,
+                                deleteButtonTooltipMessage:
+                                    t.removeGoldQuantity,
+                                onDeleted: () {
+                                  setState(() => _gold = null);
+                                  _markDirty();
+                                },
+                              ),
                       ),
                     ],
                     const SizedBox(height: 16),
