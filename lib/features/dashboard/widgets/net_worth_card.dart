@@ -3,25 +3,33 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../l10n/l10n.dart';
 
-/// Thẻ tổng tài sản: khối đen, có nút ẩn/hiện số tiền mượt mà.
+/// Thẻ tổng tài sản: tổng tiền, đang lãi hay lỗ bao nhiêu, xu hướng 30 ngày
+/// và tiền vào/ra tháng này. Có nút ẩn/hiện số tiền.
 class NetWorthCard extends StatefulWidget {
   const NetWorthCard({
     super.key,
     required this.total,
     required this.trend,
+    required this.profit,
+    required this.profitRate,
     required this.monthFlow,
-    required this.assetCount,
   });
 
   final int total;
 
   /// Tổng tài sản mỗi ngày trong 30 ngày qua, cũ nhất trước.
   final List<int> trend;
+
+  /// Tổng lãi/lỗ của mọi tài sản và tỷ lệ so với tiền gốc.
+  final int profit;
+  final double? profitRate;
+
+  /// Tiền nạp trừ tiền rút trong tháng này.
   final int monthFlow;
-  final int assetCount;
 
   @override
   State<NetWorthCard> createState() => _NetWorthCardState();
@@ -35,7 +43,12 @@ class _NetWorthCardState extends State<NetWorthCard> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final onCard = colors.onPrimary;
-    final flow = widget.monthFlow;
+    // Thẻ có nền ngược với màn hình (đen khi giao diện sáng), nên màu
+    // lãi/lỗ cũng lấy từ bộ màu ngược lại.
+    final cardColors = theme.brightness == Brightness.light
+        ? AppColors.dark
+        : AppColors.light;
+    final showTrend = widget.trend.toSet().length > 1;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final amountStyle = theme.textTheme.headlineLarge?.copyWith(
       color: onCard,
@@ -57,11 +70,12 @@ class _NetWorthCardState extends State<NetWorthCard> {
         children: [
           Row(
             children: [
-              Text(
-                t.netWorth,
-                style: theme.textTheme.titleSmall?.copyWith(color: onCard),
+              Expanded(
+                child: Text(
+                  t.netWorth,
+                  style: theme.textTheme.titleSmall?.copyWith(color: onCard),
+                ),
               ),
-              const Spacer(),
               IconButton(
                 tooltip: _hidden ? t.showAmounts : t.hideAmounts,
                 color: onCard,
@@ -104,8 +118,13 @@ class _NetWorthCardState extends State<NetWorthCard> {
               ),
             ),
           ),
-          if (!_hidden && widget.trend.length >= 2) ...[
-            const SizedBox(height: 10),
+          if (!_hidden && widget.profit != 0) ...[
+            const SizedBox(height: 4),
+            _buildProfit(cardColors.forAmount(widget.profit)),
+          ],
+          // Số không đổi suốt 30 ngày thì biểu đồ chỉ là đường ngang: ẩn đi.
+          if (!_hidden && showTrend) ...[
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: _Sparkline(
@@ -116,24 +135,41 @@ class _NetWorthCardState extends State<NetWorthCard> {
             ),
           ],
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Pill(
-                icon: flow >= 0
-                    ? Icons.trending_up_rounded
-                    : Icons.trending_down_rounded,
-                text: t.flowThisMonth(_hidden ? '•••' : formatSignedVnd(flow)),
-              ),
-              _Pill(
-                icon: Icons.account_balance_wallet_outlined,
-                text: t.assetCount(widget.assetCount),
-              ),
-            ],
+          Divider(color: onCard.withValues(alpha: 0.18), endIndent: 8),
+          const SizedBox(height: 12),
+          Text(
+            _flowText(),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: onCard.withValues(alpha: 0.72),
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Vd. "+2.000.000 ₫ tháng này".
+  String _flowText() {
+    if (_hidden) return t.flowThisMonth('•••');
+    if (widget.monthFlow == 0) return t.noFlowThisMonth;
+    return t.flowThisMonth(formatSignedVnd(widget.monthFlow));
+  }
+
+  /// Dòng "Lãi +1.000.000 ₫ (+6,7%)".
+  Widget _buildProfit(Color color) {
+    final amount = formatProfit(widget.profit, widget.profitRate);
+    return Row(
+      children: [
+        Icon(trendIcon(widget.profit), size: 20, color: color),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            widget.profit < 0 ? t.lossLine(amount) : t.profitLine(amount),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -225,40 +261,4 @@ class _SparklinePainter extends CustomPainter {
   @override
   bool shouldRepaint(_SparklinePainter old) =>
       old.progress != progress || old.color != color || old.values != values;
-}
-
-/// Nhãn nhỏ nền cam trên thẻ tổng tài sản.
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final onCard = theme.colorScheme.onPrimary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.tertiary,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: onCard),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: onCard,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -53,14 +53,14 @@ class Greeting extends StatelessWidget {
             ],
           ),
         ),
-        Badge(
-          isLabelVisible: hasNotifications,
-          smallSize: 8,
-          backgroundColor: theme.colorScheme.primary,
-          child: IconButton.filledTonal(
-            tooltip: t.remindersTooltip,
-            onPressed: onOpenNotifications,
-            icon: const Icon(Icons.notifications_none_rounded),
+        IconButton.filledTonal(
+          tooltip: t.remindersTooltip,
+          onPressed: onOpenNotifications,
+          icon: Badge(
+            isLabelVisible: hasNotifications,
+            smallSize: 8,
+            backgroundColor: theme.colorScheme.tertiary,
+            child: const Icon(Icons.notifications_none_rounded),
           ),
         ),
       ],

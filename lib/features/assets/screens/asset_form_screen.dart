@@ -152,7 +152,6 @@ class _AssetFormScreenState extends State<AssetFormScreen> with EditFormMixin {
         MoneyField(
           controller: _valueController,
           label: t.currentValue,
-          icon: Icons.attach_money_rounded,
           onChanged: markDirty,
           // Cho phép 0: tài sản đã rút hết tiền vẫn phải sửa
           // được tên, ghi chú; sổ tiết kiệm mới mở cũng có thể 0.

@@ -1061,12 +1061,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsInProgress => 'Goals in progress';
 
   @override
-  String get noRunningGoals => 'No active goals';
-
-  @override
-  String get noRunningGoalsHint => 'Set a new goal to track each month.';
-
-  @override
   String get recentTransactions => 'Recent transactions';
 
   @override
@@ -1110,20 +1104,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideAmounts => 'Hide amounts';
-
-  @override
-  String assetCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count assets',
-      one: '1 asset',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get quickTransaction => 'Transaction';
 
   @override
   String get reports => 'Reports';
@@ -1343,9 +1323,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noTransactionsShort => 'No transactions';
-
-  @override
   String get priceChange => 'Price change';
 
   @override
@@ -1471,4 +1448,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netFlow => 'Net';
+
+  @override
+  String get quickDeposit => 'Deposit';
+
+  @override
+  String get quickWithdraw => 'Withdraw';
+
+  @override
+  String get noFlowThisMonth => 'No deposits or withdrawals this month';
+
+  @override
+  String get newGoalTitle => 'Set a new goal';
+
+  @override
+  String get newGoalHint => 'See how much to save each month';
+
+  @override
+  String get otherMonthsEmpty => 'No transactions in the other months.';
 }

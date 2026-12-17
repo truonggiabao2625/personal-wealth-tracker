@@ -8,6 +8,7 @@ import '../../../shared/widgets/divided_card.dart';
 import 'report_charts.dart';
 
 /// Thống kê tiền vào, tiền ra, chênh lệch giá 6 tháng gần nhất.
+/// Chỉ liệt kê tháng có giao dịch; chưa nạp/rút lần nào thì ẩn biểu đồ.
 class MonthlyCard extends StatelessWidget {
   const MonthlyCard({super.key, required this.summaries});
 
@@ -18,8 +19,9 @@ class MonthlyCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final appColors = AppColors.of(context);
-    final inColor = colors.primary;
-    final outColor = colors.tertiary;
+    final hasCashFlow = summaries.any((s) => s.inflow > 0 || s.outflow > 0);
+    // Tháng mới nhất lên đầu.
+    final activeMonths = summaries.reversed.where((s) => s.hasActivity);
 
     Widget legend(Color color, String label) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -33,49 +35,45 @@ class MonthlyCard extends StatelessWidget {
     return DividedCard(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 16,
-                children: [
-                  legend(inColor, t.moneyIn),
-                  legend(outColor, t.moneyOut),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (summaries.every((s) => s.inflow == 0 && s.outflow == 0))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    t.monthlyChartEmpty,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
+          padding: const EdgeInsets.all(16),
+          child: hasCashFlow
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 16,
+                      children: [
+                        legend(appColors.gain, t.moneyIn),
+                        legend(appColors.loss, t.moneyOut),
+                      ],
                     ),
+                    const SizedBox(height: 12),
+                    MonthlyBarChart(
+                      bars: [
+                        for (final s in summaries)
+                          MonthBar(
+                            label: 'T${s.month.month}',
+                            inflow: s.inflow,
+                            outflow: s.outflow,
+                          ),
+                      ],
+                      inColor: appColors.gain,
+                      outColor: appColors.loss,
+                      gridColor: colors.outlineVariant,
+                      labelStyle: theme.textTheme.labelSmall!.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                )
+              : Text(
+                  t.monthlyChartEmpty,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
-              MonthlyBarChart(
-                bars: [
-                  for (final s in summaries)
-                    MonthBar(
-                      label: 'T${s.month.month}',
-                      inflow: s.inflow,
-                      outflow: s.outflow,
-                    ),
-                ],
-                inColor: inColor,
-                outColor: outColor,
-                gridColor: colors.outlineVariant,
-                labelStyle: theme.textTheme.labelSmall!.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
         ),
-        // Bảng chi tiết, tháng mới nhất lên đầu.
-        for (final s in summaries.reversed)
+        for (final s in activeMonths)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
@@ -98,17 +96,23 @@ class MonthlyCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                if (s.inflow == 0 && s.outflow == 0 && s.priceChange == 0)
-                  _MonthRow(label: t.noTransactionsShort, value: '')
-                else ...[
-                  _MonthRow(label: t.moneyIn, value: formatVnd(s.inflow)),
-                  _MonthRow(label: t.moneyOut, value: formatVnd(s.outflow)),
-                  _MonthRow(
-                    label: t.priceChange,
-                    value: formatSignedVnd(s.priceChange),
-                  ),
-                ],
+                _MonthRow(label: t.moneyIn, value: formatVnd(s.inflow)),
+                _MonthRow(label: t.moneyOut, value: formatVnd(s.outflow)),
+                _MonthRow(
+                  label: t.priceChange,
+                  value: formatSignedVnd(s.priceChange),
+                ),
               ],
+            ),
+          ),
+        if (activeMonths.isNotEmpty && activeMonths.length < summaries.length)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Text(
+              t.otherMonthsEmpty,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ),
       ],

@@ -537,8 +537,6 @@
   "setMonthlyReminder": "Đặt lịch nhắc hằng tháng",
   "allocation": "Phân bổ tài sản",
   "goalsInProgress": "Mục tiêu đang thực hiện",
-  "noRunningGoals": "Chưa có mục tiêu đang chạy",
-  "noRunningGoalsHint": "Đặt mục tiêu mới để theo dõi mỗi tháng.",
   "recentTransactions": "Giao dịch gần đây",
   "firstTxHint": "Ghi lại lần nạp hoặc rút tiền đầu tiên.",
   "overdueShort": "Đã quá hạn · còn thiếu {amount}",
@@ -573,15 +571,6 @@
   "netWorth": "Tổng tài sản",
   "showAmounts": "Hiện số tiền",
   "hideAmounts": "Ẩn số tiền",
-  "assetCount": "{count} tài sản",
-  "@assetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "quickTransaction": "Giao dịch",
   "reports": "Báo cáo",
   "trendFlat": "Tổng tài sản không đổi trong 30 ngày",
   "trendUp": "Tổng tài sản tăng {amount} trong 30 ngày",
@@ -752,7 +741,6 @@
       }
     }
   },
-  "noTransactionsShort": "Không có giao dịch",
   "priceChange": "Chênh lệch giá",
   "allocationMustBe100": "Tổng tỷ trọng phải đúng 100% (đang là {sum}%).",
   "@allocationMustBe100": {
@@ -840,5 +828,11 @@
   "searchTransactionsHint": "Tìm tài sản hoặc ghi chú...",
   "allMonths": "Mọi tháng",
   "filterByMonth": "Lọc theo tháng",
-  "netFlow": "Chênh lệch"
+  "netFlow": "Chênh lệch",
+  "quickDeposit": "Nạp tiền",
+  "quickWithdraw": "Rút tiền",
+  "noFlowThisMonth": "Tháng này chưa nạp hoặc rút",
+  "newGoalTitle": "Đặt mục tiêu mới",
+  "newGoalHint": "Biết mỗi tháng cần để dành bao nhiêu",
+  "otherMonthsEmpty": "Các tháng khác không có giao dịch."
 }

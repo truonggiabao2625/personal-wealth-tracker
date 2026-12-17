@@ -13,7 +13,7 @@ import '../../../data/repositories/preferences_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/divided_card.dart';
-import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/hint_tile.dart';
 import '../../../shared/widgets/live_data_mixin.dart';
 import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/section_header.dart';
@@ -87,6 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveDataMixin {
       assets,
     ).where((goal) => !goal.isDone).toList();
     final last30Days = growthSeries(_history, now, 30, currentTotal: total);
+    final profit = totalProfitOf(profitByAsset(assets, transactions));
     final drifts = allocationDrift(assets, _preferences.targetAllocation);
 
     return Scaffold(
@@ -103,10 +104,12 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveDataMixin {
             NetWorthCard(
               total: total,
               trend: [for (final point in last30Days) point.total],
+              profit: profit.profit,
+              profitRate: profit.rate,
               monthFlow: netFlowInMonth(transactions, now),
-              assetCount: assets.length,
             ),
-            const SizedBox(height: 14),
+            // Chừa thêm chỗ cho viền cam đổ xuống dưới thẻ.
+            const SizedBox(height: 20),
             const QuickActionsRow(),
             const SizedBox(height: 28),
             SectionHeader(title: t.allocation),
@@ -135,14 +138,11 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveDataMixin {
   /// Các mục tiêu chưa xong, xếp ngang và cuộn được.
   Widget _buildGoals(List<Goal> goals) {
     if (goals.isEmpty) {
-      return Card(
-        child: EmptyState(
-          icon: Icons.flag_outlined,
-          title: t.noRunningGoals,
-          message: t.noRunningGoalsHint,
-          actionLabel: t.addGoal,
-          onAction: () => context.push('/muc-tieu/them'),
-        ),
+      return HintTile(
+        icon: Icons.flag_outlined,
+        title: t.newGoalTitle,
+        message: t.newGoalHint,
+        onTap: () => context.push('/muc-tieu/them'),
       );
     }
     return SingleChildScrollView(
@@ -161,14 +161,11 @@ class _DashboardScreenState extends State<DashboardScreen> with LiveDataMixin {
   /// 4 giao dịch mới nhất (repository đã xếp mới nhất lên đầu).
   Widget _buildRecentTransactions(List<AssetTransaction> transactions) {
     if (transactions.isEmpty) {
-      return Card(
-        child: EmptyState(
-          icon: Icons.receipt_long_outlined,
-          title: t.noTransactionsYet,
-          message: t.firstTxHint,
-          actionLabel: t.addTransaction,
-          onAction: () => context.push('/tong-quan/giao-dich/them'),
-        ),
+      return HintTile(
+        icon: Icons.receipt_long_outlined,
+        title: t.addTransaction,
+        message: t.firstTxHint,
+        onTap: () => context.push('/tong-quan/giao-dich/them'),
       );
     }
     return DividedCard(

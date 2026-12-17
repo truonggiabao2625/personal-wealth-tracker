@@ -24,8 +24,7 @@ import '../../../l10n/l10n.dart';
     icon: switch (item.type) {
       TransactionType.deposit => Icons.south_west_rounded,
       TransactionType.withdraw => Icons.north_east_rounded,
-      TransactionType.adjust =>
-        amount < 0 ? Icons.trending_down_rounded : Icons.trending_up_rounded,
+      TransactionType.adjust => trendIcon(amount),
     },
     amountText: formatSignedVnd(amount),
   );
@@ -51,9 +50,10 @@ class TransactionTile extends StatelessWidget {
     final style = _styleOf(context, item);
     final color = style.color;
 
+    // Ngày đứng trước: dòng dài quá thì chỉ phần ghi chú bị cắt.
     final details = [
-      displayNote(item).isNotEmpty ? displayNote(item) : item.type.label,
       if (showDate) formatRelativeDate(item.date, DateTime.now()),
+      displayNote(item).isNotEmpty ? displayNote(item) : item.type.label,
     ].join(' · ');
 
     return ListTile(

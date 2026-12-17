@@ -223,15 +223,17 @@ class MoneyField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.icon,
     required this.onChanged,
+    this.icon,
     this.validator,
   });
 
   final TextEditingController controller;
   final String label;
-  final IconData icon;
   final VoidCallback onChanged;
+
+  /// Biểu tượng đầu ô; để trống thì hiện ký hiệu ₫.
+  final IconData? icon;
   final FormFieldValidator<String>? validator;
 
   @override
@@ -240,8 +242,9 @@ class MoneyField extends StatelessWidget {
       controller: controller,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon),
-        suffixText: '₫',
+        prefixIcon: icon == null ? const _DongSign() : Icon(icon),
+        // Đã có ký hiệu ₫ ở đầu ô thì không lặp lại ở cuối.
+        suffixText: icon == null ? null : '₫',
       ),
       keyboardType: TextInputType.number,
       inputFormatters: [
@@ -250,6 +253,23 @@ class MoneyField extends StatelessWidget {
       ],
       onChanged: (_) => onChanged(),
       validator: validator,
+    );
+  }
+}
+
+/// Ký hiệu ₫ đặt ở chỗ biểu tượng của ô nhập.
+class _DongSign extends StatelessWidget {
+  const _DongSign();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      widthFactor: 1,
+      child: Text(
+        '₫',
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      ),
     );
   }
 }

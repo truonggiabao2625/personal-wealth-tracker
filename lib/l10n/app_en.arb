@@ -312,8 +312,6 @@
   "setMonthlyReminder": "Set a monthly reminder",
   "allocation": "Asset allocation",
   "goalsInProgress": "Goals in progress",
-  "noRunningGoals": "No active goals",
-  "noRunningGoalsHint": "Set a new goal to track each month.",
   "recentTransactions": "Recent transactions",
   "firstTxHint": "Record your first deposit or withdrawal.",
   "overdueShort": "Overdue · {amount} still missing",
@@ -327,8 +325,6 @@
   "netWorth": "Net worth",
   "showAmounts": "Show amounts",
   "hideAmounts": "Hide amounts",
-  "assetCount": "{count, plural, =1{1 asset} other{{count} assets}}",
-  "quickTransaction": "Transaction",
   "reports": "Reports",
   "trendFlat": "Net worth unchanged over 30 days",
   "trendUp": "Net worth up {amount} over 30 days",
@@ -378,7 +374,6 @@
   "moneyOut": "Money out",
   "monthlyChartEmpty": "No deposits or withdrawals in the last 6 months. The chart only counts real money in/out, not price updates.",
   "monthYear": "{month}/{year}",
-  "noTransactionsShort": "No transactions",
   "priceChange": "Price change",
   "allocationMustBe100": "The total must be exactly 100% (currently {sum}%).",
   "allocationCleared": "Target allocation cleared",
@@ -414,5 +409,11 @@
   "searchTransactionsHint": "Search assets or notes...",
   "allMonths": "All months",
   "filterByMonth": "Filter by month",
-  "netFlow": "Net"
+  "netFlow": "Net",
+  "quickDeposit": "Deposit",
+  "quickWithdraw": "Withdraw",
+  "noFlowThisMonth": "No deposits or withdrawals this month",
+  "newGoalTitle": "Set a new goal",
+  "newGoalHint": "See how much to save each month",
+  "otherMonthsEmpty": "No transactions in the other months."
 }

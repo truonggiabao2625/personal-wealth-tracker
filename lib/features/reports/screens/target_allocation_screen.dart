@@ -111,7 +111,7 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
                 Text(
                   '$sum%',
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: ok ? colors.onSurface : colors.tertiary,
+                    color: ok ? colors.onSurface : colors.onTertiaryContainer,
                   ),
                 ),
                 if (!ok) ...[

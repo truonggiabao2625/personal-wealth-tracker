@@ -71,13 +71,7 @@ class _GrowthCardState extends State<GrowthCard> {
               const SizedBox(height: 2),
               Row(
                 children: [
-                  Icon(
-                    change < 0
-                        ? Icons.trending_down_rounded
-                        : Icons.trending_up_rounded,
-                    size: 18,
-                    color: changeColor,
-                  ),
+                  Icon(trendIcon(change), size: 18, color: changeColor),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(

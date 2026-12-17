@@ -1038,12 +1038,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get goalsInProgress => 'Mục tiêu đang thực hiện';
 
   @override
-  String get noRunningGoals => 'Chưa có mục tiêu đang chạy';
-
-  @override
-  String get noRunningGoalsHint => 'Đặt mục tiêu mới để theo dõi mỗi tháng.';
-
-  @override
   String get recentTransactions => 'Giao dịch gần đây';
 
   @override
@@ -1087,14 +1081,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get hideAmounts => 'Ẩn số tiền';
-
-  @override
-  String assetCount(int count) {
-    return '$count tài sản';
-  }
-
-  @override
-  String get quickTransaction => 'Giao dịch';
 
   @override
   String get reports => 'Báo cáo';
@@ -1283,9 +1269,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get noTransactionsShort => 'Không có giao dịch';
-
-  @override
   String get priceChange => 'Chênh lệch giá';
 
   @override
@@ -1410,4 +1393,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get netFlow => 'Chênh lệch';
+
+  @override
+  String get quickDeposit => 'Nạp tiền';
+
+  @override
+  String get quickWithdraw => 'Rút tiền';
+
+  @override
+  String get noFlowThisMonth => 'Tháng này chưa nạp hoặc rút';
+
+  @override
+  String get newGoalTitle => 'Đặt mục tiêu mới';
+
+  @override
+  String get newGoalHint => 'Biết mỗi tháng cần để dành bao nhiêu';
+
+  @override
+  String get otherMonthsEmpty => 'Các tháng khác không có giao dịch.';
 }

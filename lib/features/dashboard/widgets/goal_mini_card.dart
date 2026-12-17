@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/goal.dart';
 import '../../../l10n/l10n.dart';
@@ -62,7 +61,7 @@ class GoalMiniCard extends StatelessWidget {
                     Text(
                       t.remainingAmount(formatVnd(goal.remaining)),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.of(context).chartColor(1),
+                        color: colors.onSurfaceVariant,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

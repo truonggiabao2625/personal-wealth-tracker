@@ -30,13 +30,7 @@ class ProfitCard extends StatelessWidget {
       );
     }
 
-    var totalProfit = 0;
-    var totalInvested = 0;
-    for (final item in items) {
-      totalProfit += item.profit;
-      totalInvested += item.invested;
-    }
-    final totalRate = totalInvested > 0 ? totalProfit / totalInvested : null;
+    final total = totalProfitOf(items);
 
     return DividedCard(
       children: [
@@ -58,18 +52,18 @@ class ProfitCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          formatSignedVnd(totalProfit),
+                          formatSignedVnd(total.profit),
                           style: theme.textTheme.titleLarge?.copyWith(
-                            color: appColors.forAmount(totalProfit),
+                            color: appColors.forAmount(total.profit),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  if (totalRate != null)
+                  if (total.rate != null)
                     _RateBadge(
-                      text: formatSignedPercent(totalRate),
-                      color: appColors.forAmount(totalProfit),
+                      text: formatSignedPercent(total.rate!),
+                      color: appColors.forAmount(total.profit),
                     ),
                 ],
               ),

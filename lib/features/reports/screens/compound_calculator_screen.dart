@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/projection.dart';
 import '../../../shared/widgets/divided_card.dart';
@@ -196,7 +197,11 @@ class _ResultCard extends StatelessWidget {
               children: [
                 stat(t.principal, last.contributed),
                 const SizedBox(width: 12),
-                stat(t.interest, last.interest, colors.tertiary),
+                stat(
+                  t.interest,
+                  last.interest,
+                  AppColors.of(context).forAmount(last.interest),
+                ),
               ],
             ),
             const SizedBox(height: 16),

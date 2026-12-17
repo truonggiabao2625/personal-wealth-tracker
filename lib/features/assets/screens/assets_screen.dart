@@ -356,51 +356,46 @@ class _AssetCard extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          asset.name,
-                          style: theme.textTheme.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                asset.name,
+                                style: theme.textTheme.titleSmall,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              formatVnd(asset.value),
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          '${asset.type.label} · '
-                          '${formatRelativeDate(asset.updatedAt, DateTime.now())}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: muted,
-                          ),
+                        // Wrap: không đủ chỗ thì lãi/lỗ tự xuống dòng.
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 8,
+                          children: [
+                            Text(
+                              '${asset.type.label} · $percent%',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                              ),
+                            ),
+                            if (profit != null && profit!.profit != 0)
+                              _ProfitText(profit: profit!),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        formatVnd(asset.value),
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '$percent%',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
-              // Dòng lãi/lỗ trải hết chiều ngang thẻ để chữ to vẫn đủ chỗ.
-              if (profit != null && profit!.profit != 0)
-                Padding(
-                  padding: const EdgeInsets.only(left: 2, top: 6),
-                  child: _ProfitLine(profit: profit!),
-                ),
               if (asset.note.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -428,38 +423,23 @@ class _AssetCard extends StatelessWidget {
   }
 }
 
-/// Dòng lãi/lỗ nhỏ trên thẻ tài sản, vd. "Lãi +1.500.000 ₫ (+15,0%)".
-class _ProfitLine extends StatelessWidget {
-  const _ProfitLine({required this.profit});
+/// Lãi/lỗ nhỏ trên thẻ tài sản, vd. "+1.500.000 ₫ (+15,0%)".
+class _ProfitText extends StatelessWidget {
+  const _ProfitText({required this.profit});
 
   final AssetProfit profit;
 
   @override
   Widget build(BuildContext context) {
-    final isLoss = profit.profit < 0;
-    final color = AppColors.of(context).forAmount(profit.profit);
     final amount = formatProfit(profit.profit, profit.rate);
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Row(
-        children: [
-          Icon(
-            isLoss ? Icons.trending_down_rounded : Icons.trending_up_rounded,
-            size: 16,
-            color: color,
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              isLoss ? t.lossLine(amount) : t.profitLine(amount),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium
-                  ?.copyWith(color: color, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
+    return Text(
+      amount,
+      semanticsLabel: profit.profit < 0
+          ? t.lossLine(amount)
+          : t.profitLine(amount),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: AppColors.of(context).forAmount(profit.profit),
+        fontWeight: FontWeight.w600,
       ),
     );
   }

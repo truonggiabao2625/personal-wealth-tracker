@@ -10,7 +10,7 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../assets/widgets/asset_type_style.dart';
 
-/// Phân bổ tài sản theo loại: biểu đồ vòng và chú thích. Bấm một loại để
+/// Phân bổ tài sản theo loại: biểu đồ vòng bên trái, chú thích bên phải. Bấm một loại để
 /// làm nổi loại đó, bấm lại để bỏ chọn.
 class AllocationCard extends StatefulWidget {
   const AllocationCard({super.key, required this.assets});
@@ -22,6 +22,8 @@ class AllocationCard extends StatefulWidget {
 }
 
 class _AllocationCardState extends State<AllocationCard> {
+  static const _chartSize = 124.0;
+
   /// Loại đang được chọn; null là không chọn loại nào.
   AssetType? _selected;
 
@@ -54,27 +56,21 @@ class _AllocationCardState extends State<AllocationCard> {
     final legend = Column(
       children: [for (final part in parts) _buildLegendRow(part)],
     );
+    // Người dùng để chữ to thì chú thích cần cả chiều ngang thẻ.
+    final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // Màn hình rộng thì đặt biểu đồ và chú thích cạnh nhau.
-            if (constraints.maxWidth >= 500) {
-              return Row(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        child: bigText
+            ? Column(children: [chart, const SizedBox(height: 12), legend])
+            : Row(
                 children: [
                   chart,
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 8),
                   Expanded(child: legend),
                 ],
-              );
-            }
-            return Column(
-              children: [chart, const SizedBox(height: 16), legend],
-            );
-          },
-        ),
+              ),
       ),
     );
   }
@@ -90,27 +86,16 @@ class _AllocationCardState extends State<AllocationCard> {
     final colors = theme.colorScheme;
     final selected = _selected;
 
-    // Chữ ở giữa vòng tròn.
-    final String label;
-    final String percent;
-    if (selected == null) {
-      label = t.groupCount(parts.length);
-      percent = '100%';
-    } else {
-      label = selected.label;
-      percent = _percentOf(parts.firstWhere((p) => p.key == selected).value);
-    }
-
     return GestureDetector(
       onTap: selected == null ? null : () => _select(null),
       child: SizedBox(
-        width: 164,
-        height: 164,
+        width: _chartSize,
+        height: _chartSize,
         child: Stack(
           alignment: Alignment.center,
           children: [
             CustomPaint(
-              size: const Size(164, 164),
+              size: const Size.square(_chartSize),
               painter: _DonutPainter(
                 segments: [
                   for (final part in parts)
@@ -123,31 +108,19 @@ class _AllocationCardState extends State<AllocationCard> {
                 trackColor: colors.surfaceContainerHighest,
               ),
             ),
+            // Chữ ở giữa vòng tròn: số nhóm, hoặc tỷ trọng của loại đang chọn.
             Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      percent,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: selected?.color(context) ?? colors.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.all(_strokeWidth + 8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  selected == null
+                      ? t.groupCount(parts.length)
+                      : _percentOf(
+                          parts.firstWhere((p) => p.key == selected).value,
+                        ),
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
             ),
           ],
@@ -175,41 +148,45 @@ class _AllocationCardState extends State<AllocationCard> {
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
+              margin: const EdgeInsets.only(top: 5),
               width: 10,
               height: 10,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
-                type.label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: isSelected ? FontWeight.w700 : null,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    type.label,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: isSelected ? FontWeight.w700 : null,
+                    ),
+                  ),
+                  Text(
+                    formatVnd(part.value),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-            Text(
-              formatVnd(part.value),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(
-              width: 48,
-              child: Text(
-                _percentOf(part.value),
-                textAlign: TextAlign.right,
-                style: theme.textTheme.titleSmall,
-              ),
-            ),
+            const SizedBox(width: 8),
+            Text(_percentOf(part.value), style: theme.textTheme.titleSmall),
           ],
         ),
       ),
     );
   }
 }
+
+/// Độ dày của vòng tròn.
+const _strokeWidth = 16.0;
 
 /// Một phần của vòng tròn.
 class _DonutSegment {
@@ -235,19 +212,19 @@ class _DonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final total = segments.fold<double>(0, (sum, s) => sum + s.value);
     final center = Offset(size.width / 2, size.height / 2);
-    const strokeWidth = 18.0;
-    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+    final radius = (math.min(size.width, size.height) - _strokeWidth) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
 
     if (total <= 0) {
       final paint = Paint()
         ..color = trackColor
         ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth;
+        ..strokeWidth = _strokeWidth;
       canvas.drawCircle(center, radius, paint);
       return;
     }
 
+    // Khe hở nhỏ giữa các phần để hai màu không dính vào nhau.
     final gap = segments.length > 1 ? 0.04 : 0.0;
     // Bắt đầu từ vị trí 12 giờ, vẽ theo chiều kim đồng hồ.
     var startAngle = -math.pi / 2;
@@ -260,8 +237,7 @@ class _DonutPainter extends CustomPainter {
             ? segment.color
             : segment.color.withValues(alpha: 0.25)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = segment.selected ? strokeWidth : strokeWidth - 3
-        ..strokeCap = StrokeCap.round;
+        ..strokeWidth = segment.selected ? _strokeWidth : _strokeWidth - 3;
 
       canvas.drawArc(rect, startAngle + gap / 2, drawSweep, false, paint);
       startAngle += sweep;

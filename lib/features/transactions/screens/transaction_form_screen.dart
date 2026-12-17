@@ -251,7 +251,6 @@ class _TransactionFormScreenState extends State<TransactionFormScreen>
         MoneyField(
           controller: _amountController,
           label: t.amount,
-          icon: Icons.attach_money_rounded,
           onChanged: markDirty,
           validator: _validateAmount,
         ),

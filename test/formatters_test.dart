@@ -41,7 +41,8 @@ void main() {
     test('formatRelativeDate', () {
       expect(formatRelativeDate(DateTime(2026, 11, 27, 23), now), 'Hôm nay');
       expect(formatRelativeDate(DateTime(2026, 11, 26, 1), now), 'Hôm qua');
-      expect(formatRelativeDate(DateTime(2026, 11, 20), now), '20/11/2026');
+      expect(formatRelativeDate(DateTime(2026, 11, 20), now), '20/11');
+      expect(formatRelativeDate(DateTime(2025, 11, 20), now), '20/11/2025');
     });
   });
 

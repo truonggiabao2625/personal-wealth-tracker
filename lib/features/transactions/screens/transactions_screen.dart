@@ -278,7 +278,7 @@ class _MonthFlow extends StatelessWidget {
               child: _FlowCard(
                 label: label(t.moneyInThisMonth, t.moneyIn),
                 amount: moneyIn,
-                color: appColors.gain,
+                color: appColors.forAmount(moneyIn),
                 icon: Icons.south_west_rounded,
               ),
             ),
@@ -287,7 +287,7 @@ class _MonthFlow extends StatelessWidget {
               child: _FlowCard(
                 label: label(t.moneyOutThisMonth, t.moneyOut),
                 amount: moneyOut,
-                color: appColors.loss,
+                color: appColors.forAmount(-moneyOut),
                 icon: Icons.north_east_rounded,
               ),
             ),
@@ -299,13 +299,7 @@ class _MonthFlow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                Icon(
-                  net < 0
-                      ? Icons.trending_down_rounded
-                      : Icons.trending_up_rounded,
-                  size: 18,
-                  color: appColors.forAmount(net),
-                ),
+                Icon(trendIcon(net), size: 18, color: appColors.forAmount(net)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

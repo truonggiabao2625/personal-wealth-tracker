@@ -10,40 +10,35 @@ class QuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.swap_vert_rounded,
-            label: t.quickTransaction,
-            onTap: () => context.push('/tong-quan/giao-dich/them'),
+    // Bốn ô luôn cao bằng nhau, kể cả khi có ô phải thu nhỏ chữ.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          _QuickActionButton(
+            icon: Icons.south_west_rounded,
+            label: t.quickDeposit,
+            onTap: () => context.push('/tong-quan/giao-dich/them?loai=deposit'),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.add_card_rounded,
-            label: t.navAssets,
+          _QuickActionButton(
+            icon: Icons.north_east_rounded,
+            label: t.quickWithdraw,
+            onTap: () =>
+                context.push('/tong-quan/giao-dich/them?loai=withdraw'),
+          ),
+          _QuickActionButton(
+            icon: Icons.add_rounded,
+            label: t.addAsset,
             onTap: () => context.push('/tai-san/them'),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickActionButton(
-            icon: Icons.flag_outlined,
-            label: t.navGoals,
-            onTap: () => context.push('/muc-tieu/them'),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _QuickActionButton(
+          _QuickActionButton(
             icon: Icons.insights_rounded,
             label: t.reports,
             onTap: () => context.push('/tong-quan/bao-cao'),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -64,31 +59,33 @@ class _QuickActionButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          onTap();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 22, color: colors.tertiary),
-              const SizedBox(height: 6),
-              // Chữ to (cài đặt cỡ chữ của điện thoại) thì thu nhỏ cho
-              // vừa ô thay vì cắt mất chữ.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: theme.textTheme.labelMedium,
-                  maxLines: 1,
+    return Expanded(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 22, color: colors.tertiary),
+                const SizedBox(height: 6),
+                // Chữ to (cài đặt cỡ chữ của điện thoại) thì thu nhỏ cho
+                // vừa ô thay vì cắt mất chữ.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: theme.textTheme.labelMedium,
+                    maxLines: 1,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

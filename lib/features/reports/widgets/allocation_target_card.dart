@@ -111,7 +111,7 @@ class AllocationTargetCard extends StatelessWidget {
                         ? t.aboveTarget(fmt(d.diff))
                         : t.belowTarget(fmt(-d.diff)),
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.tertiary,
+                      color: colors.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

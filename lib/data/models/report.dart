@@ -95,6 +95,18 @@ List<AssetProfit> profitByAsset(
   return result;
 }
 
+/// Cộng lãi/lỗ của nhiều tài sản thành một số chung, kèm tỷ lệ so với tổng
+/// tiền gốc (null khi tiền gốc không dương).
+({int profit, double? rate}) totalProfitOf(List<AssetProfit> items) {
+  var profit = 0;
+  var invested = 0;
+  for (final item in items) {
+    profit += item.profit;
+    invested += item.invested;
+  }
+  return (profit: profit, rate: invested > 0 ? profit / invested : null);
+}
+
 /// Tổng tiền vào, tiền ra và chênh lệch giá trong một tháng.
 class MonthSummary {
   const MonthSummary({
@@ -121,6 +133,9 @@ class MonthSummary {
 
   /// Tài sản tăng/giảm trong tháng: dòng tiền cộng chênh lệch giá.
   int get totalChange => netFlow + priceChange;
+
+  /// Tháng này có giao dịch nào không.
+  bool get hasActivity => inflow != 0 || outflow != 0 || priceChange != 0;
 }
 
 /// Thống kê [months] tháng gần nhất, tháng cũ nhất đứng đầu, tháng này ở cuối.

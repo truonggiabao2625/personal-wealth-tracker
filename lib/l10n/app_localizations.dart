@@ -1970,18 +1970,6 @@ abstract class AppLocalizations {
   /// **'Mục tiêu đang thực hiện'**
   String get goalsInProgress;
 
-  /// No description provided for @noRunningGoals.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có mục tiêu đang chạy'**
-  String get noRunningGoals;
-
-  /// No description provided for @noRunningGoalsHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đặt mục tiêu mới để theo dõi mỗi tháng.'**
-  String get noRunningGoalsHint;
-
   /// No description provided for @recentTransactions.
   ///
   /// In vi, this message translates to:
@@ -2059,18 +2047,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ẩn số tiền'**
   String get hideAmounts;
-
-  /// No description provided for @assetCount.
-  ///
-  /// In vi, this message translates to:
-  /// **'{count} tài sản'**
-  String assetCount(int count);
-
-  /// No description provided for @quickTransaction.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giao dịch'**
-  String get quickTransaction;
 
   /// No description provided for @reports.
   ///
@@ -2366,12 +2342,6 @@ abstract class AppLocalizations {
   /// **'Tháng {month}/{year}'**
   String monthYear(int month, int year);
 
-  /// No description provided for @noTransactionsShort.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không có giao dịch'**
-  String get noTransactionsShort;
-
   /// No description provided for @priceChange.
   ///
   /// In vi, this message translates to:
@@ -2587,6 +2557,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chênh lệch'**
   String get netFlow;
+
+  /// No description provided for @quickDeposit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nạp tiền'**
+  String get quickDeposit;
+
+  /// No description provided for @quickWithdraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút tiền'**
+  String get quickWithdraw;
+
+  /// No description provided for @noFlowThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này chưa nạp hoặc rút'**
+  String get noFlowThisMonth;
+
+  /// No description provided for @newGoalTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mục tiêu mới'**
+  String get newGoalTitle;
+
+  /// No description provided for @newGoalHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biết mỗi tháng cần để dành bao nhiêu'**
+  String get newGoalHint;
+
+  /// No description provided for @otherMonthsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các tháng khác không có giao dịch.'**
+  String get otherMonthsEmpty;
 }
 
 class _AppLocalizationsDelegate

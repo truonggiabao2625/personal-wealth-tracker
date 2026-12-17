@@ -301,64 +301,79 @@ class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
     required this.gain,
     required this.loss,
+    required this.neutral,
     required this.chart,
   });
 
-  /// Số tiền tăng (nạp thêm, lãi).
+  /// Số tiền tăng (nạp thêm, lãi): xanh lá.
   final Color gain;
 
-  /// Số tiền giảm (rút ra, lỗ).
+  /// Số tiền giảm (rút ra, lỗ): đỏ.
   final Color loss;
 
-  /// Bảng màu phân biệt các phần trên biểu đồ (vd. từng loại tài sản).
+  /// Số tiền bằng 0, không tăng không giảm: màu chữ thường.
+  final Color neutral;
+
+  /// Màu riêng của từng loại tài sản, theo đúng thứ tự trong `AssetType`:
+  /// tiền mặt, tiết kiệm, vàng, chứng khoán, tiền số, bất động sản, khác.
   final List<Color> chart;
 
-  /// Tăng: đen (kèm dấu + và mũi tên), giảm: cam cháy.
-  /// Biểu đồ chỉ dùng đen, xám và các sắc cam cho đúng phong cách.
+  // Các màu dưới đây đã được kiểm tra: đủ tương phản với nền thẻ, và mọi cặp
+  // màu vẫn phân biệt được với người mù màu đỏ - lục.
   static const light = AppColors(
-    gain: Color(0xFF0A0A0A),
-    loss: Color(0xFFFF5A1F),
+    gain: Color(0xFF0B7A55),
+    loss: Color(0xFFC62828),
+    neutral: Color(0xFF0A0A0A),
     chart: [
-      Color(0xFF0A0A0A), // đen
-      Color(0xFFFF5A1F), // cam cháy
-      Color(0xFF9E9E9E), // xám vừa
-      Color(0xFFFFB199), // cam nhạt
-      Color(0xFF4A4A4A), // xám đậm
-      Color(0xFFB23A12), // cam gỉ sét
-      Color(0xFFCFCFCF), // xám nhạt
+      Color(0xFF1E9A7A), // tiền mặt: xanh ngọc
+      Color(0xFF398AEA), // tiết kiệm: xanh dương
+      Color(0xFFBC8021), // vàng: vàng
+      Color(0xFF6734D8), // chứng khoán: tím
+      Color(0xFFBA0495), // tiền số: hồng đậm
+      Color(0xFFB12B00), // bất động sản: đỏ gạch
+      Color(0xFF575757), // khác: xám
     ],
   );
 
-  /// Bản tối: tăng là trắng, giảm vẫn cam cháy; xám sáng hơn để nổi
-  /// trên nền đen.
+  /// Bản tối: cùng các màu đó nhưng sáng hơn để nổi trên nền đen.
   static const dark = AppColors(
-    gain: Color(0xFFF2F2F2),
-    loss: Color(0xFFFF5A1F),
+    gain: Color(0xFF4ADE80),
+    loss: Color(0xFFFA5C55),
+    neutral: Color(0xFFF2F2F2),
     chart: [
-      Color(0xFFF2F2F2), // trắng
-      Color(0xFFFF5A1F), // cam cháy
-      Color(0xFF9E9E9E), // xám vừa
-      Color(0xFFFFB199), // cam nhạt
-      Color(0xFF6B6B6B), // xám đậm
-      Color(0xFFE0703F), // cam đất
-      Color(0xFFCFCFCF), // xám nhạt
+      Color(0xFF16B991),
+      Color(0xFF26A2FE),
+      Color(0xFFCA9406),
+      Color(0xFF8350F4),
+      Color(0xFFDB39B3),
+      Color(0xFFD03602),
+      Color(0xFF717171),
     ],
   );
 
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>() ?? light;
 
-  /// Màu cho một số tiền có dấu: âm là [loss], còn lại là [gain].
-  Color forAmount(int amount) => amount < 0 ? loss : gain;
+  /// Màu cho một số tiền có dấu: dương là [gain], âm là [loss].
+  Color forAmount(int amount) {
+    if (amount == 0) return neutral;
+    return amount > 0 ? gain : loss;
+  }
 
   /// Màu thứ [index] trong bảng màu biểu đồ (lặp lại nếu vượt quá).
   Color chartColor(int index) => chart[index % chart.length];
 
   @override
-  AppColors copyWith({Color? gain, Color? loss, List<Color>? chart}) {
+  AppColors copyWith({
+    Color? gain,
+    Color? loss,
+    Color? neutral,
+    List<Color>? chart,
+  }) {
     return AppColors(
       gain: gain ?? this.gain,
       loss: loss ?? this.loss,
+      neutral: neutral ?? this.neutral,
       chart: chart ?? this.chart,
     );
   }
@@ -369,7 +384,15 @@ class AppColors extends ThemeExtension<AppColors> {
     return AppColors(
       gain: Color.lerp(gain, other.gain, t)!,
       loss: Color.lerp(loss, other.loss, t)!,
+      neutral: Color.lerp(neutral, other.neutral, t)!,
       chart: t < 0.5 ? chart : other.chart,
     );
   }
+}
+
+/// Mũi tên đi kèm một số tiền có dấu: lên, xuống hoặc ngang.
+/// Luôn hiện cùng màu để không phân biệt lãi/lỗ chỉ bằng màu.
+IconData trendIcon(int amount) {
+  if (amount == 0) return Icons.trending_flat_rounded;
+  return amount > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded;
 }

@@ -141,7 +141,6 @@ class _GoldPriceCardState extends State<GoldPriceCard> {
     if (price == null) return Text(t.goldTypeNoPrice);
 
     final theme = Theme.of(context);
-    final appColors = AppColors.of(context);
     final value = price.valueOfChi(gold.chi);
     final diff = value - widget.asset.value;
     return Column(
@@ -157,7 +156,7 @@ class _GoldPriceCardState extends State<GoldPriceCard> {
               Text(
                 formatSignedVnd(diff),
                 style: theme.textTheme.titleSmall?.copyWith(
-                  color: diff < 0 ? appColors.loss : appColors.gain,
+                  color: AppColors.of(context).forAmount(diff),
                 ),
               ),
           ],
