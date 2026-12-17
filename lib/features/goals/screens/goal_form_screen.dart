@@ -1,19 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/utils/vnd_input_formatter.dart';
 import '../../../data/models/asset.dart';
 import '../../../data/models/goal.dart';
 import '../../../data/repositories/asset_repository.dart';
-import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/goal_repository.dart';
+import '../../../shared/widgets/edit_form_mixin.dart';
 import '../../../shared/widgets/form_helpers.dart';
-import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/live_data_mixin.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../widgets/goal_progress_bar.dart';
 import '../../../l10n/l10n.dart';
@@ -33,8 +29,8 @@ class GoalFormScreen extends StatefulWidget {
   State<GoalFormScreen> createState() => _GoalFormScreenState();
 }
 
-class _GoalFormScreenState extends State<GoalFormScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _GoalFormScreenState extends State<GoalFormScreen>
+    with LiveDataMixin, EditFormMixin {
   late final TextEditingController _nameController;
   late final TextEditingController _targetController;
   late final TextEditingController _savedController;
@@ -45,12 +41,17 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
 
   /// null nghĩa là chưa tải được danh sách tài sản.
   List<Asset>? _assets;
-  late final StreamSubscription<List<Asset>> _assetsSub;
-  bool _dirty = false;
-  bool _allowPop = false;
-  bool _saving = false;
 
   bool get _isEdit => widget.goal != null;
+
+  @override
+  void listenToData() {
+    listen(
+      widget.assets ?? assetRepository.watchAll(),
+      (data) => _assets = data,
+      onError: () {},
+    );
+  }
 
   @override
   void initState() {
@@ -65,10 +66,6 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     );
     _deadline = goal?.deadline;
     _assetId = goal?.assetId;
-    _assetsSub = (widget.assets ?? assetRepository.watchAll()).listen(
-      (assets) => setState(() => _assets = assets),
-      onError: (_) {},
-    );
   }
 
   /// Tài sản đang liên kết, null nếu không liên kết hoặc tài sản đã bị xóa.
@@ -88,15 +85,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
 
   @override
   void dispose() {
-    _assetsSub.cancel();
     _nameController.dispose();
     _targetController.dispose();
     _savedController.dispose();
     super.dispose();
-  }
-
-  void _markDirty() {
-    setState(() => _dirty = true);
   }
 
   Future<void> _pickDeadline() async {
@@ -108,15 +100,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       last: DateTime(now.year + 50),
     );
     if (!mounted || picked == null) return;
-    setState(() {
-      _deadline = picked;
-      _dirty = true;
-    });
+    _deadline = picked;
+    markDirty();
   }
 
   Future<void> _save() async {
-    if (_saving || !_formKey.currentState!.validate()) return;
-    setState(() => _saving = true);
+    if (!readyToSave()) return;
     final goal = Goal(
       id: widget.goal?.id ?? '',
       name: _nameController.text.trim(),
@@ -125,22 +114,10 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       deadline: _deadline,
       assetId: goalLinkToSave(_assetId, _assets),
     );
-    try {
-      final synced = _isEdit
-          ? await goalRepository.update(goal)
-          : await goalRepository.add(goal);
-      if (!mounted) return;
-      _allowPop = true;
-      showSaved(
-        context,
-        _isEdit ? t.goalUpdated : t.goalAdded,
-        synced: synced,
-      );
-      context.pop();
-    } on DataFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      showError(context, e.message);
+    if (_isEdit) {
+      await submit(() => goalRepository.update(goal), t.goalUpdated);
+    } else {
+      await submit(() => goalRepository.add(goal), t.goalAdded);
     }
   }
 
@@ -148,36 +125,18 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final goal = widget.goal!;
     final ok = await confirmDelete(context, goal.name);
     if (!mounted || !ok) return;
-    setState(() => _saving = true);
-    try {
-      final synced = await goalRepository.delete(goal);
-      if (!mounted) return;
-      _allowPop = true;
-      showSaved(context, t.goalDeleted, synced: synced);
-      context.pop();
-    } on DataFailure catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      showError(context, e.message);
-    }
+    await submit(() => goalRepository.delete(goal), t.goalDeleted);
   }
 
-  Future<void> _handleBack() async {
-    final discard = await confirmDiscardChanges(context);
-    if (!mounted || !discard) return;
-    setState(() => _allowPop = true);
-    context.pop();
-  }
-
+  /// Mục tiêu tạm từ các ô đang nhập, chỉ để xem trước tiến độ.
   Goal? _previewGoal() {
     final target = parseVnd(_targetController.text) ?? 0;
     if (target <= 0) return null;
-    final saved = _savedValue;
     return Goal(
       id: '',
       name: '',
       target: target,
-      saved: saved,
+      saved: _savedValue,
       deadline: _deadline,
     );
   }
@@ -203,183 +162,133 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final moneyFormatters = [
-      FilteringTextInputFormatter.digitsOnly,
-      VndInputFormatter(),
-    ];
     final previewGoal = _previewGoal();
 
-    return PopScope(
-      canPop: _allowPop || !_dirty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _handleBack();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(_isEdit ? t.editGoal : t.addGoal),
-          actions: [
-            if (_isEdit)
-              IconButton(
-                tooltip: t.deleteGoal,
-                icon: Icon(Icons.delete_outline_rounded, color: colors.error),
-                onPressed: _delete,
-              ),
-          ],
+    return buildForm(
+      title: _isEdit ? t.editGoal : t.addGoal,
+      saveLabel: _isEdit ? t.saveChanges : t.addGoal,
+      onSave: _save,
+      deleteLabel: _isEdit ? t.deleteGoal : null,
+      onDelete: _delete,
+      children: [
+        TextFormField(
+          controller: _nameController,
+          decoration: InputDecoration(
+            labelText: t.goalName,
+            hintText: t.goalNameHint,
+            prefixIcon: Icon(Icons.flag_outlined),
+          ),
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => markDirty(),
+          validator: (v) => validateRequired(v, t.goalNameLower),
         ),
-        bottomNavigationBar: BottomSaveBar(
-          label: _isEdit ? t.saveChanges : t.addGoal,
-          onSave: _save,
-          loading: _saving,
+        const SizedBox(height: 16),
+        MoneyField(
+          controller: _targetController,
+          label: t.goalTarget,
+          icon: Icons.track_changes_rounded,
+          onChanged: markDirty,
+          validator: validateAmount,
         ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(16),
+        const SizedBox(height: 10),
+        QuickAmountChips(controller: _targetController, onChanged: markDirty),
+        const SizedBox(height: 16),
+        // Chờ tải xong danh sách tài sản để ô chọn hiện đúng
+        // tài sản đã liên kết.
+        if (_assets case final assets?)
+          _AssetLinkField(
+            assets: assets,
+            value: _linkedAsset == null ? null : _assetId,
+            onChanged: (id) {
+              _assetId = id;
+              markDirty();
+            },
+          ),
+        const SizedBox(height: 16),
+        if (_linkedAsset case final linked?)
+          InputDecorator(
+            decoration: InputDecoration(
+              labelText: t.savedSoFar,
+              prefixIcon: Icon(Icons.savings_outlined),
+              helperText: t.linkedSavedHelper,
+              helperMaxLines: 2,
+            ),
+            child: Text(
+              formatVnd(savedFromAsset(linked)),
+              style: theme.textTheme.bodyLarge,
+            ),
+          )
+        else
+          MoneyField(
+            controller: _savedController,
+            label: t.savedSoFar,
+            icon: Icons.savings_outlined,
+            onChanged: markDirty,
+            validator: validateAmountOrZero,
+          ),
+        const SizedBox(height: 16),
+        DateField(
+          label: t.deadlineOptional,
+          value: _deadline,
+          emptyText: t.noDeadline,
+          onTap: _pickDeadline,
+          onClear: () {
+            _deadline = null;
+            markDirty();
+          },
+        ),
+        const SizedBox(height: 24),
+        // Xem trước tiến độ và số tiền cần để dành
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.tertiaryContainer,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: colors.tertiary),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ResponsiveCenter(
-                maxWidth: 600,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+              if (previewGoal != null) ...[
+                Row(
                   children: [
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: InputDecoration(
-                        labelText: t.goalName,
-                        hintText: t.goalNameHint,
-                        prefixIcon: Icon(Icons.flag_outlined),
+                    Text(
+                      t.projectedProgress,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
                       ),
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.next,
-                      onChanged: (_) => _markDirty(),
-                      validator: (v) => validateRequired(v, t.goalNameLower),
                     ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _targetController,
-                      decoration: InputDecoration(
-                        labelText: t.goalTarget,
-                        prefixIcon: Icon(Icons.track_changes_rounded),
-                        suffixText: '₫',
-                      ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: moneyFormatters,
-                      onChanged: (_) => _markDirty(),
-                      validator: validateAmount,
-                    ),
-                    const SizedBox(height: 10),
-                    QuickAmountChips(
-                      controller: _targetController,
-                      onChanged: _markDirty,
-                    ),
-                    const SizedBox(height: 16),
-                    // Chờ tải xong danh sách tài sản để ô chọn hiện đúng
-                    // tài sản đã liên kết.
-                    if (_assets case final assets?)
-                      _AssetLinkField(
-                        assets: assets,
-                        value: _linkedAsset == null ? null : _assetId,
-                        onChanged: (id) => setState(() {
-                          _assetId = id;
-                          _dirty = true;
-                        }),
-                      ),
-                    const SizedBox(height: 16),
-                    if (_linkedAsset case final linked?)
-                      InputDecorator(
-                        decoration: InputDecoration(
-                          labelText: t.savedSoFar,
-                          prefixIcon: Icon(Icons.savings_outlined),
-                          helperText: t.linkedSavedHelper,
-                          helperMaxLines: 2,
-                        ),
-                        child: Text(
-                          formatVnd(savedFromAsset(linked)),
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      )
-                    else
-                      TextFormField(
-                        controller: _savedController,
-                        decoration: InputDecoration(
-                          labelText: t.savedSoFar,
-                          prefixIcon: Icon(Icons.savings_outlined),
-                          suffixText: '₫',
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: moneyFormatters,
-                        onChanged: (_) => _markDirty(),
-                        validator: validateAmountOrZero,
-                      ),
-                    const SizedBox(height: 16),
-                    DateField(
-                      label: t.deadlineOptional,
-                      value: _deadline,
-                      emptyText: t.noDeadline,
-                      onTap: _pickDeadline,
-                      onClear: () => setState(() {
-                        _deadline = null;
-                        _dirty = true;
-                      }),
-                    ),
-                    const SizedBox(height: 24),
-                    // Xem trước tiến độ và số tiền cần để dành
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: colors.tertiaryContainer,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: colors.tertiary),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (previewGoal != null) ...[
-                            Row(
-                              children: [
-                                Text(
-                                  t.projectedProgress,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                                const Spacer(),
-                                Text(
-                                  '${(previewGoal.progress * 100).round()}%',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: colors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            GoalProgressBar(progress: previewGoal.progress),
-                            const SizedBox(height: 12),
-                          ],
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.lightbulb_outline_rounded,
-                                  color: colors.primary),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  _previewText(previewGoal),
-                                  style: theme.textTheme.bodyMedium
-                                      ?.copyWith(height: 1.4),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                    const Spacer(),
+                    Text(
+                      '${(previewGoal.progress * 100).round()}%',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: colors.primary,
                       ),
                     ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                GoalProgressBar(progress: previewGoal.progress),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lightbulb_outline_rounded, color: colors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      _previewText(previewGoal),
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -408,17 +317,18 @@ class _AssetLinkField extends StatelessWidget {
       items: [
         DropdownMenuItem<String?>(
           value: null,
-          child: Text(
-            t.noLinkManual,
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Text(t.noLinkManual, overflow: TextOverflow.ellipsis),
         ),
         for (final asset in assets)
           DropdownMenuItem<String?>(
             value: asset.id,
             child: Row(
               children: [
-                Icon(asset.type.icon, size: 18, color: asset.type.color(context)),
+                Icon(
+                  asset.type.icon,
+                  size: 18,
+                  color: asset.type.color(context),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

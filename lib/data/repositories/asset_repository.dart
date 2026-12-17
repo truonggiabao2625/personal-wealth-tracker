@@ -18,29 +18,25 @@ class AssetRepository {
       currentUserDoc().collection('goals');
 
   /// Danh sách tài sản, tự cập nhật khi có thay đổi. Giá trị lớn nhất lên đầu.
-  Stream<List<Asset>> watchAll() {
-    return _assets.orderBy('value', descending: true).snapshots().map(
-          (snap) => [
-            for (final doc in snap.docs) Asset.fromMap(doc.id, doc.data()),
-          ],
-        );
-  }
+  Stream<List<Asset>> watchAll() =>
+      watchList(_assets.orderBy('value', descending: true), Asset.fromMap);
 
   /// Thêm tài sản mới ([Asset.id] bị bỏ qua, Firestore tự tạo id).
-  Future<bool> add(Asset asset) async {
-    final synced = await runWrite(
-      () => _assets.add(asset.copyWith(updatedAt: DateTime.now()).toMap()),
-    );
-    netWorthRepository.recordToday().ignore();
-    return synced;
+  Future<bool> add(Asset asset) {
+    final batch = FirebaseFirestore.instance.batch();
+    batch.set(_assets.doc(), asset.copyWith(updatedAt: DateTime.now()).toMap());
+    return commitAndRecordNetWorth(batch);
   }
 
   /// Lưu tài sản đã sửa. Nếu giá trị đổi, ghi thêm một giao dịch
   /// "Điều chỉnh giá" để lịch sử khớp với giá trị mới.
-  Future<bool> update({required Asset before, required Asset after}) async {
+  Future<bool> update({required Asset before, required Asset after}) {
     final now = DateTime.now();
     final batch = FirebaseFirestore.instance.batch();
-    batch.update(_assets.doc(before.id), after.copyWith(updatedAt: now).toMap());
+    batch.update(
+      _assets.doc(before.id),
+      after.copyWith(updatedAt: now).toMap(),
+    );
 
     final change = after.value - before.value;
     if (change != 0) {
@@ -58,9 +54,7 @@ class AssetRepository {
       batch.set(_transactions.doc(), adjust.toMap());
     }
 
-    final synced = await runWrite(batch.commit);
-    netWorthRepository.recordToday().ignore();
-    return synced;
+    return commitAndRecordNetWorth(batch);
   }
 
   /// Xóa tài sản và toàn bộ giao dịch của nó. Mục tiêu đang liên kết được
@@ -89,9 +83,7 @@ class AssetRepository {
     }
     batch.delete(_assets.doc(asset.id));
 
-    final synced = await runWrite(batch.commit);
-    netWorthRepository.recordToday().ignore();
-    return synced;
+    return commitAndRecordNetWorth(batch);
   }
 }
 

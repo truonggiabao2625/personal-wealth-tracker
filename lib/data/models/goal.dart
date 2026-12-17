@@ -71,8 +71,7 @@ class Goal {
   bool isOverdue(DateTime now) {
     final end = deadline;
     if (end == null || isDone) return false;
-    return DateTime(end.year, end.month, end.day)
-        .isBefore(DateTime(now.year, now.month, now.day));
+    return dateOnly(end).isBefore(dateOnly(now));
   }
 
   /// Số tháng còn lại tính từ [now] tới hạn chót, làm tròn lên, ít nhất 1.

@@ -16,9 +16,7 @@ class AuthLayout extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: showBack
-          ? AppBar(backgroundColor: Colors.transparent)
-          : null,
+      appBar: showBack ? AppBar(backgroundColor: Colors.transparent) : null,
       body: Stack(
         children: [
           // Quầng sáng vàng mờ ở góc trên.

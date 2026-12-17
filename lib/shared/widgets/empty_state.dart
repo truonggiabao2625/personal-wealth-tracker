@@ -33,9 +33,7 @@ class EmptyState extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.primary.withValues(alpha: 0.12),
               shape: BoxShape.circle,
-              border: Border.all(
-                color: colors.primary.withValues(alpha: 0.28),
-              ),
+              border: Border.all(color: colors.primary.withValues(alpha: 0.28)),
             ),
             child: Icon(icon, size: 34, color: colors.primary),
           ),
@@ -49,8 +47,9 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               message!,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: colors.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
           ],

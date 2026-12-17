@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -7,7 +5,6 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../data/models/user_preferences.dart';
 import '../../data/repositories/preferences_repository.dart';
-import '../../features/auth/data/auth_repository.dart';
 import '../../l10n/l10n.dart';
 import '../l10n/language_controller.dart';
 
@@ -30,8 +27,8 @@ class ReminderService {
 
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
-  StreamSubscription<Object?>? _authSub;
-  StreamSubscription<UserPreferences>? _prefsSub;
+
+  /// Lịch đã hẹn với điện thoại.
   MonthlyReminder? _scheduled;
 
   /// Lịch nhắc mới nhất đọc được, để hẹn lại khi đổi ngôn ngữ.
@@ -58,21 +55,8 @@ class ReminderService {
       debugPrint('Không khởi tạo được thông báo: $e');
       return;
     }
-    _authSub = authRepository.authStateChanges().listen(_onAuthChanged);
+    listenToPreferences((prefs) => _apply(_latest = prefs.reminder));
     languageController.addListener(() => _apply(_latest));
-  }
-
-  void _onAuthChanged(Object? user) {
-    _prefsSub?.cancel();
-    _prefsSub = null;
-    if (user == null) {
-      _apply(_latest = null);
-      return;
-    }
-    _prefsSub = preferencesRepository.watch().listen(
-      (prefs) => _apply(_latest = prefs.reminder),
-      onError: (_) {},
-    );
   }
 
   /// Xin quyền hiện thông báo (Android 13 trở lên). Trả false nếu bị từ chối.
@@ -86,6 +70,7 @@ class ReminderService {
     return await android.requestNotificationsPermission() ?? false;
   }
 
+  /// Hẹn thông báo theo [reminder]; null thì hủy. Không đổi gì thì bỏ qua.
   Future<void> _apply(MonthlyReminder? reminder) async {
     if (!_ready) return;
     if (reminder == _scheduled && t.localeName == _scheduledLocale) return;
@@ -120,11 +105,6 @@ class ReminderService {
       if (loc.currentTimeZone.offset == offset) return loc;
     }
     return tz.UTC;
-  }
-
-  void dispose() {
-    _authSub?.cancel();
-    _prefsSub?.cancel();
   }
 }
 

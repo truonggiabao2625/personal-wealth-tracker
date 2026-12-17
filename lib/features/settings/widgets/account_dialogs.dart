@@ -40,13 +40,7 @@ List<Widget> _dialogActions({
     FilledButton(
       style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
       onPressed: loading ? null : onConfirm,
-      child: loading
-          ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : Text(label),
+      child: loading ? const SmallSpinner() : Text(label),
     ),
   ];
 }

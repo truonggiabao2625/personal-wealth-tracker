@@ -49,9 +49,7 @@ class _ReminderTileState extends State<ReminderTile> {
       setState(() => _reminder = reminder);
       showSaved(
         context,
-        reminder == null
-            ? t.reminderOff
-            : t.reminderWillRemind(reminder.label),
+        reminder == null ? t.reminderOff : t.reminderWillRemind(reminder.label),
         synced: synced,
       );
     } on DataFailure catch (e) {
@@ -66,10 +64,7 @@ class _ReminderTileState extends State<ReminderTile> {
     final allowed = await reminderService.requestPermission();
     if (!mounted) return;
     if (!allowed) {
-      showError(
-        context,
-        t.notifPermissionDenied,
-      );
+      showError(context, t.notifPermissionDenied);
       return;
     }
     await _edit(

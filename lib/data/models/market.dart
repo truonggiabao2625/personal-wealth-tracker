@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import '../../l10n/l10n.dart';
 
 /// Giá một loại vàng trong nước, tính bằng đồng cho mỗi lượng (10 chỉ).

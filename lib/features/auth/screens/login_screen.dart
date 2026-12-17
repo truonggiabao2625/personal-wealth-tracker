@@ -67,10 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        AuthHeader(
-          title: t.welcomeBack,
-          subtitle: t.loginSubtitle,
-        ),
+        AuthHeader(title: t.welcomeBack, subtitle: t.loginSubtitle),
         Form(
           key: _formKey,
           child: AutofillGroup(
@@ -110,11 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        LoadingButton(
-          label: t.signIn,
-          loading: _loading,
-          onPressed: _submit,
-        ),
+        LoadingButton(label: t.signIn, loading: _loading, onPressed: _submit),
         const SizedBox(height: 24),
         GoogleSignInSection(
           enabled: !_loading,

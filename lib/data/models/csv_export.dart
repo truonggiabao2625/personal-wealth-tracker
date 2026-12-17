@@ -35,14 +35,7 @@ String assetsCsv(List<Asset> assets) => toCsv([
 String transactionsCsv(List<AssetTransaction> transactions) {
   final sorted = [...transactions]..sort((a, b) => b.date.compareTo(a.date));
   return toCsv([
-    [
-      t.csvDate,
-      t.csvAsset,
-      t.csvType,
-      t.csvAmount,
-      t.csvSigned,
-      t.csvNote,
-    ],
+    [t.csvDate, t.csvAsset, t.csvType, t.csvAmount, t.csvSigned, t.csvNote],
     for (final tx in sorted)
       [
         _date.format(tx.date),

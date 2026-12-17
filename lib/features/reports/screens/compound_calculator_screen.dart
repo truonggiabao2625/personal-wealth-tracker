@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/utils/formatters.dart';
-import '../../../core/utils/vnd_input_formatter.dart';
 import '../../../data/models/projection.dart';
-import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/divided_card.dart';
+import '../../../shared/widgets/form_helpers.dart';
+import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../widgets/report_charts.dart';
 import '../../../l10n/l10n.dart';
@@ -51,10 +52,6 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final moneyFormatters = [
-      FilteringTextInputFormatter.digitsOnly,
-      VndInputFormatter(),
-    ];
     final rate = _rate;
     final initial = parseVnd(_initialController.text) ?? 0;
     final monthly = parseVnd(_monthlyController.text) ?? 0;
@@ -67,94 +64,75 @@ class _CompoundCalculatorScreenState extends State<CompoundCalculatorScreen> {
             years: _years,
           );
 
-    void refresh(String _) => setState(() {});
+    // Gõ tới đâu tính lại tới đó.
+    void refresh() => setState(() {});
 
     return Scaffold(
       appBar: AppBar(title: Text(t.compoundCalculator)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      body: PageList(
+        maxWidth: 600,
         children: [
-          ResponsiveCenter(
-            maxWidth: 600,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
-                  controller: _initialController,
-                  decoration: InputDecoration(
-                    labelText: t.initialAmount,
-                    prefixIcon: Icon(Icons.account_balance_wallet_outlined),
-                    suffixText: '₫',
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: moneyFormatters,
-                  onChanged: refresh,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _monthlyController,
-                  decoration: InputDecoration(
-                    labelText: t.monthlyContribution,
-                    prefixIcon: Icon(Icons.event_repeat_rounded),
-                    suffixText: '₫',
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: moneyFormatters,
-                  onChanged: refresh,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _rateController,
-                  decoration: InputDecoration(
-                    labelText: t.annualRate,
-                    prefixIcon: const Icon(Icons.percent_rounded),
-                    suffixText: t.percentPerYear,
-                    errorText: rate == null ? t.rateRangeError : null,
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                  ],
-                  onChanged: refresh,
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Text(t.duration, style: theme.textTheme.titleSmall),
-                    const Spacer(),
-                    Text(t.yearsCount(_years), style: theme.textTheme.titleSmall),
-                  ],
-                ),
-                Slider(
-                  value: _years.toDouble(),
-                  min: 1,
-                  max: 40,
-                  divisions: 39,
-                  label: t.yearsCount(_years),
-                  onChanged: (v) {
-                    if (v.round() != _years) HapticFeedback.selectionClick();
-                    setState(() => _years = v.round());
-                  },
-                ),
-                if (rows.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _ResultCard(rows: rows, initial: initial),
-                  const SizedBox(height: 28),
-                  SectionHeader(title: t.byYear),
-                  _YearTable(rows: rows),
-                  const SizedBox(height: 12),
-                  Text(
-                    t.compoundNote,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          MoneyField(
+            controller: _initialController,
+            label: t.initialAmount,
+            icon: Icons.account_balance_wallet_outlined,
+            onChanged: refresh,
           ),
+          const SizedBox(height: 16),
+          MoneyField(
+            controller: _monthlyController,
+            label: t.monthlyContribution,
+            icon: Icons.event_repeat_rounded,
+            onChanged: refresh,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _rateController,
+            decoration: InputDecoration(
+              labelText: t.annualRate,
+              prefixIcon: const Icon(Icons.percent_rounded),
+              suffixText: t.percentPerYear,
+              errorText: rate == null ? t.rateRangeError : null,
+            ),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
+            onChanged: (_) => refresh(),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text(t.duration, style: theme.textTheme.titleSmall),
+              const Spacer(),
+              Text(t.yearsCount(_years), style: theme.textTheme.titleSmall),
+            ],
+          ),
+          Slider(
+            value: _years.toDouble(),
+            min: 1,
+            max: 40,
+            divisions: 39,
+            label: t.yearsCount(_years),
+            onChanged: (v) {
+              if (v.round() != _years) HapticFeedback.selectionClick();
+              setState(() => _years = v.round());
+            },
+          ),
+          if (rows.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _ResultCard(rows: rows, initial: initial),
+            const SizedBox(height: 28),
+            SectionHeader(title: t.byYear),
+            _YearTable(rows: rows),
+            const SizedBox(height: 12),
+            Text(
+              t.compoundNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -266,29 +244,24 @@ class _YearTable extends StatelessWidget {
               if (r.year % 5 == 0 || r.year == 1 || r == rows.last) r,
           ];
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < shown.length; i++) ...[
-            if (i > 0) const Divider(height: 1),
-            ListTile(
-              title: Text(t.yearN(shown[i].year)),
-              subtitle: Text(
-                t.principalAndInterest(
-                  formatVnd(shown[i].contributed),
-                  formatVnd(shown[i].interest),
-                ),
-                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+    return DividedCard(
+      children: [
+        for (final row in shown)
+          ListTile(
+            title: Text(t.yearN(row.year)),
+            subtitle: Text(
+              t.principalAndInterest(
+                formatVnd(row.contributed),
+                formatVnd(row.interest),
               ),
-              trailing: Text(
-                formatVnd(shown[i].balance),
-                style: theme.textTheme.titleSmall,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
-          ],
-        ],
-      ),
+            trailing: Text(
+              formatVnd(row.balance),
+              style: theme.textTheme.titleSmall,
+            ),
+          ),
+      ],
     );
   }
 }

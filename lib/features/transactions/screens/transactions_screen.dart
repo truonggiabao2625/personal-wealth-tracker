@@ -6,9 +6,11 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/asset_transaction.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../../shared/widgets/divided_card.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/responsive_center.dart';
-import '../../../shared/widgets/stream_view.dart';
+import '../../../shared/widgets/live_data_mixin.dart';
+import '../../../shared/widgets/page_list.dart';
+import '../../../shared/widgets/search_field.dart';
 import '../widgets/transaction_tile.dart';
 import '../../../l10n/l10n.dart';
 
@@ -25,13 +27,24 @@ class TransactionsScreen extends StatefulWidget {
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
 
-class _TransactionsScreenState extends State<TransactionsScreen> {
+class _TransactionsScreenState extends State<TransactionsScreen>
+    with LiveDataMixin {
+  /// null nghĩa là đang tải.
+  List<AssetTransaction>? _transactions;
+
+  /// Loại đang lọc; null là mọi loại.
   TransactionType? _filter;
 
   /// Tháng đang lọc (ngày 1 của tháng); null là mọi tháng.
   DateTime? _month;
   bool _searching = false;
   final _searchController = TextEditingController();
+
+  @override
+  void listenToData() {
+    final watch = widget.watch ?? transactionRepository.watchAll;
+    listen(watch(), (data) => _transactions = data);
+  }
 
   @override
   void dispose() {
@@ -56,88 +69,39 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     });
   }
 
-  Future<void> _onRefresh() async {
+  void _addTransaction() {
     HapticFeedback.lightImpact();
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (mounted) setState(() {});
+    context.push('/tong-quan/giao-dich/them');
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamView<List<AssetTransaction>>(
-      create: widget.watch ?? transactionRepository.watchAll,
-      title: t.transactionHistory,
-      builder: _buildLoaded,
-    );
-  }
+    final all = _transactions;
+    if (loadFailed || all == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t.transactionHistory)),
+        body: loadingOrError(),
+      );
+    }
 
-  Widget _buildLoaded(BuildContext context, List<AssetTransaction> all) {
-    final now = DateTime.now();
-
-    final month = _month;
+    // Lọc theo từ khóa và tháng trước, rồi mới lọc theo loại: số đếm trên
+    // các nút loại lấy từ bước đầu.
     final matched = filterTransactions(
       all,
       query: _searchController.text,
-      month: month,
+      month: _month,
     );
-
-    // Tiền vào/ra của tháng đang chọn (mặc định tháng này), chỉ tính nạp
-    // và rút, không tính điều chỉnh giá.
-    var monthIn = 0;
-    var monthOut = 0;
-    for (final item in filterTransactions(all, month: month ?? now)) {
-      if (item.type == TransactionType.deposit) {
-        monthIn += item.amount;
-      } else if (item.type == TransactionType.withdraw) {
-        monthOut += item.amount;
-      }
-    }
-    String flowLabel(String thisMonth, String label) =>
-        month == null ? thisMonth : '$label ${month.month}/${month.year}';
-
-    // Số trên nút lọc theo loại đếm trong kết quả đang tìm.
-    final counts = <TransactionType, int>{};
-    for (final item in matched) {
-      counts[item.type] = (counts[item.type] ?? 0) + 1;
-    }
-    final depositCount = counts[TransactionType.deposit] ?? 0;
-    final withdrawCount = counts[TransactionType.withdraw] ?? 0;
-    final adjustCount = counts[TransactionType.adjust] ?? 0;
-
-    final items = _filter == null
+    final shown = _filter == null
         ? matched
         : matched.where((item) => item.type == _filter).toList();
-    final hasFilter = _filter != null || month != null || _searching;
-    final hasAdjust = all.any((item) => item.type == TransactionType.adjust);
-
-    // Nhóm giao dịch theo nhãn ngày ("Hôm nay", "Hôm qua", dd/MM/yyyy).
-    final groups = <String, List<AssetTransaction>>{};
-    for (final item in items) {
-      groups
-          .putIfAbsent(formatRelativeDate(item.date, now), () => [])
-          .add(item);
-    }
-
-    final theme = Theme.of(context);
-    final appColors = AppColors.of(context);
-    final netMonth = monthIn - monthOut;
 
     return Scaffold(
       appBar: AppBar(
         title: _searching
-            ? TextField(
+            ? SearchField(
                 controller: _searchController,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: t.searchTransactionsHint,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
-                  contentPadding: EdgeInsets.zero,
-                ),
-                onChanged: (_) => setState(() {}),
+                hint: t.searchTransactionsHint,
+                onChanged: () => setState(() {}),
               )
             : Text(t.transactionHistory),
         actions: [
@@ -152,201 +116,217 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          context.push('/tong-quan/giao-dich/them');
-        },
+        onPressed: _addTransaction,
         icon: const Icon(Icons.add_rounded),
         label: Text(t.addTransaction),
       ),
-      body: RefreshIndicator(
-        onRefresh: _onRefresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      body: PageList(
+        onRefresh: refresh,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        children: [
+          // Đang tìm thì ẩn phần tổng để kết quả hiện ngay bên dưới.
+          if (!_searching) ...[
+            _MonthFlow(transactions: all, month: _month),
+            const SizedBox(height: 16),
+          ],
+          _buildFilters(all, matched),
+          if (shown.isEmpty) _buildEmpty() else ..._buildDays(shown),
+        ],
+      ),
+    );
+  }
+
+  /// Hàng nút lọc theo tháng và theo loại.
+  Widget _buildFilters(
+    List<AssetTransaction> all,
+    List<AssetTransaction> matched,
+  ) {
+    final appColors = AppColors.of(context);
+
+    Widget chip(TransactionType type, IconData icon, Color color) {
+      final count = matched.where((item) => item.type == type).length;
+      return ChoiceChip(
+        avatar: Icon(icon, size: 18, color: color),
+        label: Text('${type.label} ($count)'),
+        selected: _filter == type,
+        onSelected: (_) => _setFilter(type),
+      );
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 8,
+        children: [
+          if (all.isNotEmpty)
+            _MonthMenu(
+              months: transactionMonths(all),
+              selected: _month,
+              onSelected: (month) => setState(() => _month = month),
+            ),
+          ChoiceChip(
+            label: Text(t.allCount(matched.length)),
+            selected: _filter == null,
+            onSelected: (_) => _setFilter(null),
+          ),
+          chip(
+            TransactionType.deposit,
+            Icons.south_west_rounded,
+            appColors.gain,
+          ),
+          chip(
+            TransactionType.withdraw,
+            Icons.north_east_rounded,
+            appColors.loss,
+          ),
+          if (all.any((item) => item.type == TransactionType.adjust))
+            chip(
+              TransactionType.adjust,
+              Icons.show_chart_rounded,
+              Theme.of(context).colorScheme.primary,
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _setFilter(TransactionType? type) {
+    HapticFeedback.selectionClick();
+    setState(() => _filter = type);
+  }
+
+  /// Không có gì để hiện: do bộ lọc, hoặc do chưa có giao dịch nào.
+  Widget _buildEmpty() {
+    final hasFilter = _filter != null || _month != null || _searching;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: EmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: t.noMatchingTransactions,
+        message: hasFilter ? t.noMatchHint : t.noTxHint,
+        actionLabel: hasFilter ? t.viewAll : t.addTransaction,
+        onAction: hasFilter ? _clearFilters : _addTransaction,
+      ),
+    );
+  }
+
+  /// Giao dịch gom theo ngày: mỗi ngày một tiêu đề và một thẻ.
+  List<Widget> _buildDays(List<AssetTransaction> items) {
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+
+    // Khóa là nhãn ngày ("Hôm nay", "Hôm qua", dd/MM/yyyy). Map giữ thứ tự
+    // thêm vào nên ngày mới nhất vẫn ở trên.
+    final days = <String, List<AssetTransaction>>{};
+    for (final item in items) {
+      final day = formatRelativeDate(item.date, now);
+      days.putIfAbsent(day, () => []).add(item);
+    }
+
+    return [
+      for (final MapEntry(key: day, value: dayItems) in days.entries) ...[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
+          child: Text(
+            day,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        DividedCard(
+          indent: 72,
           children: [
-            ResponsiveCenter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Đang tìm thì ẩn phần tổng để kết quả hiện ngay bên dưới.
-                  if (!_searching) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _FlowCard(
-                            label: flowLabel(t.moneyInThisMonth, t.moneyIn),
-                            amount: monthIn,
-                            color: appColors.gain,
-                            icon: Icons.south_west_rounded,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _FlowCard(
-                            label: flowLabel(t.moneyOutThisMonth, t.moneyOut),
-                            amount: monthOut,
-                            color: appColors.loss,
-                            icon: Icons.north_east_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              netMonth >= 0
-                                  ? Icons.trending_up_rounded
-                                  : Icons.trending_down_rounded,
-                              size: 18,
-                              color: netMonth >= 0
-                                  ? appColors.gain
-                                  : appColors.loss,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                flowLabel(t.netThisMonth, t.netFlow),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${netMonth >= 0 ? '+' : '−'}${formatVnd(netMonth.abs())}',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: netMonth >= 0
-                                    ? appColors.gain
-                                    : appColors.loss,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        if (all.isNotEmpty) ...[
-                          _MonthMenu(
-                            months: transactionMonths(all),
-                            selected: month,
-                            onSelected: (value) =>
-                                setState(() => _month = value),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        ChoiceChip(
-                          label: Text(t.allCount(matched.length)),
-                          selected: _filter == null,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _filter = null);
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          avatar: Icon(
-                            Icons.south_west_rounded,
-                            size: 18,
-                            color: appColors.gain,
-                          ),
-                          label: Text('${t.txDeposit} ($depositCount)'),
-                          selected: _filter == TransactionType.deposit,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _filter = TransactionType.deposit);
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          avatar: Icon(
-                            Icons.north_east_rounded,
-                            size: 18,
-                            color: appColors.loss,
-                          ),
-                          label: Text('${t.txWithdraw} ($withdrawCount)'),
-                          selected: _filter == TransactionType.withdraw,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _filter = TransactionType.withdraw);
-                          },
-                        ),
-                        if (hasAdjust) ...[
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            avatar: Icon(
-                              Icons.show_chart_rounded,
-                              size: 18,
-                              color: theme.colorScheme.primary,
-                            ),
-                            label: Text('${t.txAdjust} ($adjustCount)'),
-                            selected: _filter == TransactionType.adjust,
-                            onSelected: (_) {
-                              HapticFeedback.selectionClick();
-                              setState(() => _filter = TransactionType.adjust);
-                            },
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (groups.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: EmptyState(
-                        icon: Icons.receipt_long_outlined,
-                        title: t.noMatchingTransactions,
-                        message: hasFilter ? t.noMatchHint : t.noTxHint,
-                        actionLabel: hasFilter ? t.viewAll : t.addTransaction,
-                        onAction: hasFilter
-                            ? _clearFilters
-                            : () => context.push('/tong-quan/giao-dich/them'),
-                      ),
-                    )
-                  else
-                    for (final entry in groups.entries) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
-                        child: Text(
-                          entry.key,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < entry.value.length; i++) ...[
-                              if (i > 0) const Divider(indent: 72),
-                              SwipeableTransactionTile(
-                                item: entry.value[i],
-                                showDate: false,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                ],
+            for (final item in dayItems)
+              SwipeableTransactionTile(item: item, showDate: false),
+          ],
+        ),
+      ],
+    ];
+  }
+}
+
+/// Tiền vào, tiền ra và chênh lệch của tháng [month] (null là tháng này).
+/// Chỉ tính nạp và rút, không tính điều chỉnh giá.
+class _MonthFlow extends StatelessWidget {
+  const _MonthFlow({required this.transactions, required this.month});
+
+  final List<AssetTransaction> transactions;
+  final DateTime? month;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final appColors = AppColors.of(context);
+    final items = filterTransactions(
+      transactions,
+      month: month ?? DateTime.now(),
+    );
+    final moneyIn = sumOfType(items, TransactionType.deposit);
+    final moneyOut = sumOfType(items, TransactionType.withdraw);
+    final net = moneyIn - moneyOut;
+
+    // "Tiền vào tháng này", hoặc "Tiền vào 11/2026" khi chọn một tháng.
+    String label(String thisMonth, String name) =>
+        month == null ? thisMonth : '$name ${month!.month}/${month!.year}';
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _FlowCard(
+                label: label(t.moneyInThisMonth, t.moneyIn),
+                amount: moneyIn,
+                color: appColors.gain,
+                icon: Icons.south_west_rounded,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _FlowCard(
+                label: label(t.moneyOutThisMonth, t.moneyOut),
+                amount: moneyOut,
+                color: appColors.loss,
+                icon: Icons.north_east_rounded,
               ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 10),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(
+                  net < 0
+                      ? Icons.trending_down_rounded
+                      : Icons.trending_up_rounded,
+                  size: 18,
+                  color: appColors.forAmount(net),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label(t.netThisMonth, t.netFlow),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  formatSignedVnd(net),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: appColors.forAmount(net),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -369,17 +349,19 @@ class _MonthMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    // Bọc trong record vì PopupMenuButton không báo khi chọn giá trị null.
-    return PopupMenuButton<(DateTime?,)>(
+    return PopupMenuButton<DateTime>(
       tooltip: t.filterByMonth,
-      initialValue: (selected,),
-      onSelected: (value) {
-        HapticFeedback.selectionClick();
-        onSelected(value.$1);
-      },
       itemBuilder: (context) => [
-        for (final month in <DateTime?>[null, ...months])
-          PopupMenuItem(value: (month,), child: Text(_label(month))),
+        // null là "Mọi tháng".
+        for (final month in [null, ...months])
+          CheckedPopupMenuItem(
+            checked: month == selected,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onSelected(month);
+            },
+            child: Text(_label(month)),
+          ),
       ],
       child: Chip(
         avatar: const Icon(Icons.calendar_month_rounded, size: 18),
@@ -396,6 +378,7 @@ class _MonthMenu extends StatelessWidget {
   }
 }
 
+/// Ô tiền vào hoặc tiền ra.
 class _FlowCard extends StatelessWidget {
   const _FlowCard({
     required this.label,

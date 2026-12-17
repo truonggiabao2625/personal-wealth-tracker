@@ -37,13 +37,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     try {
       await authRepository.sendPasswordReset(_emailController.text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            t.resetSent,
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t.resetSent)));
       context.pop();
       return;
     } on AuthFailure catch (e) {

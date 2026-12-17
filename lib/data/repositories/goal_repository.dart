@@ -9,13 +9,8 @@ class GoalRepository {
       currentUserDoc().collection('goals');
 
   /// Danh sách mục tiêu, tự cập nhật khi có thay đổi.
-  Stream<List<Goal>> watchAll() {
-    return _goals.orderBy('name').snapshots().map(
-          (snap) => [
-            for (final doc in snap.docs) Goal.fromMap(doc.id, doc.data()),
-          ],
-        );
-  }
+  Stream<List<Goal>> watchAll() =>
+      watchList(_goals.orderBy('name'), Goal.fromMap);
 
   Future<bool> add(Goal goal) => runWrite(() => _goals.add(goal.toMap()));
 

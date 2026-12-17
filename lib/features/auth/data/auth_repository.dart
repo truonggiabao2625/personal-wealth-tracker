@@ -46,31 +46,25 @@ class AuthRepository {
 
   /// Đăng nhập bằng email.
   Future<void> signIn(String email, String password) async {
-    try {
-      await _auth.signInWithEmailAndPassword(
+    await _translateErrors(
+      () => _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: password,
-      );
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
+      ),
+    );
   }
 
   /// Đăng ký: tạo tài khoản, lưu họ tên, rồi tạo hồ sơ
   /// `users/{uid}` trên Firestore (dữ liệu của người dùng nằm dưới đây).
   Future<void> register(String name, String email, String password) async {
-    final User user;
-    try {
+    final user = await _translateErrors(() async {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
       );
-      user = credential.user!;
-      await user.updateDisplayName(name.trim());
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
-
+      await credential.user!.updateDisplayName(name.trim());
+      return credential.user!;
+    });
     await _createProfile(user, name.trim());
   }
 
@@ -81,13 +75,9 @@ class AuthRepository {
     final credential = await _googleCredential();
     if (credential == null) return false;
 
-    final UserCredential result;
-    try {
-      result = await _auth.signInWithCredential(credential);
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
-
+    final result = await _translateErrors(
+      () => _auth.signInWithCredential(credential),
+    );
     final user = result.user!;
     if (result.additionalUserInfo?.isNewUser ?? false) {
       await _createProfile(user, user.displayName ?? '');
@@ -120,47 +110,35 @@ class AuthRepository {
       });
     } on FirebaseException {
       // Tài khoản đã tạo xong, chỉ hồ sơ chưa lưu được.
-      throw AuthFailure(
-        t.errProfileNotSaved,
-      );
+      throw AuthFailure(t.errProfileNotSaved);
     }
   }
 
   /// Gửi thư đặt lại mật khẩu (thư viết bằng tiếng Việt).
   Future<void> sendPasswordReset(String email) async {
-    try {
+    await _translateErrors(() async {
       await _auth.setLanguageCode(t.localeName);
       await _auth.sendPasswordResetEmail(email: email.trim());
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
+    });
   }
 
   /// Đổi tên hiển thị: cập nhật cả Firebase Auth và hồ sơ `users/{uid}`.
   Future<void> updateDisplayName(String name) async {
     final user = _auth.currentUser;
     if (user == null) {
-      throw AuthFailure(
-        t.errSessionExpired,
-      );
+      throw AuthFailure(t.errSessionExpired);
     }
     final trimmed = name.trim();
-    try {
+    await _translateErrors(() async {
       await user.updateDisplayName(trimmed);
       // Tải lại để userChanges phát tên mới cho các màn đang hiện.
       await user.reload();
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
-    try {
       await runWrite(
         () => _firestore.collection('users').doc(user.uid).set({
           'name': trimmed,
         }, SetOptions(merge: true)),
       );
-    } on DataFailure catch (e) {
-      throw AuthFailure(e.message);
-    }
+    });
   }
 
   /// Đổi mật khẩu (chỉ tài khoản đăng ký bằng email): xác nhận mật khẩu
@@ -172,9 +150,7 @@ class AuthRepository {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
-      throw AuthFailure(
-        t.errSessionExpired,
-      );
+      throw AuthFailure(t.errSessionExpired);
     }
     try {
       await user.reauthenticateWithCredential(
@@ -186,11 +162,7 @@ class AuthRepository {
       }
       throw AuthFailure(_messageFor(e.code));
     }
-    try {
-      await user.updatePassword(newPassword);
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
+    await _translateErrors(() => user.updatePassword(newPassword));
   }
 
   Future<void> signOut() async {
@@ -220,9 +192,7 @@ class AuthRepository {
     final user = _auth.currentUser;
     final email = user?.email;
     if (user == null || email == null) {
-      throw AuthFailure(
-        t.errSessionExpired,
-      );
+      throw AuthFailure(t.errSessionExpired);
     }
 
     // Firebase chỉ cho xóa tài khoản vừa đăng nhập gần đây, nên xác nhận
@@ -246,26 +216,30 @@ class AuthRepository {
         throw AuthFailure(t.errPasswordWrong);
       }
       if (e.code == 'user-mismatch') {
-        throw AuthFailure(
-          t.errGoogleAccountMismatch,
-        );
+        throw AuthFailure(t.errGoogleAccountMismatch);
       }
       throw AuthFailure(_messageFor(e.code));
     }
 
-    try {
+    // Xóa dữ liệu trước: xóa tài khoản rồi thì không còn quyền xóa dữ liệu.
+    await _translateErrors(() async {
       await userDataRepository.deleteAllData(user.uid);
+      await user.delete();
+    });
+    await _signOutGoogle();
+    return true;
+  }
+
+  /// Chạy [action]; nếu Firebase báo lỗi thì đổi sang [AuthFailure] với câu
+  /// tiếng Việt để màn hình chỉ việc hiện ra.
+  Future<R> _translateErrors<R>(Future<R> Function() action) async {
+    try {
+      return await action();
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_messageFor(e.code));
     } on DataFailure catch (e) {
       throw AuthFailure(e.message);
     }
-
-    try {
-      await user.delete();
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_messageFor(e.code));
-    }
-    await _signOutGoogle();
-    return true;
   }
 
   String _googleMessageFor(GoogleSignInExceptionCode code) {

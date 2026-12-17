@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -11,10 +9,11 @@ import '../../../data/models/asset_transaction.dart';
 import '../../../data/models/report.dart';
 import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/transaction_repository.dart';
+import '../../../shared/widgets/divided_card.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/live_data_mixin.dart';
+import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/section_header.dart';
-import '../../../shared/widgets/stream_view.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../reports/widgets/report_charts.dart';
 import '../../transactions/widgets/transaction_tile.dart';
@@ -43,18 +42,30 @@ class AssetDetailScreen extends StatefulWidget {
   State<AssetDetailScreen> createState() => _AssetDetailScreenState();
 }
 
-class _AssetDetailScreenState extends State<AssetDetailScreen> {
+class _AssetDetailScreenState extends State<AssetDetailScreen>
+    with LiveDataMixin {
   late Asset _asset = widget.initial;
+
+  /// Giao dịch của riêng tài sản này; null nghĩa là đang tải.
   List<AssetTransaction>? _transactions;
-  bool _hasError = false;
   bool _deleted = false;
   bool _closing = false;
-  final _subscriptions = <StreamSubscription<Object?>>[];
 
   @override
-  void initState() {
-    super.initState();
-    _subscribe();
+  void listenToData() {
+    final id = widget.initial.id;
+    listen(widget.assets ?? assetRepository.watchAll(), (assets) {
+      final found = assets.where((asset) => asset.id == id).firstOrNull;
+      if (found != null) {
+        _asset = found;
+      } else {
+        _deleted = true;
+        _closeIfDeleted();
+      }
+    });
+    listen(widget.transactions ?? transactionRepository.watchAll(), (all) {
+      _transactions = all.where((item) => item.assetId == id).toList();
+    });
   }
 
   @override
@@ -62,43 +73,6 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
     super.didChangeDependencies();
     // Chạy lại khi màn nằm trên (vd. màn sửa) vừa đóng.
     ModalRoute.isCurrentOf(context);
-    _closeIfDeleted();
-  }
-
-  void _subscribe() {
-    for (final sub in _subscriptions) {
-      sub.cancel();
-    }
-    _subscriptions.clear();
-    void onError(Object _) {
-      if (mounted) setState(() => _hasError = true);
-    }
-
-    _subscriptions.addAll([
-      (widget.assets ?? assetRepository.watchAll()).listen(
-        _onAssets,
-        onError: onError,
-      ),
-      (widget.transactions ?? transactionRepository.watchAll()).listen(
-        (all) => setState(() {
-          _transactions = [
-            for (final t in all)
-              if (t.assetId == widget.initial.id) t,
-          ];
-        }),
-        onError: onError,
-      ),
-    ]);
-  }
-
-  void _onAssets(List<Asset> assets) {
-    for (final asset in assets) {
-      if (asset.id == widget.initial.id) {
-        setState(() => _asset = asset);
-        return;
-      }
-    }
-    setState(() => _deleted = true);
     _closeIfDeleted();
   }
 
@@ -113,19 +87,6 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
     });
   }
 
-  void _retry() {
-    setState(() => _hasError = false);
-    _subscribe();
-  }
-
-  @override
-  void dispose() {
-    for (final sub in _subscriptions) {
-      sub.cancel();
-    }
-    super.dispose();
-  }
-
   void _addTransaction(TransactionType type) {
     HapticFeedback.lightImpact();
     context.push(
@@ -138,84 +99,7 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final transactions = _transactions;
     final asset = _asset;
-
-    Widget body;
-    if (_hasError) {
-      body = LoadErrorView(onRetry: _retry);
-    } else if (transactions == null) {
-      body = const SkeletonList(hero: true, rows: 4);
-    } else {
-      final profit = profitByAsset([asset], transactions).first;
-      body = ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        children: [
-          ResponsiveCenter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _HeaderCard(asset: asset, profit: profit),
-                const SizedBox(height: 14),
-                if (asset.type == AssetType.gold) ...[
-                  GoldPriceCard(asset: asset),
-                  const SizedBox(height: 14),
-                ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () =>
-                            _addTransaction(TransactionType.deposit),
-                        icon: const Icon(Icons.south_west_rounded),
-                        label: Text(t.txDeposit),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: asset.value > 0
-                            ? () => _addTransaction(TransactionType.withdraw)
-                            : null,
-                        icon: const Icon(Icons.north_east_rounded),
-                        label: Text(t.txWithdraw),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 28),
-                SectionHeader(title: t.valueHistory),
-                _HistoryCard(points: assetValueHistory(asset, transactions)),
-                const SizedBox(height: 28),
-                SectionHeader(title: t.transactionsCount(transactions.length)),
-                if (transactions.isEmpty)
-                  Card(
-                    child: EmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      title: t.noTransactionsYet,
-                      message:
-                          t.assetNoTxHint,
-                    ),
-                  )
-                else
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < transactions.length; i++) ...[
-                          if (i > 0) const Divider(indent: 72),
-                          TransactionTile(item: transactions[i]),
-                        ],
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: Text(asset.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -230,7 +114,70 @@ class _AssetDetailScreenState extends State<AssetDetailScreen> {
           ),
         ],
       ),
-      body: body,
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    final asset = _asset;
+    final transactions = _transactions;
+    if (loadFailed || transactions == null) {
+      return loadingOrError(const SkeletonList(hero: true, rows: 4));
+    }
+
+    return PageList(
+      children: [
+        _HeaderCard(
+          asset: asset,
+          profit: profitByAsset([asset], transactions).first,
+        ),
+        const SizedBox(height: 14),
+        if (asset.type == AssetType.gold) ...[
+          GoldPriceCard(asset: asset),
+          const SizedBox(height: 14),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => _addTransaction(TransactionType.deposit),
+                icon: const Icon(Icons.south_west_rounded),
+                label: Text(t.txDeposit),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: asset.value > 0
+                    ? () => _addTransaction(TransactionType.withdraw)
+                    : null,
+                icon: const Icon(Icons.north_east_rounded),
+                label: Text(t.txWithdraw),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        SectionHeader(title: t.valueHistory),
+        _HistoryCard(points: assetValueHistory(asset, transactions)),
+        const SizedBox(height: 28),
+        SectionHeader(title: t.transactionsCount(transactions.length)),
+        if (transactions.isEmpty)
+          Card(
+            child: EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: t.noTransactionsYet,
+              message: t.assetNoTxHint,
+            ),
+          )
+        else
+          DividedCard(
+            indent: 72,
+            children: [
+              for (final item in transactions) TransactionTile(item: item),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -246,10 +193,8 @@ class _HeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final appColors = AppColors.of(context);
     final muted = colors.onSurfaceVariant;
-    final profitColor = profit.profit < 0 ? appColors.loss : appColors.gain;
-    final rate = profit.rate;
+    final profitColor = AppColors.of(context).forAmount(profit.profit);
 
     Widget stat(String label, String value, [Color? color]) {
       return Expanded(
@@ -325,8 +270,7 @@ class _HeaderCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 stat(
                   t.profitLoss,
-                  '${formatSignedVnd(profit.profit)}'
-                      '${rate == null ? '' : ' (${formatSignedPercent(rate)})'}',
+                  formatProfit(profit.profit, profit.rate),
                   profit.profit == 0 ? null : profitColor,
                 ),
               ],

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../core/utils/vnd_input_formatter.dart';
+import '../../data/models/model_utils.dart';
 import '../../l10n/l10n.dart';
 
 // Các mảnh giao diện dùng chung cho form thêm/sửa (tài sản, giao dịch,
@@ -53,61 +54,68 @@ void showError(BuildContext context, String message) {
   );
 }
 
-/// Hộp thoại xác nhận xóa. Trả true nếu người dùng chọn Xóa.
-Future<bool> confirmDelete(BuildContext context, String itemName) async {
-  HapticFeedback.heavyImpact();
+/// Hộp thoại hỏi lại trước khi làm: nút Hủy và nút [confirmLabel].
+/// Trả true nếu người dùng đồng ý. [danger] thì tô đỏ (vd. xóa).
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required IconData icon,
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String? cancelLabel,
+  bool danger = false,
+}) async {
   final colors = Theme.of(context).colorScheme;
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      icon: Icon(Icons.delete_outline_rounded, color: colors.error),
-      title: Text(t.deleteQuestion),
-      content: Text(t.deleteConfirm(itemName)),
+      icon: Icon(icon, color: danger ? colors.error : colors.primary),
+      title: Text(title),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(t.cancel),
+          child: Text(cancelLabel ?? t.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, 44),
-            backgroundColor: colors.error,
-            foregroundColor: colors.onError,
+            backgroundColor: danger ? colors.error : null,
+            foregroundColor: danger ? colors.onError : null,
           ),
           onPressed: () => Navigator.pop(context, true),
-          child: Text(t.delete),
+          child: Text(confirmLabel),
         ),
       ],
     ),
   );
+  // null khi người dùng bấm ra ngoài để đóng: coi như không đồng ý.
   return ok == true;
 }
 
-/// Hộp thoại xác nhận thoát khi biểu mẫu đang có thay đổi chưa lưu.
-Future<bool> confirmDiscardChanges(BuildContext context) async {
-  final colors = Theme.of(context).colorScheme;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      icon: Icon(Icons.edit_off_rounded, color: colors.primary),
-      title: Text(t.discardTitle),
-      content: Text(
-        t.discardMessage,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(t.stay),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(t.leave),
-        ),
-      ],
-    ),
+/// Hỏi lại trước khi xóa.
+Future<bool> confirmDelete(BuildContext context, String itemName) {
+  HapticFeedback.heavyImpact();
+  return confirmDialog(
+    context,
+    icon: Icons.delete_outline_rounded,
+    title: t.deleteQuestion,
+    message: t.deleteConfirm(itemName),
+    confirmLabel: t.delete,
+    danger: true,
   );
-  return ok == true;
+}
+
+/// Hỏi lại khi thoát mà biểu mẫu đang có thay đổi chưa lưu.
+Future<bool> confirmDiscardChanges(BuildContext context) {
+  return confirmDialog(
+    context,
+    icon: Icons.edit_off_rounded,
+    title: t.discardTitle,
+    message: t.discardMessage,
+    cancelLabel: t.stay,
+    confirmLabel: t.leave,
+  );
 }
 
 /// Mở lịch chọn ngày (tiếng Việt, ngày/tháng/năm theo locale của app).
@@ -119,10 +127,9 @@ Future<DateTime?> pickDate(
 }) {
   // Lịch chỉ nhận ngày (bỏ giờ) và ngày đang chọn phải nằm trong khoảng,
   // nếu không sẽ lỗi. Vd. sửa mục tiêu có hạn chót hôm nay hoặc đã qua.
-  DateTime day(DateTime d) => DateTime(d.year, d.month, d.day);
-  final firstDay = day(first);
-  final lastDay = day(last);
-  var initialDay = day(initial);
+  final firstDay = dateOnly(first);
+  final lastDay = dateOnly(last);
+  var initialDay = dateOnly(initial);
   if (initialDay.isBefore(firstDay)) initialDay = firstDay;
   if (initialDay.isAfter(lastDay)) initialDay = lastDay;
   return showDatePicker(
@@ -154,6 +161,7 @@ class DateField extends StatelessWidget {
   final DateTime? value;
   final VoidCallback onTap;
   final VoidCallback? onClear;
+
   /// Chữ hiện khi chưa chọn ngày; mặc định "Chưa chọn".
   final String? emptyText;
 
@@ -193,13 +201,62 @@ class DateField extends StatelessWidget {
   }
 }
 
-/// Hàng nút chọn nhanh mức tiền phổ biến (cộng dồn vào ô nhập số tiền).
-class QuickAmountChips extends StatelessWidget {
-  const QuickAmountChips({
+/// Vòng xoay nhỏ đặt trong nút hoặc cuối dòng khi đang xử lý.
+class SmallSpinner extends StatelessWidget {
+  const SmallSpinner({super.key, this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 18,
+      height: 18,
+      child: CircularProgressIndicator(strokeWidth: 2, color: color),
+    );
+  }
+}
+
+/// Ô nhập số tiền: chỉ nhận chữ số, tự thêm dấu chấm ngăn hàng nghìn.
+class MoneyField extends StatelessWidget {
+  const MoneyField({
     super.key,
     required this.controller,
-    this.onChanged,
+    required this.label,
+    required this.icon,
+    required this.onChanged,
+    this.validator,
   });
+
+  final TextEditingController controller;
+  final String label;
+  final IconData icon;
+  final VoidCallback onChanged;
+  final FormFieldValidator<String>? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        suffixText: '₫',
+      ),
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        VndInputFormatter(),
+      ],
+      onChanged: (_) => onChanged(),
+      validator: validator,
+    );
+  }
+}
+
+/// Hàng nút chọn nhanh mức tiền phổ biến (cộng dồn vào ô nhập số tiền).
+class QuickAmountChips extends StatelessWidget {
+  const QuickAmountChips({super.key, required this.controller, this.onChanged});
 
   final TextEditingController controller;
   final VoidCallback? onChanged;
@@ -284,11 +341,7 @@ class BottomSaveBar extends StatelessWidget {
                           onSave();
                         },
                   icon: loading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const SmallSpinner()
                       : const Icon(Icons.check_rounded),
                   label: Text(label),
                 ),

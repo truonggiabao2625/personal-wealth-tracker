@@ -33,9 +33,7 @@ class _GoldValueDialog extends StatefulWidget {
 
 class _GoldValueDialogState extends State<_GoldValueDialog> {
   late Future<GoldBoard> _board = marketRepository.gold();
-  late final _chi = TextEditingController(
-    text: widget.initial?.chiText ?? '1',
-  );
+  late final _chi = TextEditingController(text: widget.initial?.chiText ?? '1');
   late String? _code = widget.initial?.code;
 
   @override
@@ -73,9 +71,7 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
         Widget content;
         if (snap.hasError) {
           final e = snap.error;
-          content = Text(
-            e is DataFailure ? e.message : t.goldPriceLoadFailed,
-          );
+          content = Text(e is DataFailure ? e.message : t.goldPriceLoadFailed);
         } else if (board == null) {
           content = const Padding(
             padding: EdgeInsets.all(24),

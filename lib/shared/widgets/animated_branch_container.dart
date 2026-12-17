@@ -115,10 +115,7 @@ class _AnimatedBranchContainerState extends State<AnimatedBranchContainer>
               excluding: !isActive,
               child: FractionalTranslation(
                 translation: Offset(dx, 0),
-                child: Opacity(
-                  opacity: opacity.clamp(0.0, 1.0),
-                  child: child,
-                ),
+                child: Opacity(opacity: opacity.clamp(0.0, 1.0), child: child),
               ),
             ),
           ),

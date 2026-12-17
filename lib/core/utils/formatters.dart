@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+
 import '../../l10n/l10n.dart';
 
 final _vnd = NumberFormat.currency(
@@ -36,6 +37,12 @@ String formatSignedPercent(double rate) {
   if (rate > 0) return '+$text%';
   if (rate < 0) return '-$text%';
   return '$text%';
+}
+
+/// Lãi/lỗ kèm tỷ lệ: "+1.500.000 ₫ (+15,0%)". Không có tỷ lệ thì chỉ hiện tiền.
+String formatProfit(int profit, double? rate) {
+  if (rate == null) return formatSignedVnd(profit);
+  return '${formatSignedVnd(profit)} (${formatSignedPercent(rate)})';
 }
 
 /// Ngày dạng 27/11/2026.

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../l10n/l10n.dart';
 
 /// Lỗi đọc/ghi dữ liệu đã dịch sang tiếng Việt để hiện cho người dùng.
@@ -22,6 +23,17 @@ DocumentReference<Map<String, dynamic>> currentUserDoc() {
     throw DataFailure(t.errSessionExpired);
   }
   return FirebaseFirestore.instance.collection('users').doc(user.uid);
+}
+
+/// Nghe một danh sách trên Firestore, đổi mỗi document thành đối tượng bằng
+/// [fromMap]. Dữ liệu đổi ở đâu thì danh sách mới cũng tự được phát ra.
+Stream<List<T>> watchList<T>(
+  Query<Map<String, dynamic>> query,
+  T Function(String id, Map<String, dynamic> map) fromMap,
+) {
+  return query.snapshots().map(
+    (snap) => [for (final doc in snap.docs) fromMap(doc.id, doc.data())],
+  );
 }
 
 /// Chạy một lệnh ghi lên Firestore và đổi lỗi sang [DataFailure].

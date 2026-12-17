@@ -13,26 +13,21 @@ import '../../../shared/widgets/form_helpers.dart';
 import '../../../l10n/l10n.dart';
 
 /// Màu, icon và dấu của một giao dịch: nạp xanh, rút đỏ, điều chỉnh giá
-/// theo chiều tăng/giảm.
+/// theo chiều tăng/giảm. Trả về một bộ ba giá trị (record).
 ({Color color, IconData icon, String amountText}) _styleOf(
   BuildContext context,
   AssetTransaction item,
 ) {
-  final appColors = AppColors.of(context);
-  final positive = item.signedAmount >= 0;
-  final IconData icon;
-  switch (item.type) {
-    case TransactionType.deposit:
-      icon = Icons.south_west_rounded;
-    case TransactionType.withdraw:
-      icon = Icons.north_east_rounded;
-    case TransactionType.adjust:
-      icon = positive ? Icons.trending_up_rounded : Icons.trending_down_rounded;
-  }
+  final amount = item.signedAmount;
   return (
-    color: positive ? appColors.gain : appColors.loss,
-    icon: icon,
-    amountText: '${positive ? '+' : '−'}${formatVnd(item.signedAmount.abs())}',
+    color: AppColors.of(context).forAmount(amount),
+    icon: switch (item.type) {
+      TransactionType.deposit => Icons.south_west_rounded,
+      TransactionType.withdraw => Icons.north_east_rounded,
+      TransactionType.adjust =>
+        amount < 0 ? Icons.trending_down_rounded : Icons.trending_up_rounded,
+    },
+    amountText: formatSignedVnd(amount),
   );
 }
 
@@ -123,10 +118,7 @@ class SwipeableTransactionTile extends StatelessWidget {
         if (asset.id == item.assetId &&
             assetValueAfter(asset.value, before: item) < 0) {
           if (!context.mounted) return;
-          showError(
-            context,
-            t.cantDeleteWithdrawn,
-          );
+          showError(context, t.cantDeleteWithdrawn);
           return;
         }
       }

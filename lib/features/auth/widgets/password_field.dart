@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../l10n/l10n.dart';
 
 /// Ô nhập mật khẩu có nút ẩn/hiện.
@@ -38,9 +39,9 @@ class _PasswordFieldState extends State<PasswordField> {
         prefixIcon: const Icon(Icons.lock_outline_rounded),
         suffixIcon: IconButton(
           tooltip: _hidden ? t.showPassword : t.hidePassword,
-          icon: Icon(_hidden
-              ? Icons.visibility_outlined
-              : Icons.visibility_off_outlined),
+          icon: Icon(
+            _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          ),
           onPressed: () => setState(() => _hidden = !_hidden),
         ),
       ),

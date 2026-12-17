@@ -5,72 +5,59 @@ import 'firestore_helpers.dart';
 import 'net_worth_repository.dart';
 
 /// Đọc/ghi giao dịch tại `users/{uid}/transactions` (TV2).
+///
+/// Mỗi thao tác ghi hai nơi: giao dịch và giá trị tài sản. Cả hai nằm trong
+/// một batch nên hoặc cùng thành công, hoặc không thay đổi gì; nhờ vậy giá
+/// trị tài sản luôn khớp với lịch sử.
 class TransactionRepository {
-  DocumentReference<Map<String, dynamic>> get _user => currentUserDoc();
+  CollectionReference<Map<String, dynamic>> get _transactions =>
+      currentUserDoc().collection('transactions');
 
   /// Toàn bộ giao dịch, mới nhất lên đầu, tự cập nhật khi có thay đổi.
-  Stream<List<AssetTransaction>> watchAll() {
-    return _user
-        .collection('transactions')
-        .orderBy('date', descending: true)
-        .snapshots()
-        .map(
-          (snap) => [
-            for (final doc in snap.docs)
-              AssetTransaction.fromMap(doc.id, doc.data()),
-          ],
-        );
-  }
+  Stream<List<AssetTransaction>> watchAll() => watchList(
+    _transactions.orderBy('date', descending: true),
+    AssetTransaction.fromMap,
+  );
 
   /// Thêm giao dịch nạp/rút và cộng/trừ vào giá trị tài sản.
-  /// Hai thao tác ghi cùng một batch: hoặc cả hai thành công, hoặc không
-  /// thao tác nào, nên giá trị tài sản luôn khớp với lịch sử.
-  Future<bool> add(AssetTransaction item) async {
-    final user = _user;
+  Future<bool> add(AssetTransaction item) {
     final batch = FirebaseFirestore.instance.batch();
-    batch.set(user.collection('transactions').doc(), item.toMap());
-    batch.update(user.collection('assets').doc(item.assetId), {
-      'value': FieldValue.increment(item.signedAmount),
-      'updatedAt': DateTime.now(),
-    });
-
-    final synced = await runWrite(batch.commit);
-    netWorthRepository.recordToday().ignore();
-    return synced;
+    batch.set(_transactions.doc(), item.toMap());
+    _changeAssetValue(batch, item.assetId, item.signedAmount);
+    return commitAndRecordNetWorth(batch);
   }
 
   /// Sửa giao dịch đã có (cùng tài sản). Giá trị tài sản được bù phần
-  /// chênh lệch giữa số tiền cũ và mới, trong cùng một batch.
+  /// chênh lệch giữa số tiền cũ và mới.
   Future<bool> update({
     required AssetTransaction before,
     required AssetTransaction after,
-  }) async {
-    final user = _user;
+  }) {
     final batch = FirebaseFirestore.instance.batch();
-    batch.update(user.collection('transactions').doc(before.id), after.toMap());
-    batch.update(user.collection('assets').doc(before.assetId), {
-      'value': FieldValue.increment(after.signedAmount - before.signedAmount),
-      'updatedAt': DateTime.now(),
-    });
-
-    final synced = await runWrite(batch.commit);
-    netWorthRepository.recordToday().ignore();
-    return synced;
+    batch.update(_transactions.doc(before.id), after.toMap());
+    _changeAssetValue(
+      batch,
+      before.assetId,
+      after.signedAmount - before.signedAmount,
+    );
+    return commitAndRecordNetWorth(batch);
   }
 
   /// Xóa giao dịch và hoàn lại giá trị tài sản như trước khi có giao dịch.
-  Future<bool> delete(AssetTransaction item) async {
-    final user = _user;
+  Future<bool> delete(AssetTransaction item) {
     final batch = FirebaseFirestore.instance.batch();
-    batch.delete(user.collection('transactions').doc(item.id));
-    batch.update(user.collection('assets').doc(item.assetId), {
-      'value': FieldValue.increment(-item.signedAmount),
+    batch.delete(_transactions.doc(item.id));
+    _changeAssetValue(batch, item.assetId, -item.signedAmount);
+    return commitAndRecordNetWorth(batch);
+  }
+
+  /// Cộng [amount] (có thể âm) vào giá trị tài sản. Dùng `increment` để máy
+  /// chủ tự cộng, không bị sai khi hai máy cùng sửa một lúc.
+  void _changeAssetValue(WriteBatch batch, String assetId, int amount) {
+    batch.update(currentUserDoc().collection('assets').doc(assetId), {
+      'value': FieldValue.increment(amount),
       'updatedAt': DateTime.now(),
     });
-
-    final synced = await runWrite(batch.commit);
-    netWorthRepository.recordToday().ignore();
-    return synced;
   }
 }
 

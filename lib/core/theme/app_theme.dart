@@ -14,70 +14,72 @@ class AppTheme {
   /// Bo góc chung cho nút, ô nhập, thẻ (nhỏ để có cảm giác vuông vức).
   static const radius = 6.0;
 
-  static final ColorScheme _lightScheme = ColorScheme.fromSeed(
-    seedColor: _orange,
-    brightness: Brightness.light,
-  ).copyWith(
-    // Màu chính: đen, chữ trên nền đen là trắng.
-    primary: _ink,
-    onPrimary: Colors.white,
-    primaryContainer: const Color(0xFFEDEDED),
-    onPrimaryContainer: _ink,
-    // Ô chọn trên thanh tab: nền đen, icon trắng.
-    secondary: _ink,
-    onSecondary: Colors.white,
-    secondaryContainer: _ink,
-    onSecondaryContainer: Colors.white,
-    // Màu nhấn: cam cháy.
-    tertiary: _orange,
-    onTertiary: Colors.white,
-    tertiaryContainer: const Color(0xFFFFE3D8),
-    onTertiaryContainer: const Color(0xFF7A2300),
-    error: const Color(0xFFD32F2F),
-    // Nền trắng, các lớp bề mặt xám rất nhạt, không ngả màu.
-    surface: Colors.white,
-    surfaceContainerLowest: Colors.white,
-    surfaceContainerLow: const Color(0xFFF7F7F7),
-    surfaceContainer: const Color(0xFFF2F2F2),
-    surfaceContainerHigh: const Color(0xFFEBEBEB),
-    surfaceContainerHighest: const Color(0xFFE2E2E2),
-    onSurface: _ink,
-    onSurfaceVariant: const Color(0xFF666666),
-    outline: const Color(0xFF8C8C8C),
-    outlineVariant: const Color(0xFFDEDEDE),
-  );
+  static final ColorScheme _lightScheme =
+      ColorScheme.fromSeed(
+        seedColor: _orange,
+        brightness: Brightness.light,
+      ).copyWith(
+        // Màu chính: đen, chữ trên nền đen là trắng.
+        primary: _ink,
+        onPrimary: Colors.white,
+        primaryContainer: const Color(0xFFEDEDED),
+        onPrimaryContainer: _ink,
+        // Ô chọn trên thanh tab: nền đen, icon trắng.
+        secondary: _ink,
+        onSecondary: Colors.white,
+        secondaryContainer: _ink,
+        onSecondaryContainer: Colors.white,
+        // Màu nhấn: cam cháy.
+        tertiary: _orange,
+        onTertiary: Colors.white,
+        tertiaryContainer: const Color(0xFFFFE3D8),
+        onTertiaryContainer: const Color(0xFF7A2300),
+        error: const Color(0xFFD32F2F),
+        // Nền trắng, các lớp bề mặt xám rất nhạt, không ngả màu.
+        surface: Colors.white,
+        surfaceContainerLowest: Colors.white,
+        surfaceContainerLow: const Color(0xFFF7F7F7),
+        surfaceContainer: const Color(0xFFF2F2F2),
+        surfaceContainerHigh: const Color(0xFFEBEBEB),
+        surfaceContainerHighest: const Color(0xFFE2E2E2),
+        onSurface: _ink,
+        onSurfaceVariant: const Color(0xFF666666),
+        outline: const Color(0xFF8C8C8C),
+        outlineVariant: const Color(0xFFDEDEDE),
+      );
 
   /// Giao diện tối: đảo trắng/đen, vẫn giữ điểm nhấn cam cháy.
-  static final ColorScheme _darkScheme = ColorScheme.fromSeed(
-    seedColor: _orange,
-    brightness: Brightness.dark,
-  ).copyWith(
-    // Màu chính: trắng ngà, chữ trên nền trắng là đen.
-    primary: _paper,
-    onPrimary: _ink,
-    primaryContainer: const Color(0xFF2A2A2A),
-    onPrimaryContainer: _paper,
-    secondary: _paper,
-    onSecondary: _ink,
-    secondaryContainer: _paper,
-    onSecondaryContainer: _ink,
-    tertiary: _orange,
-    onTertiary: Colors.white,
-    tertiaryContainer: const Color(0xFF3D1A0C),
-    onTertiaryContainer: const Color(0xFFFFD2C0),
-    error: const Color(0xFFFF6B6B),
-    // Nền đen, các lớp bề mặt xám đậm dần.
-    surface: const Color(0xFF0E0E0E),
-    surfaceContainerLowest: const Color(0xFF080808),
-    surfaceContainerLow: const Color(0xFF151515),
-    surfaceContainer: const Color(0xFF1B1B1B),
-    surfaceContainerHigh: const Color(0xFF242424),
-    surfaceContainerHighest: const Color(0xFF2E2E2E),
-    onSurface: _paper,
-    onSurfaceVariant: const Color(0xFFA6A6A6),
-    outline: const Color(0xFF707070),
-    outlineVariant: const Color(0xFF2E2E2E),
-  );
+  static final ColorScheme _darkScheme =
+      ColorScheme.fromSeed(
+        seedColor: _orange,
+        brightness: Brightness.dark,
+      ).copyWith(
+        // Màu chính: trắng ngà, chữ trên nền trắng là đen.
+        primary: _paper,
+        onPrimary: _ink,
+        primaryContainer: const Color(0xFF2A2A2A),
+        onPrimaryContainer: _paper,
+        secondary: _paper,
+        onSecondary: _ink,
+        secondaryContainer: _paper,
+        onSecondaryContainer: _ink,
+        tertiary: _orange,
+        onTertiary: Colors.white,
+        tertiaryContainer: const Color(0xFF3D1A0C),
+        onTertiaryContainer: const Color(0xFFFFD2C0),
+        error: const Color(0xFFFF6B6B),
+        // Nền đen, các lớp bề mặt xám đậm dần.
+        surface: const Color(0xFF0E0E0E),
+        surfaceContainerLowest: const Color(0xFF080808),
+        surfaceContainerLow: const Color(0xFF151515),
+        surfaceContainer: const Color(0xFF1B1B1B),
+        surfaceContainerHigh: const Color(0xFF242424),
+        surfaceContainerHighest: const Color(0xFF2E2E2E),
+        onSurface: _paper,
+        onSurfaceVariant: const Color(0xFFA6A6A6),
+        outline: const Color(0xFF707070),
+        outlineVariant: const Color(0xFF2E2E2E),
+      );
 
   static const _paper = Color(0xFFF2F2F2); // trắng ngà
 
@@ -122,10 +124,7 @@ class AppTheme {
       labelLarge: font(t.labelLarge, FontWeight.w600, 0.2),
       labelMedium: font(t.labelMedium, FontWeight.w500, null, true),
       labelSmall: font(t.labelSmall, FontWeight.w500, null, true),
-    ).apply(
-      bodyColor: colors.onSurface,
-      displayColor: colors.onSurface,
-    );
+    ).apply(bodyColor: colors.onSurface, displayColor: colors.onSurface);
 
     final rounded = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
@@ -224,8 +223,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationThemeData(
         filled: true,
         fillColor: colors.surfaceContainerHigh,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 18,
+        ),
         border: inputBorder(colors.outlineVariant),
         enabledBorder: inputBorder(colors.outlineVariant),
         focusedBorder: inputBorder(colors.primary, 1.5),
@@ -246,8 +247,9 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         iconColor: colors.onSurfaceVariant,
         titleTextStyle: text.titleMedium,
-        subtitleTextStyle:
-            text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+        subtitleTextStyle: text.bodyMedium?.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20),
       ),
       dividerTheme: DividerThemeData(
@@ -284,8 +286,9 @@ class AppTheme {
           borderRadius: BorderRadius.circular(radius + 8),
         ),
         titleTextStyle: text.titleLarge,
-        contentTextStyle:
-            text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+        contentTextStyle: text.bodyMedium?.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -344,6 +347,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>() ?? light;
+
+  /// Màu cho một số tiền có dấu: âm là [loss], còn lại là [gain].
+  Color forAmount(int amount) => amount < 0 ? loss : gain;
 
   /// Màu thứ [index] trong bảng màu biểu đồ (lặp lại nếu vượt quá).
   Color chartColor(int index) => chart[index % chart.length];

@@ -49,16 +49,7 @@ class AssetTransaction {
   final String note;
 
   /// Số tiền có dấu: nạp là dương, rút là âm, điều chỉnh giữ nguyên dấu.
-  int get signedAmount {
-    switch (type) {
-      case TransactionType.deposit:
-        return amount;
-      case TransactionType.withdraw:
-        return -amount;
-      case TransactionType.adjust:
-        return amount;
-    }
-  }
+  int get signedAmount => type == TransactionType.withdraw ? -amount : amount;
 
   /// true nếu là tiền thật vào/ra (nạp hoặc rút), false nếu chỉ đổi giá.
   bool get isCashFlow => type != TransactionType.adjust;
@@ -69,7 +60,8 @@ class AssetTransaction {
       id: id,
       assetId: readString(map['assetId']),
       assetName: readString(map['assetName']),
-      type: TransactionType.values.asNameMap()[map['type']] ??
+      type:
+          TransactionType.values.asNameMap()[map['type']] ??
           TransactionType.deposit,
       amount: readInt(map['amount']),
       date: readDate(map['date']),
@@ -112,16 +104,11 @@ List<AssetTransaction> filterTransactions(
   DateTime? month,
 }) {
   final key = searchKey(query);
-  return [
-    for (final item in items)
-      if ((month == null ||
-              (item.date.year == month.year &&
-                  item.date.month == month.month)) &&
-          (key.isEmpty ||
-              searchKey(item.assetName).contains(key) ||
-              searchKey(displayNote(item)).contains(key)))
-        item,
-  ];
+  return items.where((item) {
+    if (month != null && !isSameMonth(item.date, month)) return false;
+    return searchKey(item.assetName).contains(key) ||
+        searchKey(displayNote(item)).contains(key);
+  }).toList();
 }
 
 /// Các tháng có giao dịch (ngày 1 của tháng), mới nhất lên đầu.
@@ -132,18 +119,21 @@ List<DateTime> transactionMonths(List<AssetTransaction> items) {
   return months.toList()..sort((a, b) => b.compareTo(a));
 }
 
+/// Tổng số tiền của các giao dịch loại [type].
+int sumOfType(List<AssetTransaction> items, TransactionType type) {
+  var sum = 0;
+  for (final item in items) {
+    if (item.type == type) sum += item.amount;
+  }
+  return sum;
+}
+
 /// Tiền vào trừ tiền ra trong cùng tháng với [now].
 /// Không tính điều chỉnh giá, vì đó không phải tiền thật vào/ra.
 int netFlowInMonth(List<AssetTransaction> items, DateTime now) {
-  var sum = 0;
-  for (final item in items) {
-    if (item.isCashFlow &&
-        item.date.year == now.year &&
-        item.date.month == now.month) {
-      sum += item.signedAmount;
-    }
-  }
-  return sum;
+  final inMonth = filterTransactions(items, month: now);
+  return sumOfType(inMonth, TransactionType.deposit) -
+      sumOfType(inMonth, TransactionType.withdraw);
 }
 
 /// Giá trị tài sản sau khi bỏ giao dịch [before] và áp giao dịch [after].
