@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/search_text.dart';
 import '../../../data/models/asset.dart';
 import '../../../data/models/asset_transaction.dart';
 import '../../../data/models/report.dart';
@@ -79,13 +80,13 @@ class _AssetsScreenState extends State<AssetsScreen> {
   }
 
   List<Asset> _applyFiltersAndSort(List<Asset> all) {
-    final q = _query.trim().toLowerCase();
+    final q = searchKey(_query);
     final filtered = all.where((a) {
       if (_filter != null && a.type != _filter) return false;
       if (q.isNotEmpty) {
-        final matchName = a.name.toLowerCase().contains(q);
-        final matchNote = a.note.toLowerCase().contains(q);
-        final matchType = a.type.label.toLowerCase().contains(q);
+        final matchName = searchKey(a.name).contains(q);
+        final matchNote = searchKey(a.note).contains(q);
+        final matchType = searchKey(a.type.label).contains(q);
         if (!matchName && !matchNote && !matchType) return false;
       }
       return true;

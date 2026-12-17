@@ -1,3 +1,4 @@
+import '../../core/utils/search_text.dart';
 import 'model_utils.dart';
 import '../../l10n/l10n.dart';
 
@@ -101,6 +102,34 @@ String displayNote(AssetTransaction item) {
     return t.adjustNote;
   }
   return item.note;
+}
+
+/// Lọc giao dịch theo từ khóa (tên tài sản, ghi chú; không phân biệt hoa
+/// thường và dấu) và theo tháng. Bỏ trống điều kiện nào thì không lọc theo đó.
+List<AssetTransaction> filterTransactions(
+  List<AssetTransaction> items, {
+  String query = '',
+  DateTime? month,
+}) {
+  final key = searchKey(query);
+  return [
+    for (final item in items)
+      if ((month == null ||
+              (item.date.year == month.year &&
+                  item.date.month == month.month)) &&
+          (key.isEmpty ||
+              searchKey(item.assetName).contains(key) ||
+              searchKey(displayNote(item)).contains(key)))
+        item,
+  ];
+}
+
+/// Các tháng có giao dịch (ngày 1 của tháng), mới nhất lên đầu.
+List<DateTime> transactionMonths(List<AssetTransaction> items) {
+  final months = {
+    for (final item in items) DateTime(item.date.year, item.date.month),
+  };
+  return months.toList()..sort((a, b) => b.compareTo(a));
 }
 
 /// Tiền vào trừ tiền ra trong cùng tháng với [now].

@@ -390,7 +390,6 @@
   "netThisMonth": "Chênh lệch tháng này",
   "noMatchingTransactions": "Chưa có giao dịch phù hợp",
   "noTxHint": "Bấm \"Thêm giao dịch\" để ghi lại dòng tiền.",
-  "noTxInFilter": "Chưa có giao dịch thuộc mục này.",
   "assetsLoadFailed": "Không tải được tài sản. Vui lòng thử lại.",
   "edit": "Sửa",
   "editOrDeleteTransaction": "Sửa hoặc xóa giao dịch",
@@ -837,5 +836,9 @@
   "goldQuantityOutdated": "Giá trị đã thay đổi từ lần tính trước (nạp, rút hoặc sửa tay). Hãy kiểm tra lại số lượng vàng.",
   "reenterGoldQuantity": "Nhập lại số lượng",
   "goldTypeNoPrice": "Nguồn giá hiện không có loại vàng này.",
-  "removeGoldQuantity": "Bỏ số lượng vàng"
+  "removeGoldQuantity": "Bỏ số lượng vàng",
+  "searchTransactionsHint": "Tìm tài sản hoặc ghi chú...",
+  "allMonths": "Mọi tháng",
+  "filterByMonth": "Lọc theo tháng",
+  "netFlow": "Chênh lệch"
 }

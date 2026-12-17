@@ -867,9 +867,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noTxHint => 'Bấm \"Thêm giao dịch\" để ghi lại dòng tiền.';
 
   @override
-  String get noTxInFilter => 'Chưa có giao dịch thuộc mục này.';
-
-  @override
   String get assetsLoadFailed => 'Không tải được tài sản. Vui lòng thử lại.';
 
   @override
@@ -1401,4 +1398,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get removeGoldQuantity => 'Bỏ số lượng vàng';
+
+  @override
+  String get searchTransactionsHint => 'Tìm tài sản hoặc ghi chú...';
+
+  @override
+  String get allMonths => 'Mọi tháng';
+
+  @override
+  String get filterByMonth => 'Lọc theo tháng';
+
+  @override
+  String get netFlow => 'Chênh lệch';
 }

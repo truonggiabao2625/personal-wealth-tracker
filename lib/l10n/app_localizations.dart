@@ -1688,12 +1688,6 @@ abstract class AppLocalizations {
   /// **'Bấm \"Thêm giao dịch\" để ghi lại dòng tiền.'**
   String get noTxHint;
 
-  /// No description provided for @noTxInFilter.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có giao dịch thuộc mục này.'**
-  String get noTxInFilter;
-
   /// No description provided for @assetsLoadFailed.
   ///
   /// In vi, this message translates to:
@@ -2569,6 +2563,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bỏ số lượng vàng'**
   String get removeGoldQuantity;
+
+  /// No description provided for @searchTransactionsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm tài sản hoặc ghi chú...'**
+  String get searchTransactionsHint;
+
+  /// No description provided for @allMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi tháng'**
+  String get allMonths;
+
+  /// No description provided for @filterByMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo tháng'**
+  String get filterByMonth;
+
+  /// No description provided for @netFlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chênh lệch'**
+  String get netFlow;
 }
 
 class _AppLocalizationsDelegate

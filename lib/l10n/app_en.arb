@@ -265,7 +265,6 @@
   "netThisMonth": "Net this month",
   "noMatchingTransactions": "No matching transactions",
   "noTxHint": "Tap \"Add transaction\" to record your cash flow.",
-  "noTxInFilter": "No transactions in this category yet.",
   "assetsLoadFailed": "Couldn't load assets. Please try again.",
   "edit": "Edit",
   "editOrDeleteTransaction": "Edit or delete transaction",
@@ -411,5 +410,9 @@
   "goldQuantityOutdated": "The value has changed since it was last calculated (deposit, withdrawal or manual edit). Please check the gold quantity.",
   "reenterGoldQuantity": "Re-enter quantity",
   "goldTypeNoPrice": "No price is available for this gold type right now.",
-  "removeGoldQuantity": "Remove gold quantity"
+  "removeGoldQuantity": "Remove gold quantity",
+  "searchTransactionsHint": "Search assets or notes...",
+  "allMonths": "All months",
+  "filterByMonth": "Filter by month",
+  "netFlow": "Net"
 }

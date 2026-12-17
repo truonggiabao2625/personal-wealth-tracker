@@ -879,9 +879,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTxHint => 'Tap \"Add transaction\" to record your cash flow.';
 
   @override
-  String get noTxInFilter => 'No transactions in this category yet.';
-
-  @override
   String get assetsLoadFailed => 'Couldn\'t load assets. Please try again.';
 
   @override
@@ -1462,4 +1459,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeGoldQuantity => 'Remove gold quantity';
+
+  @override
+  String get searchTransactionsHint => 'Search assets or notes...';
+
+  @override
+  String get allMonths => 'All months';
+
+  @override
+  String get filterByMonth => 'Filter by month';
+
+  @override
+  String get netFlow => 'Net';
 }
