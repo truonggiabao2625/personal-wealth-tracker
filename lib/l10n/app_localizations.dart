@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.'**
   String get errSaveFailed;
 
+  /// No description provided for @willSyncLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẽ đồng bộ khi có mạng.'**
+  String get willSyncLater;
+
   /// No description provided for @loadFailedTitle.
   ///
   /// In vi, this message translates to:
@@ -185,7 +191,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadFailedMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Kiểm tra kết nối Internet rồi mở lại màn hình này.'**
+  /// **'Kiểm tra kết nối Internet rồi bấm Thử lại.'**
   String get loadFailedMessage;
 
   /// No description provided for @deleteQuestion.
@@ -1616,16 +1622,10 @@ abstract class AppLocalizations {
   /// **'Lưu giao dịch'**
   String get saveTransaction;
 
-  /// No description provided for @loadingAssets.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đang tải tài sản...'**
-  String get loadingAssets;
-
   /// No description provided for @noAssetsAddFirst.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có tài sản, hãy thêm tài sản trước'**
+  /// **'Hãy thêm một tài sản trước, rồi nạp hoặc rút tiền.'**
   String get noAssetsAddFirst;
 
   /// No description provided for @chooseAsset.
@@ -1682,12 +1682,6 @@ abstract class AppLocalizations {
   /// **'Bấm \"Thêm giao dịch\" để ghi lại dòng tiền.'**
   String get noTxHint;
 
-  /// No description provided for @noTxInFilter.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có giao dịch thuộc mục này.'**
-  String get noTxInFilter;
-
   /// No description provided for @assetsLoadFailed.
   ///
   /// In vi, this message translates to:
@@ -1711,6 +1705,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.'**
   String get autoTxExplain;
+
+  /// No description provided for @valueChangeTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vì sao giá trị thay đổi?'**
+  String get valueChangeTitle;
+
+  /// No description provided for @valueChangeRange.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ {from} thành {to}'**
+  String valueChangeRange(String from, String to);
+
+  /// No description provided for @reasonPriceUp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá lên'**
+  String get reasonPriceUp;
+
+  /// No description provided for @reasonPriceDown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá xuống'**
+  String get reasonPriceDown;
+
+  /// No description provided for @reasonPriceHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính vào lãi/lỗ. Vd. giá vàng, cổ phiếu, lãi tiết kiệm'**
+  String get reasonPriceHint;
+
+  /// No description provided for @reasonMoneyIn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa nạp thêm'**
+  String get reasonMoneyIn;
+
+  /// No description provided for @reasonMoneyOut.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã rút hoặc tiêu bớt'**
+  String get reasonMoneyOut;
+
+  /// No description provided for @reasonMoneyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính là tiền vào/ra, không phải lãi/lỗ'**
+  String get reasonMoneyHint;
+
+  /// No description provided for @reasonMistake.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập sai, sửa lại'**
+  String get reasonMistake;
+
+  /// No description provided for @reasonMistakeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ sửa số, không tính lãi/lỗ'**
+  String get reasonMistakeHint;
+
+  /// No description provided for @notProfitAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính là lãi/lỗ'**
+  String get notProfitAction;
+
+  /// No description provided for @notProfitTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính là lãi/lỗ?'**
+  String get notProfitTitle;
+
+  /// No description provided for @notProfitMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn khi {amount} này chỉ là do sửa số nhập sai. Giá trị tài sản giữ nguyên, dòng này sẽ bị xóa khỏi lịch sử.'**
+  String notProfitMessage(String amount);
+
+  /// No description provided for @notProfitConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ khỏi lãi/lỗ'**
+  String get notProfitConfirm;
+
+  /// No description provided for @notProfitDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ khỏi lãi/lỗ'**
+  String get notProfitDone;
 
   /// No description provided for @goalUpdated.
   ///
@@ -1970,18 +2054,6 @@ abstract class AppLocalizations {
   /// **'Mục tiêu đang thực hiện'**
   String get goalsInProgress;
 
-  /// No description provided for @noRunningGoals.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có mục tiêu đang chạy'**
-  String get noRunningGoals;
-
-  /// No description provided for @noRunningGoalsHint.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đặt mục tiêu mới để theo dõi mỗi tháng.'**
-  String get noRunningGoalsHint;
-
   /// No description provided for @recentTransactions.
   ///
   /// In vi, this message translates to:
@@ -2059,18 +2131,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ẩn số tiền'**
   String get hideAmounts;
-
-  /// No description provided for @assetCount.
-  ///
-  /// In vi, this message translates to:
-  /// **'{count} tài sản'**
-  String assetCount(int count);
-
-  /// No description provided for @quickTransaction.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giao dịch'**
-  String get quickTransaction;
 
   /// No description provided for @reports.
   ///
@@ -2366,11 +2426,17 @@ abstract class AppLocalizations {
   /// **'Tháng {month}/{year}'**
   String monthYear(int month, int year);
 
-  /// No description provided for @noTransactionsShort.
+  /// No description provided for @monthShort.
   ///
   /// In vi, this message translates to:
-  /// **'Không có giao dịch'**
-  String get noTransactionsShort;
+  /// **'T{month}'**
+  String monthShort(String month);
+
+  /// No description provided for @plusMillions.
+  ///
+  /// In vi, this message translates to:
+  /// **'+{count} tr'**
+  String plusMillions(int count);
 
   /// No description provided for @priceChange.
   ///
@@ -2449,6 +2515,180 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang tải'**
   String get loading;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải bản mới. Khởi động lại để cập nhật.'**
+  String get updateReady;
+
+  /// No description provided for @restartApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khởi động lại'**
+  String get restartApp;
+
+  /// No description provided for @sendFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi góp ý'**
+  String get sendFeedback;
+
+  /// No description provided for @sendFeedbackSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo lỗi hoặc đề xuất tính năng'**
+  String get sendFeedbackSubtitle;
+
+  /// No description provided for @appVersionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản'**
+  String get appVersionTitle;
+
+  /// No description provided for @copy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get copy;
+
+  /// No description provided for @noMailApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có ứng dụng email. Hãy gửi tới {email}.'**
+  String noMailApp(String email);
+
+  /// No description provided for @feedbackMailSubject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp ý FinVault {version}'**
+  String feedbackMailSubject(String version);
+
+  /// No description provided for @feedbackMailBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: {version}\nMáy: {device}'**
+  String feedbackMailBody(String version, String device);
+
+  /// No description provided for @goldTodayValue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị theo giá hôm nay'**
+  String get goldTodayValue;
+
+  /// No description provided for @updateToTodayPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật theo giá hôm nay'**
+  String get updateToTodayPrice;
+
+  /// No description provided for @goldUpToDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đúng theo giá hôm nay.'**
+  String get goldUpToDate;
+
+  /// No description provided for @goldUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật giá vàng'**
+  String get goldUpdated;
+
+  /// No description provided for @goldNoQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập loại và số lượng vàng để cập nhật giá trị bằng một nút.'**
+  String get goldNoQuantity;
+
+  /// No description provided for @enterGoldQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số lượng vàng'**
+  String get enterGoldQuantity;
+
+  /// No description provided for @goldQuantityOutdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giá trị đã thay đổi từ lần tính trước (nạp, rút hoặc sửa tay). Hãy kiểm tra lại số lượng vàng.'**
+  String get goldQuantityOutdated;
+
+  /// No description provided for @reenterGoldQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập lại số lượng'**
+  String get reenterGoldQuantity;
+
+  /// No description provided for @goldTypeNoPrice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn giá hiện không có loại vàng này.'**
+  String get goldTypeNoPrice;
+
+  /// No description provided for @removeGoldQuantity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ số lượng vàng'**
+  String get removeGoldQuantity;
+
+  /// No description provided for @searchTransactionsHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm tài sản hoặc ghi chú...'**
+  String get searchTransactionsHint;
+
+  /// No description provided for @allMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi tháng'**
+  String get allMonths;
+
+  /// No description provided for @filterByMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lọc theo tháng'**
+  String get filterByMonth;
+
+  /// No description provided for @netFlow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chênh lệch'**
+  String get netFlow;
+
+  /// No description provided for @quickDeposit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nạp tiền'**
+  String get quickDeposit;
+
+  /// No description provided for @quickWithdraw.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rút tiền'**
+  String get quickWithdraw;
+
+  /// No description provided for @noFlowThisMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng này chưa nạp hoặc rút'**
+  String get noFlowThisMonth;
+
+  /// No description provided for @newGoalTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt mục tiêu mới'**
+  String get newGoalTitle;
+
+  /// No description provided for @newGoalHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biết mỗi tháng cần để dành bao nhiêu'**
+  String get newGoalHint;
+
+  /// No description provided for @otherMonthsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các tháng khác không có giao dịch.'**
+  String get otherMonthsEmpty;
 }
 
 class _AppLocalizationsDelegate

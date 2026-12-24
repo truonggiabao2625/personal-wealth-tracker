@@ -2,23 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../../data/models/asset.dart';
 import '../../../data/models/market.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/market_repository.dart';
 import '../../../l10n/l10n.dart';
 
 /// Hộp tính giá trị vàng theo giá hôm nay: chọn loại vàng, nhập số chỉ,
-/// trả về số tiền (theo giá mua vào) để điền vào giá trị tài sản.
-/// Trả null nếu người dùng đóng hộp.
-Future<int?> showGoldValueDialog(BuildContext context) {
-  return showDialog<int>(
+/// trả về loại, số chỉ và số tiền (theo giá mua vào, ở
+/// [GoldHolding.baseValue]). Trả null nếu người dùng đóng hộp.
+/// [initial] là loại và số chỉ điền sẵn.
+Future<GoldHolding?> showGoldValueDialog(
+  BuildContext context, {
+  GoldHolding? initial,
+}) {
+  return showDialog<GoldHolding>(
     context: context,
-    builder: (context) => const _GoldValueDialog(),
+    builder: (context) => _GoldValueDialog(initial: initial),
   );
 }
 
 class _GoldValueDialog extends StatefulWidget {
-  const _GoldValueDialog();
+  const _GoldValueDialog({this.initial});
+
+  final GoldHolding? initial;
 
   @override
   State<_GoldValueDialog> createState() => _GoldValueDialogState();
@@ -26,8 +33,8 @@ class _GoldValueDialog extends StatefulWidget {
 
 class _GoldValueDialogState extends State<_GoldValueDialog> {
   late Future<GoldBoard> _board = marketRepository.gold();
-  final _chi = TextEditingController(text: '1');
-  String? _code;
+  late final _chi = TextEditingController(text: widget.initial?.chiText ?? '1');
+  late String? _code = widget.initial?.code;
 
   @override
   void dispose() {
@@ -64,9 +71,7 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
         Widget content;
         if (snap.hasError) {
           final e = snap.error;
-          content = Text(
-            e is DataFailure ? e.message : t.goldPriceLoadFailed,
-          );
+          content = Text(e is DataFailure ? e.message : t.goldPriceLoadFailed);
         } else if (board == null) {
           content = const Padding(
             padding: EdgeInsets.all(24),
@@ -146,9 +151,20 @@ class _GoldValueDialogState extends State<_GoldValueDialog> {
             else
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                onPressed: value == null || value <= 0
+                onPressed:
+                    selected == null ||
+                        chi == null ||
+                        value == null ||
+                        value <= 0
                     ? null
-                    : () => Navigator.pop(context, value),
+                    : () => Navigator.pop(
+                        context,
+                        GoldHolding(
+                          code: selected!.code,
+                          chi: chi,
+                          baseValue: value,
+                        ),
+                      ),
                 child: Text(t.useThisAmount),
               ),
           ],

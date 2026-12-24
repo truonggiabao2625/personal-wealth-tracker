@@ -67,11 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        AuthHeader(
-          icon: Icons.account_balance_wallet_rounded,
-          title: t.welcomeBack,
-          subtitle: t.loginSubtitle,
-        ),
+        AuthHeader(title: t.welcomeBack, subtitle: t.loginSubtitle),
         Form(
           key: _formKey,
           child: AutofillGroup(
@@ -111,19 +107,17 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        LoadingButton(
-          label: t.signIn,
-          loading: _loading,
-          onPressed: _submit,
-        ),
+        LoadingButton(label: t.signIn, loading: _loading, onPressed: _submit),
         const SizedBox(height: 24),
         GoogleSignInSection(
           enabled: !_loading,
           onLoadingChanged: (value) => setState(() => _googleLoading = value),
         ),
         const SizedBox(height: 24),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        // Wrap: chữ to không đủ chỗ thì nút tự xuống dòng.
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               t.noAccount,

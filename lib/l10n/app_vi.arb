@@ -20,8 +20,9 @@
   "errNotFound": "Dữ liệu không còn tồn tại, có thể đã bị xóa.",
   "errOverloaded": "Hệ thống đang quá tải. Vui lòng thử lại sau.",
   "errSaveFailed": "Đã có lỗi khi lưu dữ liệu. Vui lòng thử lại.",
+  "willSyncLater": "Sẽ đồng bộ khi có mạng.",
   "loadFailedTitle": "Không tải được dữ liệu",
-  "loadFailedMessage": "Kiểm tra kết nối Internet rồi mở lại màn hình này.",
+  "loadFailedMessage": "Kiểm tra kết nối Internet rồi bấm Thử lại.",
   "deleteQuestion": "Xóa?",
   "deleteConfirm": "Xóa \"{item}\"? Không thể hoàn tác.",
   "@deleteConfirm": {
@@ -378,8 +379,7 @@
   "transactionDeleted": "Đã xóa giao dịch",
   "deleteTransaction": "Xóa giao dịch",
   "saveTransaction": "Lưu giao dịch",
-  "loadingAssets": "Đang tải tài sản...",
-  "noAssetsAddFirst": "Chưa có tài sản, hãy thêm tài sản trước",
+  "noAssetsAddFirst": "Hãy thêm một tài sản trước, rồi nạp hoặc rút tiền.",
   "chooseAsset": "Chọn tài sản",
   "pleaseChooseAsset": "Vui lòng chọn tài sản",
   "transactionDate": "Ngày giao dịch",
@@ -389,11 +389,42 @@
   "netThisMonth": "Chênh lệch tháng này",
   "noMatchingTransactions": "Chưa có giao dịch phù hợp",
   "noTxHint": "Bấm \"Thêm giao dịch\" để ghi lại dòng tiền.",
-  "noTxInFilter": "Chưa có giao dịch thuộc mục này.",
   "assetsLoadFailed": "Không tải được tài sản. Vui lòng thử lại.",
   "edit": "Sửa",
   "editOrDeleteTransaction": "Sửa hoặc xóa giao dịch",
   "autoTxExplain": "Giao dịch này được tạo tự động khi bạn sửa giá trị tài sản. Muốn thay đổi, hãy sửa giá trị trong mục Tài sản.",
+  "valueChangeTitle": "Vì sao giá trị thay đổi?",
+  "valueChangeRange": "Từ {from} thành {to}",
+  "@valueChangeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonPriceUp": "Giá lên",
+  "reasonPriceDown": "Giá xuống",
+  "reasonPriceHint": "Tính vào lãi/lỗ. Vd. giá vàng, cổ phiếu, lãi tiết kiệm",
+  "reasonMoneyIn": "Vừa nạp thêm",
+  "reasonMoneyOut": "Đã rút hoặc tiêu bớt",
+  "reasonMoneyHint": "Tính là tiền vào/ra, không phải lãi/lỗ",
+  "reasonMistake": "Nhập sai, sửa lại",
+  "reasonMistakeHint": "Chỉ sửa số, không tính lãi/lỗ",
+  "notProfitAction": "Không tính là lãi/lỗ",
+  "notProfitTitle": "Không tính là lãi/lỗ?",
+  "notProfitMessage": "Chọn khi {amount} này chỉ là do sửa số nhập sai. Giá trị tài sản giữ nguyên, dòng này sẽ bị xóa khỏi lịch sử.",
+  "@notProfitMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notProfitConfirm": "Bỏ khỏi lãi/lỗ",
+  "notProfitDone": "Đã bỏ khỏi lãi/lỗ",
   "goalUpdated": "Đã cập nhật mục tiêu",
   "goalAdded": "Đã thêm mục tiêu",
   "editGoal": "Sửa mục tiêu",
@@ -537,8 +568,6 @@
   "setMonthlyReminder": "Đặt lịch nhắc hằng tháng",
   "allocation": "Phân bổ tài sản",
   "goalsInProgress": "Mục tiêu đang thực hiện",
-  "noRunningGoals": "Chưa có mục tiêu đang chạy",
-  "noRunningGoalsHint": "Đặt mục tiêu mới để theo dõi mỗi tháng.",
   "recentTransactions": "Giao dịch gần đây",
   "firstTxHint": "Ghi lại lần nạp hoặc rút tiền đầu tiên.",
   "overdueShort": "Đã quá hạn · còn thiếu {amount}",
@@ -573,15 +602,6 @@
   "netWorth": "Tổng tài sản",
   "showAmounts": "Hiện số tiền",
   "hideAmounts": "Ẩn số tiền",
-  "assetCount": "{count} tài sản",
-  "@assetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "quickTransaction": "Giao dịch",
   "reports": "Báo cáo",
   "trendFlat": "Tổng tài sản không đổi trong 30 ngày",
   "trendUp": "Tổng tài sản tăng {amount} trong 30 ngày",
@@ -752,7 +772,22 @@
       }
     }
   },
-  "noTransactionsShort": "Không có giao dịch",
+  "monthShort": "T{month}",
+  "@monthShort": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "plusMillions": "+{count} tr",
+  "@plusMillions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "priceChange": "Chênh lệch giá",
   "allocationMustBe100": "Tổng tỷ trọng phải đúng 100% (đang là {sum}%).",
   "@allocationMustBe100": {
@@ -793,5 +828,58 @@
     }
   },
   "linkOpenFailed": "Không mở được trang. Kiểm tra trình duyệt trên máy.",
-  "loading": "Đang tải"
+  "loading": "Đang tải",
+  "updateReady": "Đã tải bản mới. Khởi động lại để cập nhật.",
+  "restartApp": "Khởi động lại",
+  "sendFeedback": "Gửi góp ý",
+  "sendFeedbackSubtitle": "Báo lỗi hoặc đề xuất tính năng",
+  "appVersionTitle": "Phiên bản",
+  "copy": "Sao chép",
+  "noMailApp": "Máy chưa có ứng dụng email. Hãy gửi tới {email}.",
+  "@noMailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackMailSubject": "Góp ý FinVault {version}",
+  "@feedbackMailSubject": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackMailBody": "Mình muốn góp ý:\n\n\nNếu là lỗi, các bước để gặp lỗi:\n\n\n---\nPhiên bản: {version}\nMáy: {device}",
+  "@feedbackMailBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "goldTodayValue": "Giá trị theo giá hôm nay",
+  "updateToTodayPrice": "Cập nhật theo giá hôm nay",
+  "goldUpToDate": "Đã đúng theo giá hôm nay.",
+  "goldUpdated": "Đã cập nhật giá vàng",
+  "goldNoQuantity": "Nhập loại và số lượng vàng để cập nhật giá trị bằng một nút.",
+  "enterGoldQuantity": "Nhập số lượng vàng",
+  "goldQuantityOutdated": "Giá trị đã thay đổi từ lần tính trước (nạp, rút hoặc sửa tay). Hãy kiểm tra lại số lượng vàng.",
+  "reenterGoldQuantity": "Nhập lại số lượng",
+  "goldTypeNoPrice": "Nguồn giá hiện không có loại vàng này.",
+  "removeGoldQuantity": "Bỏ số lượng vàng",
+  "searchTransactionsHint": "Tìm tài sản hoặc ghi chú...",
+  "allMonths": "Mọi tháng",
+  "filterByMonth": "Lọc theo tháng",
+  "netFlow": "Chênh lệch",
+  "quickDeposit": "Nạp tiền",
+  "quickWithdraw": "Rút tiền",
+  "noFlowThisMonth": "Tháng này chưa nạp hoặc rút",
+  "newGoalTitle": "Đặt mục tiêu mới",
+  "newGoalHint": "Biết mỗi tháng cần để dành bao nhiêu",
+  "otherMonthsEmpty": "Các tháng khác không có giao dịch."
 }

@@ -44,14 +44,13 @@ class _ReminderTileState extends State<ReminderTile> {
   Future<void> _save(MonthlyReminder? reminder) async {
     setState(() => _busy = true);
     try {
-      await preferencesRepository.setReminder(reminder);
+      final synced = await preferencesRepository.setReminder(reminder);
       if (!mounted) return;
       setState(() => _reminder = reminder);
       showSaved(
         context,
-        reminder == null
-            ? t.reminderOff
-            : t.reminderWillRemind(reminder.label),
+        reminder == null ? t.reminderOff : t.reminderWillRemind(reminder.label),
+        synced: synced,
       );
     } on DataFailure catch (e) {
       if (mounted) showError(context, e.message);
@@ -65,10 +64,7 @@ class _ReminderTileState extends State<ReminderTile> {
     final allowed = await reminderService.requestPermission();
     if (!mounted) return;
     if (!allowed) {
-      showError(
-        context,
-        t.notifPermissionDenied,
-      );
+      showError(context, t.notifPermissionDenied);
       return;
     }
     await _edit(

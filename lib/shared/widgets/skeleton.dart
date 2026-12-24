@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../l10n/l10n.dart';
 
 /// Khung chờ lúc đang tải: các khối xám có hình giống nội dung thật,

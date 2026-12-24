@@ -84,125 +84,133 @@ final appRouter = GoRouter(
           HomeShell(navigationShell: navigationShell),
       navigatorContainerBuilder: (context, navigationShell, children) =>
           AnimatedBranchContainer(
-        currentIndex: navigationShell.currentIndex,
-        children: children,
-      ),
+            currentIndex: navigationShell.currentIndex,
+            children: children,
+          ),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/tong-quan',
-            builder: (context, state) => const DashboardScreen(),
-            routes: [
-              GoRoute(
-                path: 'giao-dich',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) => const TransactionsScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'them',
-                    parentNavigatorKey: _rootKey,
-                    // Có thể chọn sẵn tài sản và loại:
-                    // ?taiSan=<id>&loai=deposit|withdraw
-                    builder: (context, state) {
-                      final query = state.uri.queryParameters;
-                      return TransactionFormScreen(
-                        initialAssetId: query['taiSan'],
-                        initialType: query['loai'] == 'withdraw'
-                            ? TransactionType.withdraw
-                            : TransactionType.deposit,
-                      );
-                    },
-                  ),
-                  GoRoute(
-                    // Giao dịch cần sửa truyền qua `extra`.
-                    path: 'sua',
-                    parentNavigatorKey: _rootKey,
-                    builder: (context, state) => TransactionFormScreen(
-                      item: state.extra as AssetTransaction?,
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/tong-quan',
+              builder: (context, state) => const DashboardScreen(),
+              routes: [
+                GoRoute(
+                  path: 'giao-dich',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) => const TransactionsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'them',
+                      parentNavigatorKey: _rootKey,
+                      // Có thể chọn sẵn tài sản và loại:
+                      // ?taiSan=<id>&loai=deposit|withdraw
+                      builder: (context, state) {
+                        final query = state.uri.queryParameters;
+                        return TransactionFormScreen(
+                          initialAssetId: query['taiSan'],
+                          initialType: query['loai'] == 'withdraw'
+                              ? TransactionType.withdraw
+                              : TransactionType.deposit,
+                        );
+                      },
                     ),
-                  ),
-                ],
-              ),
-              GoRoute(
-                path: 'bao-cao',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) => const ReportsScreen(),
-                routes: [
-                  GoRoute(
-                    // Tổng tài sản hiện tại (int) truyền qua `extra`.
-                    path: 'lai-kep',
-                    parentNavigatorKey: _rootKey,
-                    builder: (context, state) => CompoundCalculatorScreen(
-                      initialAmount: state.extra as int? ?? 0,
+                    GoRoute(
+                      // Giao dịch cần sửa truyền qua `extra`.
+                      path: 'sua',
+                      parentNavigatorKey: _rootKey,
+                      builder: (context, state) => TransactionFormScreen(
+                        item: state.extra as AssetTransaction?,
+                      ),
                     ),
-                  ),
-                  GoRoute(
-                    // Tỷ trọng đang lưu truyền qua `extra`.
-                    path: 'ty-trong',
-                    parentNavigatorKey: _rootKey,
-                    builder: (context, state) => TargetAllocationScreen(
-                      initial:
-                          state.extra as Map<AssetType, int>? ?? const {},
+                  ],
+                ),
+                GoRoute(
+                  path: 'bao-cao',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) => const ReportsScreen(),
+                  routes: [
+                    GoRoute(
+                      // Tổng tài sản hiện tại (int) truyền qua `extra`.
+                      path: 'lai-kep',
+                      parentNavigatorKey: _rootKey,
+                      builder: (context, state) => CompoundCalculatorScreen(
+                        initialAmount: state.extra as int? ?? 0,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/tai-san',
-            builder: (context, state) => const AssetsScreen(),
-            routes: [
-              GoRoute(
-                path: 'them',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) => const AssetFormScreen(),
-              ),
-              GoRoute(
-                // Tài sản cần xem truyền qua `extra`.
-                path: 'chi-tiet',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) =>
-                    AssetDetailScreen(initial: state.extra! as Asset),
-              ),
-              GoRoute(
-                // Tài sản cần sửa truyền qua `extra`.
-                path: 'sua',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) =>
-                    AssetFormScreen(asset: state.extra as Asset?),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/muc-tieu',
-            builder: (context, state) => const GoalsScreen(),
-            routes: [
-              GoRoute(
-                path: 'them',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) => const GoalFormScreen(),
-              ),
-              GoRoute(
-                // Mục tiêu cần sửa truyền qua `extra`.
-                path: 'sua',
-                parentNavigatorKey: _rootKey,
-                builder: (context, state) =>
-                    GoalFormScreen(goal: state.extra as Goal?),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/cai-dat',
-            builder: (context, state) => const SettingsScreen(),
-          ),
-        ]),
+                    GoRoute(
+                      // Tỷ trọng đang lưu truyền qua `extra`.
+                      path: 'ty-trong',
+                      parentNavigatorKey: _rootKey,
+                      builder: (context, state) => TargetAllocationScreen(
+                        initial:
+                            state.extra as Map<AssetType, int>? ?? const {},
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/tai-san',
+              builder: (context, state) => const AssetsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'them',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) => const AssetFormScreen(),
+                ),
+                GoRoute(
+                  // Tài sản cần xem truyền qua `extra`.
+                  path: 'chi-tiet',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) =>
+                      AssetDetailScreen(initial: state.extra! as Asset),
+                ),
+                GoRoute(
+                  // Tài sản cần sửa truyền qua `extra`.
+                  path: 'sua',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) =>
+                      AssetFormScreen(asset: state.extra as Asset?),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/muc-tieu',
+              builder: (context, state) => const GoalsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'them',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) => const GoalFormScreen(),
+                ),
+                GoRoute(
+                  // Mục tiêu cần sửa truyền qua `extra`.
+                  path: 'sua',
+                  parentNavigatorKey: _rootKey,
+                  builder: (context, state) =>
+                      GoalFormScreen(goal: state.extra as Goal?),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/cai-dat',
+              builder: (context, state) => const SettingsScreen(),
+            ),
+          ],
+        ),
       ],
     ),
   ],

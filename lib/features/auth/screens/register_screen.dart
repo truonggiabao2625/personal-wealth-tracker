@@ -65,8 +65,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         AuthHeader(
           icon: Icons.person_add_alt_1_rounded,
           title: t.createAccount,
-          subtitle:
-              t.registerSubtitle,
+          subtitle: t.registerSubtitle,
         ),
         Form(
           key: _formKey,

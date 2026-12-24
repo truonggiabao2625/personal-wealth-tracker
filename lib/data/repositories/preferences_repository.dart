@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../features/auth/data/auth_repository.dart';
 import '../models/asset.dart';
 import '../models/user_preferences.dart';
 import 'firestore_helpers.dart';
@@ -23,7 +26,7 @@ class PreferencesRepository {
   );
 
   /// Lưu tỷ trọng mục tiêu; loại nào 0% thì bỏ đi. Rỗng là xóa mục tiêu.
-  Future<void> setTargetAllocation(Map<AssetType, int> targets) => runWrite(
+  Future<bool> setTargetAllocation(Map<AssetType, int> targets) => runWrite(
     () => _doc.set({
       'targetAllocation': {
         for (final e in targets.entries)
@@ -34,7 +37,7 @@ class PreferencesRepository {
   );
 
   /// Lưu lịch nhắc tích lũy; null là tắt nhắc.
-  Future<void> setReminder(MonthlyReminder? reminder) => runWrite(
+  Future<bool> setReminder(MonthlyReminder? reminder) => runWrite(
     () => _doc.set({
       'reminder': reminder?.toMap(),
     }, SetOptions(mergeFields: ['reminder'])),
@@ -42,3 +45,23 @@ class PreferencesRepository {
 }
 
 final preferencesRepository = PreferencesRepository();
+
+/// Theo dõi cài đặt của người đang đăng nhập trong suốt thời gian app chạy:
+/// đăng nhập thì gọi [onChanged] mỗi khi cài đặt đổi, đăng xuất thì gọi với
+/// cài đặt mặc định. Dùng cho giao diện sáng/tối, ngôn ngữ và lịch nhắc.
+void listenToPreferences(void Function(UserPreferences prefs) onChanged) {
+  StreamSubscription<UserPreferences>? subscription;
+  authRepository.authStateChanges().listen((user) {
+    // Người dùng đổi: thôi nghe cài đặt của người trước.
+    subscription?.cancel();
+    subscription = null;
+    if (user == null) {
+      onChanged(const UserPreferences());
+      return;
+    }
+    subscription = preferencesRepository.watch().listen(
+      onChanged,
+      onError: (_) {},
+    );
+  });
+}

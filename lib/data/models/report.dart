@@ -10,9 +10,8 @@ class NetWorthPoint {
   final int total;
 
   factory NetWorthPoint.fromMap(Map<String, dynamic> map) {
-    final date = readDate(map['date']);
     return NetWorthPoint(
-      date: DateTime(date.year, date.month, date.day),
+      date: dateOnly(readDate(map['date'])),
       total: readInt(map['total']),
     );
   }
@@ -32,7 +31,7 @@ List<NetWorthPoint> growthSeries(
   required int currentTotal,
 }) {
   final sorted = [...history]..sort((a, b) => a.date.compareTo(b.date));
-  final today = DateTime(now.year, now.month, now.day);
+  final today = dateOnly(now);
   final start = DateTime(today.year, today.month, today.day - (days - 1));
 
   // Giá trị ngay trước ngày bắt đầu (nếu có) để nối liền đầu biểu đồ.
@@ -96,6 +95,18 @@ List<AssetProfit> profitByAsset(
   return result;
 }
 
+/// Cộng lãi/lỗ của nhiều tài sản thành một số chung, kèm tỷ lệ so với tổng
+/// tiền gốc (null khi tiền gốc không dương).
+({int profit, double? rate}) totalProfitOf(List<AssetProfit> items) {
+  var profit = 0;
+  var invested = 0;
+  for (final item in items) {
+    profit += item.profit;
+    invested += item.invested;
+  }
+  return (profit: profit, rate: invested > 0 ? profit / invested : null);
+}
+
 /// Tổng tiền vào, tiền ra và chênh lệch giá trong một tháng.
 class MonthSummary {
   const MonthSummary({
@@ -123,31 +134,8 @@ class MonthSummary {
   /// Tài sản tăng/giảm trong tháng: dòng tiền cộng chênh lệch giá.
   int get totalChange => netFlow + priceChange;
 
-  MonthSummary _add(AssetTransaction t) {
-    switch (t.type) {
-      case TransactionType.deposit:
-        return MonthSummary(
-          month: month,
-          inflow: inflow + t.amount,
-          outflow: outflow,
-          priceChange: priceChange,
-        );
-      case TransactionType.withdraw:
-        return MonthSummary(
-          month: month,
-          inflow: inflow,
-          outflow: outflow + t.amount,
-          priceChange: priceChange,
-        );
-      case TransactionType.adjust:
-        return MonthSummary(
-          month: month,
-          inflow: inflow,
-          outflow: outflow,
-          priceChange: priceChange + t.amount,
-        );
-    }
-  }
+  /// Tháng này có giao dịch nào không.
+  bool get hasActivity => inflow != 0 || outflow != 0 || priceChange != 0;
 }
 
 /// Thống kê [months] tháng gần nhất, tháng cũ nhất đứng đầu, tháng này ở cuối.
@@ -157,20 +145,20 @@ List<MonthSummary> monthlySummaries(
   DateTime now, {
   int months = 6,
 }) {
-  final result = [
+  return [
     for (var i = months - 1; i >= 0; i--)
-      MonthSummary(month: DateTime(now.year, now.month - i)),
+      _summaryOf(DateTime(now.year, now.month - i), transactions),
   ];
-  for (final t in transactions) {
-    for (var i = 0; i < result.length; i++) {
-      final m = result[i].month;
-      if (t.date.year == m.year && t.date.month == m.month) {
-        result[i] = result[i]._add(t);
-        break;
-      }
-    }
-  }
-  return result;
+}
+
+MonthSummary _summaryOf(DateTime month, List<AssetTransaction> transactions) {
+  final items = filterTransactions(transactions, month: month);
+  return MonthSummary(
+    month: month,
+    inflow: sumOfType(items, TransactionType.deposit),
+    outflow: sumOfType(items, TransactionType.withdraw),
+    priceChange: sumOfType(items, TransactionType.adjust),
+  );
 }
 
 /// Giá trị một tài sản qua từng giao dịch, cũ nhất lên đầu, điểm cuối là

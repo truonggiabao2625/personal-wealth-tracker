@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -11,9 +9,10 @@ import '../../../data/models/goal.dart';
 import '../../../data/repositories/asset_repository.dart';
 import '../../../data/repositories/goal_repository.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/live_data_mixin.dart';
+import '../../../shared/widgets/name_amount_row.dart';
+import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/section_header.dart';
-import '../../../shared/widgets/stream_view.dart';
 import '../widgets/goal_progress_bar.dart';
 import '../../../l10n/l10n.dart';
 
@@ -26,121 +25,92 @@ class GoalsScreen extends StatefulWidget {
   State<GoalsScreen> createState() => _GoalsScreenState();
 }
 
-class _GoalsScreenState extends State<GoalsScreen> {
-  final Stream<List<Goal>> _goalsStream = goalRepository.watchAll();
+class _GoalsScreenState extends State<GoalsScreen> with LiveDataMixin {
+  /// null nghĩa là đang tải.
+  List<Goal>? _goals;
 
-  /// Tài sản để tính tiến độ mục tiêu có liên kết; chưa tải xong thì
-  /// mục tiêu tạm hiện số đã lưu.
+  /// Tài sản để tính tiến độ mục tiêu có liên kết. Đây là nguồn phụ: chưa
+  /// có thì mục tiêu tạm hiện số đã lưu.
   List<Asset> _assets = const [];
-  late final StreamSubscription<List<Asset>> _assetsSub;
 
   @override
-  void initState() {
-    super.initState();
-    _assetsSub = assetRepository.watchAll().listen(
-          (v) => setState(() => _assets = v),
-          onError: (_) {},
-        );
+  void listenToData() {
+    listen(goalRepository.watchAll(), (data) => _goals = data);
+    listen(
+      assetRepository.watchAll(),
+      (data) => _assets = data,
+      onError: () {},
+    );
   }
 
-  @override
-  void dispose() {
-    _assetsSub.cancel();
-    super.dispose();
-  }
-
-  Future<void> _onRefresh() async {
+  void _addGoal() {
     HapticFeedback.lightImpact();
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (mounted) setState(() {});
+    context.push('/muc-tieu/them');
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamView<List<Goal>>(
-      stream: _goalsStream,
-      title: t.navGoals,
-      builder: _buildLoaded,
+    final stored = _goals;
+    if (loadFailed || stored == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t.navGoals)),
+        body: loadingOrError(),
+      );
+    }
+
+    final goals = linkGoalsToAssets(stored, _assets);
+    if (goals.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t.navGoals)),
+        // Cuộn được để không bị tràn khi xoay ngang.
+        body: Center(
+          child: SingleChildScrollView(
+            child: EmptyState(
+              icon: Icons.flag_outlined,
+              title: t.noGoalsYet,
+              message: t.noGoalsHint,
+              actionLabel: t.addGoal,
+              onAction: _addGoal,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final active = goals.where((goal) => !goal.isDone).toList();
+    final done = goals.where((goal) => goal.isDone).toList();
+    return Scaffold(
+      appBar: AppBar(title: Text(t.navGoals)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addGoal,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(t.addGoal),
+      ),
+      body: PageList(
+        onRefresh: refresh,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+        children: [
+          _SummaryCard(goals: goals, doneCount: done.length),
+          if (active.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            SectionHeader(title: t.inProgressCount(active.length)),
+            for (final goal in active) _buildGoalCard(goal),
+          ],
+          if (done.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            SectionHeader(title: t.completedCount(done.length)),
+            for (final goal in done) _buildGoalCard(goal),
+          ],
+        ],
+      ),
     );
   }
 
-  Widget _buildLoaded(BuildContext context, List<Goal> stored) {
-    final goals = linkGoalsToAssets(stored, _assets);
-    final assetNames = {for (final a in _assets) a.id: a.name};
-    final active = goals.where((g) => !g.isDone).toList();
-    final done = goals.where((g) => g.isDone).toList();
-
-    return Scaffold(
-      appBar: AppBar(title: Text(t.navGoals)),
-      // Chưa có mục tiêu thì nút ở giữa màn hình đã đủ, không lặp lại.
-      floatingActionButton: goals.isEmpty
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                context.push('/muc-tieu/them');
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: Text(t.addGoal),
-            ),
-      body: goals.isEmpty
-          ? Center(
-              child: EmptyState(
-                icon: Icons.flag_outlined,
-                title: t.noGoalsYet,
-                message: t.noGoalsHint,
-                actionLabel: t.addGoal,
-                onAction: () => context.push('/muc-tieu/them'),
-              ),
-            )
-          : RefreshIndicator(
-              onRefresh: _onRefresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                children: [
-                  ResponsiveCenter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _SummaryCard(
-                          goals: goals,
-                          doneCount: done.length,
-                        ),
-                        if (active.isNotEmpty) ...[
-                          const SizedBox(height: 28),
-                          SectionHeader(
-                            title: t.inProgressCount(active.length),
-                          ),
-                          for (final goal in active)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _GoalCard(
-                                goal: goal,
-                                linkedAssetName: assetNames[goal.assetId],
-                              ),
-                            ),
-                        ],
-                        if (done.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          SectionHeader(
-                            title: t.completedCount(done.length),
-                          ),
-                          for (final goal in done)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _GoalCard(
-                                goal: goal,
-                                linkedAssetName: assetNames[goal.assetId],
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+  Widget _buildGoalCard(Goal goal) {
+    final linked = _assets.where((asset) => asset.id == goal.assetId);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _GoalCard(goal: goal, linkedAssetName: linked.firstOrNull?.name),
     );
   }
 }
@@ -160,6 +130,7 @@ class _SummaryCard extends StatelessWidget {
     var saved = 0;
     var target = 0;
     for (final g in goals) {
+      // Phần dư của mục tiêu này không bù cho mục tiêu khác.
       saved += g.saved > g.target ? g.target : g.saved;
       target += g.target;
     }
@@ -177,8 +148,9 @@ class _SummaryCard extends StatelessWidget {
         children: [
           TweenAnimationBuilder<double>(
             tween: Tween(begin: reduceMotion ? progress : 0, end: progress),
-            duration:
-                reduceMotion ? Duration.zero : const Duration(milliseconds: 650),
+            duration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 650),
             curve: Curves.easeOutCubic,
             builder: (context, animatedProgress, _) {
               return SizedBox(
@@ -193,10 +165,15 @@ class _SummaryCard extends StatelessWidget {
                       strokeCap: StrokeCap.round,
                       backgroundColor: colors.surfaceContainerHighest,
                     ),
-                    Center(
-                      child: Text(
-                        '${(animatedProgress * 100).round()}%',
-                        style: theme.textTheme.titleMedium,
+                    // FittedBox: chữ to thì thu nhỏ cho vừa vòng tròn.
+                    Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${(animatedProgress * 100).round()}%',
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                     ),
                   ],
@@ -211,25 +188,30 @@ class _SummaryCard extends StatelessWidget {
               children: [
                 Text(
                   t.saved,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(formatVnd(saved),
-                      style: theme.textTheme.titleLarge),
+                  child: Text(
+                    formatVnd(saved),
+                    style: theme.textTheme.titleLarge,
+                  ),
                 ),
                 Text(
                   t.ofTarget(formatVnd(target)),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colors.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   t.goalsCompletedRatio(doneCount, goals.length),
-                  style: theme.textTheme.labelMedium
-                      ?.copyWith(color: colors.primary),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.primary,
+                  ),
                 ),
               ],
             ),
@@ -249,14 +231,23 @@ class _GoalCard extends StatelessWidget {
   /// Tên tài sản liên kết, null nếu mục tiêu tự nhập số tiền.
   final String? linkedAssetName;
 
+  /// Câu gợi ý: đã quá hạn, còn thiếu bao nhiêu, hay cần để dành mỗi tháng.
+  String _advice() {
+    final now = DateTime.now();
+    final remaining = formatVnd(goal.remaining);
+    if (goal.isOverdue(now)) return t.overdueHint(remaining);
+    final perMonth = goal.monthlyNeeded(now);
+    final months = goal.monthsLeft(now);
+    if (perMonth == null || months == null) return t.missingAmount(remaining);
+    return t.saveMonthlyToMeet(formatVnd(perMonth), months);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final muted = colors.onSurfaceVariant;
     final gain = AppColors.of(context).gain;
-    final now = DateTime.now();
-    final perMonth = goal.monthlyNeeded(now);
     final deadline = goal.deadline;
     final accent = goal.isDone ? gain : colors.primary;
 
@@ -305,8 +296,9 @@ class _GoalCard extends StatelessWidget {
                           deadline == null
                               ? t.noDeadline
                               : t.deadlineOn(formatDate(deadline)),
-                          style:
-                              theme.textTheme.bodySmall?.copyWith(color: muted),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: muted,
+                          ),
                         ),
                         if (linkedAssetName != null)
                           Row(
@@ -318,8 +310,9 @@ class _GoalCard extends StatelessWidget {
                                   t.linkedToAsset(linkedAssetName!),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall
-                                      ?.copyWith(color: muted),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: muted,
+                                  ),
                                 ),
                               ),
                             ],
@@ -329,8 +322,10 @@ class _GoalCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(4),
@@ -350,46 +345,43 @@ class _GoalCard extends StatelessWidget {
               const SizedBox(height: 14),
               GoalProgressBar(progress: goal.progress),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${formatVnd(goal.saved)} / ${formatVnd(goal.target)}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                    ),
-                  ),
-                  if (!goal.isDone)
-                    Text(
-                      t.remainingAmount(formatVnd(goal.remaining)),
-                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                    ),
-                ],
+              NameAmountRow(
+                name: Text(
+                  '${formatVnd(goal.saved)} / ${formatVnd(goal.target)}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+                amount: goal.isDone
+                    ? null
+                    : Text(
+                        t.remainingAmount(formatVnd(goal.remaining)),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: muted,
+                        ),
+                      ),
               ),
               if (!goal.isDone) ...[
                 const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.lightbulb_outline_rounded,
-                          size: 18, color: colors.primary),
+                      Icon(
+                        Icons.lightbulb_outline_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          goal.isOverdue(now)
-                              ? t.overdueHint(formatVnd(goal.remaining))
-                              : perMonth == null
-                              ? t.missingAmount(formatVnd(goal.remaining))
-                              : t.saveMonthlyToMeet(
-                                  formatVnd(perMonth),
-                                  goal.monthsLeft(now)!,
-                                ),
+                          _advice(),
                           style: theme.textTheme.bodySmall,
                         ),
                       ),

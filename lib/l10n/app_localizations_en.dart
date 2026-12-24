@@ -56,11 +56,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Something went wrong while saving. Please try again.';
 
   @override
+  String get willSyncLater => 'It will sync when you\'re back online.';
+
+  @override
   String get loadFailedTitle => 'Couldn\'t load data';
 
   @override
   String get loadFailedMessage =>
-      'Check your Internet connection and open this screen again.';
+      'Check your Internet connection and tap Retry.';
 
   @override
   String get deleteQuestion => 'Delete?';
@@ -843,10 +846,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveTransaction => 'Save transaction';
 
   @override
-  String get loadingAssets => 'Loading assets...';
-
-  @override
-  String get noAssetsAddFirst => 'No assets yet. Add an asset first';
+  String get noAssetsAddFirst =>
+      'Add an asset first, then deposit or withdraw money.';
 
   @override
   String get chooseAsset => 'Choose an asset';
@@ -876,9 +877,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTxHint => 'Tap \"Add transaction\" to record your cash flow.';
 
   @override
-  String get noTxInFilter => 'No transactions in this category yet.';
-
-  @override
   String get assetsLoadFailed => 'Couldn\'t load assets. Please try again.';
 
   @override
@@ -890,6 +888,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autoTxExplain =>
       'This transaction was created automatically when you changed the asset\'s value. To change it, edit the value under Assets.';
+
+  @override
+  String get valueChangeTitle => 'Why did the value change?';
+
+  @override
+  String valueChangeRange(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String get reasonPriceUp => 'Price went up';
+
+  @override
+  String get reasonPriceDown => 'Price went down';
+
+  @override
+  String get reasonPriceHint =>
+      'Counts as profit/loss, e.g. gold, stocks, savings interest';
+
+  @override
+  String get reasonMoneyIn => 'I added money';
+
+  @override
+  String get reasonMoneyOut => 'I withdrew or spent some';
+
+  @override
+  String get reasonMoneyHint => 'Counts as money in/out, not profit/loss';
+
+  @override
+  String get reasonMistake => 'Fixing a wrong number';
+
+  @override
+  String get reasonMistakeHint => 'Only corrects the value, no profit/loss';
+
+  @override
+  String get notProfitAction => 'Don\'t count as profit/loss';
+
+  @override
+  String get notProfitTitle => 'Don\'t count as profit/loss?';
+
+  @override
+  String notProfitMessage(String amount) {
+    return 'Choose this if $amount only came from fixing a wrong number. The asset keeps its value and this entry is removed from the history.';
+  }
+
+  @override
+  String get notProfitConfirm => 'Remove from profit/loss';
+
+  @override
+  String get notProfitDone => 'Removed from profit/loss';
 
   @override
   String get goalUpdated => 'Goal updated';
@@ -1061,12 +1109,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsInProgress => 'Goals in progress';
 
   @override
-  String get noRunningGoals => 'No active goals';
-
-  @override
-  String get noRunningGoalsHint => 'Set a new goal to track each month.';
-
-  @override
   String get recentTransactions => 'Recent transactions';
 
   @override
@@ -1110,20 +1152,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hideAmounts => 'Hide amounts';
-
-  @override
-  String assetCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count assets',
-      one: '1 asset',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get quickTransaction => 'Transaction';
 
   @override
   String get reports => 'Reports';
@@ -1343,7 +1371,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noTransactionsShort => 'No transactions';
+  String monthShort(String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      'other': 'Dec',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String plusMillions(int count) {
+    return '+${count}M';
+  }
 
   @override
   String get priceChange => 'Price change';
@@ -1393,4 +1442,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loading => 'Loading';
+
+  @override
+  String get updateReady => 'New version downloaded. Restart to update.';
+
+  @override
+  String get restartApp => 'Restart';
+
+  @override
+  String get sendFeedback => 'Send feedback';
+
+  @override
+  String get sendFeedbackSubtitle => 'Report a bug or suggest a feature';
+
+  @override
+  String get appVersionTitle => 'Version';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String noMailApp(String email) {
+    return 'No email app found. Please write to $email.';
+  }
+
+  @override
+  String feedbackMailSubject(String version) {
+    return 'FinVault feedback $version';
+  }
+
+  @override
+  String feedbackMailBody(String version, String device) {
+    return 'My feedback:\n\n\nIf it is a bug, steps to reproduce:\n\n\n---\nVersion: $version\nDevice: $device';
+  }
+
+  @override
+  String get goldTodayValue => 'Value at today\'s price';
+
+  @override
+  String get updateToTodayPrice => 'Update to today\'s price';
+
+  @override
+  String get goldUpToDate => 'Already at today\'s price.';
+
+  @override
+  String get goldUpdated => 'Gold value updated';
+
+  @override
+  String get goldNoQuantity =>
+      'Enter the gold type and quantity to update its value with one tap.';
+
+  @override
+  String get enterGoldQuantity => 'Enter gold quantity';
+
+  @override
+  String get goldQuantityOutdated =>
+      'The value has changed since it was last calculated (deposit, withdrawal or manual edit). Please check the gold quantity.';
+
+  @override
+  String get reenterGoldQuantity => 'Re-enter quantity';
+
+  @override
+  String get goldTypeNoPrice =>
+      'No price is available for this gold type right now.';
+
+  @override
+  String get removeGoldQuantity => 'Remove gold quantity';
+
+  @override
+  String get searchTransactionsHint => 'Search assets or notes...';
+
+  @override
+  String get allMonths => 'All months';
+
+  @override
+  String get filterByMonth => 'Filter by month';
+
+  @override
+  String get netFlow => 'Net';
+
+  @override
+  String get quickDeposit => 'Deposit';
+
+  @override
+  String get quickWithdraw => 'Withdraw';
+
+  @override
+  String get noFlowThisMonth => 'No deposits or withdrawals this month';
+
+  @override
+  String get newGoalTitle => 'Set a new goal';
+
+  @override
+  String get newGoalHint => 'See how much to save each month';
+
+  @override
+  String get otherMonthsEmpty => 'No transactions in the other months.';
 }

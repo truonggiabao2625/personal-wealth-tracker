@@ -18,7 +18,9 @@ class GoalProgressBar extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: reduceMotion ? clamped : 0, end: clamped),
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 550),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 550),
       curve: Curves.easeOutCubic,
       builder: (context, value, _) {
         return ClipRRect(

@@ -65,8 +65,7 @@ class UserPreferences {
           ThemePreference.values.asNameMap()[map['theme']] ??
           ThemePreference.system,
       language:
-          AppLanguage.values.asNameMap()[map['language']] ??
-          AppLanguage.system,
+          AppLanguage.values.asNameMap()[map['language']] ?? AppLanguage.system,
       targetAllocation: targets,
       reminder: MonthlyReminder.fromMap(map['reminder']),
     );

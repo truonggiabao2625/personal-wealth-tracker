@@ -6,7 +6,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/market.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/market_repository.dart';
-import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/divided_card.dart';
+import '../../../shared/widgets/page_list.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../l10n/l10n.dart';
 
@@ -29,10 +30,10 @@ class _MarketScreenState extends State<MarketScreen> {
       _gold = marketRepository.gold(force: true);
       _rates = marketRepository.rates(force: true);
     });
-    await Future.wait<Object?>([
-      _gold.then<Object?>((v) => v, onError: (_) => null),
-      _rates.then<Object?>((v) => v, onError: (_) => null),
-    ]);
+    // Chờ cả hai để tắt vòng xoay. Lỗi thì từng thẻ tự báo nên bỏ qua ở đây.
+    try {
+      await Future.wait([_gold, _rates]);
+    } catch (_) {}
   }
 
   @override
@@ -42,52 +43,41 @@ class _MarketScreenState extends State<MarketScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(t.goldAndRates)),
-      body: RefreshIndicator(
+      body: PageList(
         onRefresh: _refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-          children: [
-            ResponsiveCenter(
-              child: Column(
+        children: [
+          SectionHeader(title: t.goldPerTael),
+          FutureBuilder<GoldBoard>(
+            future: _gold,
+            builder: (context, snap) => _AsyncCard(
+              snapshot: snap,
+              onRetry: _refresh,
+              builder: (board) => _GoldCard(board: board),
+            ),
+          ),
+          const SizedBox(height: 28),
+          SectionHeader(title: t.vcbRates),
+          FutureBuilder<RateBoard>(
+            future: _rates,
+            builder: (context, snap) => _AsyncCard(
+              snapshot: snap,
+              onRetry: _refresh,
+              builder: (board) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SectionHeader(title: t.goldPerTael),
-                  FutureBuilder<GoldBoard>(
-                    future: _gold,
-                    builder: (context, snap) => _AsyncCard(
-                      snapshot: snap,
-                      onRetry: _refresh,
-                      builder: (board) => _GoldCard(board: board),
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  SectionHeader(title: t.vcbRates),
-                  FutureBuilder<RateBoard>(
-                    future: _rates,
-                    builder: (context, snap) => _AsyncCard(
-                      snapshot: snap,
-                      onRetry: _refresh,
-                      builder: (board) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _ConverterCard(rates: board.items),
-                          const SizedBox(height: 12),
-                          _RatesCard(board: board),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    t.marketSourceNote,
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                  ),
+                  _ConverterCard(rates: board.items),
+                  const SizedBox(height: 12),
+                  _RatesCard(board: board),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            t.marketSourceNote,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ],
       ),
     );
   }
@@ -122,9 +112,7 @@ class _AsyncCard<T> extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  error is DataFailure
-                      ? error.message
-                      : t.priceLoadFailed,
+                  error is DataFailure ? error.message : t.priceLoadFailed,
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
@@ -149,10 +137,10 @@ class _AsyncCard<T> extends StatelessWidget {
 
 final _usd = NumberFormat('#,##0.00', 'vi_VN');
 
-String _time(DateTime? time) => time == null
-    ? ''
-    : t.updatedWhen(DateFormat('HH:mm dd/MM').format(time));
+String _time(DateTime? time) =>
+    time == null ? '' : t.updatedWhen(DateFormat('HH:mm dd/MM').format(time));
 
+/// Bảng giá vàng trong nước và thế giới.
 class _GoldCard extends StatelessWidget {
   const _GoldCard({required this.board});
 
@@ -160,75 +148,95 @@ class _GoldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final label = theme.textTheme.labelSmall?.copyWith(color: muted);
     final world = board.world;
+    return DividedCard(
+      children: [
+        _PriceHeader(updatedAt: board.updatedAt, buyLabel: t.buyPrice),
+        for (final gold in board.items)
+          _PriceRow(
+            name: goldName(gold),
+            buy: formatThousands(gold.buy),
+            sell: formatThousands(gold.sell),
+          ),
+        if (world != null)
+          _PriceRow(
+            name: t.worldGold,
+            detail: 'USD/ounce',
+            buy: _usd.format(world.buy),
+            sell: _usd.format(world.sell),
+          ),
+      ],
+    );
+  }
+}
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+/// Dòng đầu bảng giá: giờ cập nhật và tên hai cột.
+class _PriceHeader extends StatelessWidget {
+  const _PriceHeader({required this.updatedAt, required this.buyLabel});
+
+  final DateTime? updatedAt;
+  final String buyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
+          Expanded(child: Text(_time(updatedAt), style: style)),
+          for (final label in [buyLabel, t.sellPrice])
+            SizedBox(
+              width: 104,
+              child: Text(label, textAlign: TextAlign.end, style: style),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Một dòng giá: tên, dòng phụ [detail], giá mua và giá bán.
+class _PriceRow extends StatelessWidget {
+  const _PriceRow({
+    required this.name,
+    required this.buy,
+    required this.sell,
+    this.detail,
+  });
+
+  final String name;
+  final String? detail;
+  final String buy;
+  final String sell;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Text(_time(board.updatedAt), style: label)),
-                SizedBox(
-                  width: 104,
-                  child: Text(
-                    t.buyPrice,
-                    textAlign: TextAlign.end,
-                    style: label,
+                Text(name, style: theme.textTheme.titleSmall),
+                if (detail != null)
+                  Text(
+                    detail!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                SizedBox(
-                  width: 104,
-                  child: Text(t.sellPrice, textAlign: TextAlign.end, style: label),
-                ),
               ],
             ),
           ),
-          for (final g in board.items) ...[
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(goldName(g), style: theme.textTheme.titleSmall),
-                  ),
-                  _PriceCell(formatThousands(g.buy)),
-                  _PriceCell(formatThousands(g.sell), strong: true),
-                ],
-              ),
-            ),
-          ],
-          if (world != null) ...[
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          t.worldGold,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        Text('USD/ounce', style: label),
-                      ],
-                    ),
-                  ),
-                  _PriceCell(_usd.format(world.buy)),
-                  _PriceCell(_usd.format(world.sell), strong: true),
-                ],
-              ),
-            ),
-          ],
+          _PriceCell(buy),
+          _PriceCell(sell, strong: true),
         ],
       ),
     );
@@ -258,63 +266,28 @@ class _PriceCell extends StatelessWidget {
   }
 }
 
+/// Bảng tỷ giá ngoại tệ của Vietcombank.
 class _RatesCard extends StatelessWidget {
   const _RatesCard({required this.board});
 
   final RateBoard board;
 
+  String _format(double? rate) =>
+      rate == null ? '–' : NumberFormat('#,##0.##', 'vi_VN').format(rate);
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final label = theme.textTheme.labelSmall?.copyWith(color: muted);
-    String fmt(double? v) =>
-        v == null ? '–' : NumberFormat('#,##0.##', 'vi_VN').format(v);
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: [
-                Expanded(child: Text(_time(board.updatedAt), style: label)),
-                SizedBox(
-                  width: 104,
-                  child: Text(t.transferBuy, textAlign: TextAlign.end, style: label),
-                ),
-                SizedBox(
-                  width: 104,
-                  child: Text(t.sellPrice, textAlign: TextAlign.end, style: label),
-                ),
-              ],
-            ),
+    return DividedCard(
+      children: [
+        _PriceHeader(updatedAt: board.updatedAt, buyLabel: t.transferBuy),
+        for (final rate in board.items)
+          _PriceRow(
+            name: rate.code,
+            detail: currencyName(rate),
+            buy: _format(rate.transfer),
+            sell: _format(rate.sell),
           ),
-          for (final r in board.items) ...[
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.code, style: theme.textTheme.titleSmall),
-                        Text(currencyName(r), style: label),
-                      ],
-                    ),
-                  ),
-                  _PriceCell(fmt(r.transfer)),
-                  _PriceCell(fmt(r.sell), strong: true),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
+      ],
     );
   }
 }
@@ -346,9 +319,7 @@ class _ConverterCardState extends State<_ConverterCard> {
       (r) => r.code == _code,
       orElse: () => widget.rates.first,
     );
-    final amount = double.tryParse(
-      _amount.text.replaceAll('.', '').replaceAll(',', '.'),
-    );
+    final amount = parseCurrencyAmount(_amount.text);
     final vnd = amount == null ? null : rate.toVnd(amount);
 
     return Card(
@@ -369,7 +340,7 @@ class _ConverterCardState extends State<_ConverterCard> {
                       decimal: true,
                     ),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9,]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                     ],
                     onChanged: (_) => setState(() {}),
                   ),
@@ -379,6 +350,7 @@ class _ConverterCardState extends State<_ConverterCard> {
                   width: 120,
                   child: DropdownButtonFormField<String>(
                     initialValue: rate.code,
+                    isExpanded: true,
                     decoration: InputDecoration(labelText: t.currency),
                     items: [
                       for (final r in widget.rates)

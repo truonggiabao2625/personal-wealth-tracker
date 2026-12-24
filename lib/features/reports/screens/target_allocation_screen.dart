@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../data/models/asset.dart';
 import '../../../data/repositories/firestore_helpers.dart';
 import '../../../data/repositories/preferences_repository.dart';
+import '../../../shared/widgets/divided_card.dart';
 import '../../../shared/widgets/form_helpers.dart';
-import '../../../shared/widgets/responsive_center.dart';
+import '../../../shared/widgets/page_list.dart';
 import '../../assets/widgets/asset_type_style.dart';
 import '../../../l10n/l10n.dart';
 
@@ -45,11 +46,12 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
     }
     setState(() => _saving = true);
     try {
-      await preferencesRepository.setTargetAllocation(_targets);
+      final synced = await preferencesRepository.setTargetAllocation(_targets);
       if (!mounted) return;
       showSaved(
         context,
         sum == 0 ? t.allocationCleared : t.allocationSaved,
+        synced: synced,
       );
       context.pop();
     } on DataFailure catch (e) {
@@ -82,74 +84,71 @@ class _TargetAllocationScreenState extends State<TargetAllocationScreen> {
         onSave: _save,
         loading: _saving,
       ),
-      body: ListView(
+      body: PageList(
+        maxWidth: 600,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          ResponsiveCenter(
-            maxWidth: 600,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          Text(
+            t.allocationIntro,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: ok ? colors.surfaceContainer : colors.tertiaryContainer,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: ok ? colors.outlineVariant : colors.tertiary,
+              ),
+            ),
+            child: Row(
               children: [
-                Text(
-                  t.allocationIntro,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: ok
-                        ? colors.surfaceContainer
-                        : colors.tertiaryContainer,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: ok ? colors.outlineVariant : colors.tertiary,
-                    ),
-                  ),
-                  child: Row(
+                Text(t.total, style: theme.textTheme.titleSmall),
+                const SizedBox(width: 12),
+                // Wrap: chữ to thì phần "còn thiếu" xuống dòng dưới con số.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
                     children: [
-                      Text(t.total, style: theme.textTheme.titleSmall),
-                      const Spacer(),
                       Text(
                         '$sum%',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          color: ok ? colors.onSurface : colors.tertiary,
+                          color: ok
+                              ? colors.onSurface
+                              : colors.onTertiaryContainer,
                         ),
                       ),
-                      if (!ok) ...[
-                        const SizedBox(width: 8),
+                      if (sum < 100)
                         Text(
-                          sum < 100 ? t.percentMissing(100 - sum) : '',
+                          t.percentMissing(100 - sum),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < AssetType.values.length; i++) ...[
-                        if (i > 0) const Divider(indent: 72),
-                        _TargetRow(
-                          type: AssetType.values[i],
-                          percent: _targets[AssetType.values[i]] ?? 0,
-                          canIncrease: sum + _step <= 100,
-                          onMinus: () => _change(AssetType.values[i], -_step),
-                          onPlus: () => _change(AssetType.values[i], _step),
-                        ),
-                      ],
                     ],
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 12),
+          DividedCard(
+            indent: 72,
+            children: [
+              for (final type in AssetType.values)
+                _TargetRow(
+                  type: type,
+                  percent: _targets[type] ?? 0,
+                  canIncrease: sum + _step <= 100,
+                  onMinus: () => _change(type, -_step),
+                  onPlus: () => _change(type, _step),
+                ),
+            ],
           ),
         ],
       ),

@@ -19,4 +19,11 @@ DateTime? readOptionalDate(Object? value) {
 /// Đọc số tiền (đồng). Firestore có thể trả `int` hoặc `double`.
 int readInt(Object? value) => value is num ? value.toInt() : 0;
 
+/// Bỏ phần giờ, chỉ giữ ngày.
+DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
+
+/// Hai thời điểm có cùng tháng của cùng năm không.
+bool isSameMonth(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month;
+
 String readString(Object? value) => value is String ? value : '';

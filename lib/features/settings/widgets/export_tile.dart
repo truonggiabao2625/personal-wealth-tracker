@@ -79,11 +79,7 @@ class _ExportTileState extends State<ExportTile> {
       title: Text(t.exportTitle),
       subtitle: Text(t.exportSubtitle),
       trailing: _busy
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const SmallSpinner()
           : const Icon(Icons.ios_share_rounded),
       onTap: _busy ? null : _export,
     );

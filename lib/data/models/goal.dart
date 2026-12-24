@@ -71,8 +71,7 @@ class Goal {
   bool isOverdue(DateTime now) {
     final end = deadline;
     if (end == null || isDone) return false;
-    return DateTime(end.year, end.month, end.day)
-        .isBefore(DateTime(now.year, now.month, now.day));
+    return dateOnly(end).isBefore(dateOnly(now));
   }
 
   /// Số tháng còn lại tính từ [now] tới hạn chót, làm tròn lên, ít nhất 1.
@@ -94,6 +93,17 @@ class Goal {
   }
 }
 
+/// Số đã tích lũy lấy theo giá trị tài sản liên kết (âm thì coi là 0).
+int savedFromAsset(Asset asset) => asset.value < 0 ? 0 : asset.value;
+
+/// Liên kết cần lưu cho mục tiêu: bỏ [assetId] nếu tài sản đó không còn.
+/// [assets] là null khi chưa tải được danh sách: giữ nguyên liên kết cũ,
+/// vì chưa biết tài sản còn hay không.
+String? goalLinkToSave(String? assetId, List<Asset>? assets) {
+  if (assets == null || assets.any((a) => a.id == assetId)) return assetId;
+  return null;
+}
+
 String? _readAssetId(Object? value) =>
     value is String && value.isNotEmpty ? value : null;
 
@@ -101,11 +111,11 @@ String? _readAssetId(Object? value) =>
 /// hiện tại của tài sản đó (âm thì coi là 0). Tài sản đã bị xóa thì giữ
 /// nguyên số đã lưu.
 List<Goal> linkGoalsToAssets(List<Goal> goals, List<Asset> assets) {
-  final values = {for (final a in assets) a.id: a.value};
+  final values = {for (final a in assets) a.id: savedFromAsset(a)};
   return [
     for (final goal in goals)
       if (values[goal.assetId] case final value?)
-        goal.copyWith(saved: value < 0 ? 0 : value)
+        goal.copyWith(saved: value)
       else
         goal,
   ];

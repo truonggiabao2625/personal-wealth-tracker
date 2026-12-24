@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/asset.dart';
 import '../models/report.dart';
 import 'firestore_helpers.dart';
@@ -8,17 +10,10 @@ import 'firestore_helpers.dart';
 /// tăng trưởng.
 class NetWorthRepository {
   /// Lịch sử tổng tài sản, ngày cũ nhất lên đầu, tự cập nhật khi có thay đổi.
-  Stream<List<NetWorthPoint>> watchHistory() {
-    return currentUserDoc()
-        .collection('netWorth')
-        .orderBy('date')
-        .snapshots()
-        .map(
-          (snap) => [
-            for (final doc in snap.docs) NetWorthPoint.fromMap(doc.data()),
-          ],
-        );
-  }
+  Stream<List<NetWorthPoint>> watchHistory() => watchList(
+    currentUserDoc().collection('netWorth').orderBy('date'),
+    (_, map) => NetWorthPoint.fromMap(map),
+  );
 
   /// Cộng lại toàn bộ tài sản và ghi vào ngày hôm nay.
   Future<void> recordToday() async {
@@ -35,6 +30,15 @@ class NetWorthRepository {
       }),
     );
   }
+}
+
+/// Ghi [batch] lên Firestore rồi ghi lại tổng tài sản của hôm nay.
+/// Dùng cho mọi thao tác làm đổi giá trị tài sản.
+Future<bool> commitAndRecordNetWorth(WriteBatch batch) async {
+  final synced = await runWrite(batch.commit);
+  // Không chờ và bỏ qua lỗi: đây chỉ là số liệu cho biểu đồ, lần sau ghi lại.
+  netWorthRepository.recordToday().ignore();
+  return synced;
 }
 
 /// Tên document cho một ngày: 2026-12-03.

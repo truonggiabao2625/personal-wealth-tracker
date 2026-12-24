@@ -6,6 +6,8 @@ import 'core/l10n/language_controller.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/update/update_service.dart';
+import 'data/models/user_preferences.dart';
 import 'l10n/l10n.dart';
 
 class FinVaultApp extends StatefulWidget {
@@ -34,7 +36,7 @@ class _FinVaultAppState extends State<FinVaultApp> {
   /// mọi widget (kể cả widget `const`). Cách này giữ nguyên màn hình đang
   /// mở, không quay về trang đầu.
   void _onLanguageChanged() {
-    final next = languageController.locale;
+    final next = appLocale;
     if (next == _locale) return;
     setState(() => _locale = next);
     void rebuild(Element element) {
@@ -47,15 +49,20 @@ class _FinVaultAppState extends State<FinVaultApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<ThemeMode>(
+    return ValueListenableBuilder<ThemePreference>(
       valueListenable: themeController,
-      builder: (context, themeMode, _) => MaterialApp.router(
+      builder: (context, theme, _) => MaterialApp.router(
         title: 'FinVault',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
-        themeMode: themeMode,
+        themeMode: switch (theme) {
+          ThemePreference.system => ThemeMode.system,
+          ThemePreference.light => ThemeMode.light,
+          ThemePreference.dark => ThemeMode.dark,
+        },
         routerConfig: appRouter,
+        scaffoldMessengerKey: updateService.messengerKey,
         // Lịch chọn ngày/giờ, menu Sao chép/Dán, chú thích nút... theo ngôn
         // ngữ đang dùng; ngày luôn theo thứ tự ngày/tháng/năm.
         locale: _locale,

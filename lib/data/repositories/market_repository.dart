@@ -54,23 +54,15 @@ class MarketRepository {
           .get(Uri.parse(url))
           .timeout(const Duration(seconds: 12));
       if (res.statusCode != 200) {
-        throw DataFailure(
-          t.errPriceBusy,
-        );
+        throw DataFailure(t.errPriceBusy);
       }
       return res.body;
     } on TimeoutException {
-      throw DataFailure(
-        t.errNoConnection,
-      );
+      throw DataFailure(t.errNoConnection);
     } on SocketException {
-      throw DataFailure(
-        t.errNoConnection,
-      );
+      throw DataFailure(t.errNoConnection);
     } on http.ClientException {
-      throw DataFailure(
-        t.errNoConnection,
-      );
+      throw DataFailure(t.errNoConnection);
     }
   }
 }

@@ -42,9 +42,7 @@ class UserDataRepository {
       }
       await userDoc.delete().timeout(const Duration(seconds: 20));
     } on TimeoutException {
-      throw DataFailure(
-        t.errNoConnection,
-      );
+      throw DataFailure(t.errNoConnection);
     } on FirebaseException catch (e) {
       throw DataFailure(messageForFirestoreError(e.code));
     }

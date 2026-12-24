@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../shared/widgets/form_helpers.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../../l10n/l10n.dart';
 
@@ -57,9 +58,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
         password: _hasPassword ? password : null,
       );
       if (deleted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(t.accountDeleted)),
-        );
+        messenger.showSnackBar(SnackBar(content: Text(t.accountDeleted)));
       }
       if (!mounted) return;
       if (deleted) {
@@ -97,14 +96,10 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                t.deleteAccountWarning,
-              ),
+              Text(t.deleteAccountWarning),
               const SizedBox(height: 16),
               if (!_hasPassword) ...[
-                Text(
-                  t.deleteAccountGoogleHint,
-                ),
+                Text(t.deleteAccountGoogleHint),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -153,14 +148,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
             ),
             onPressed: _loading ? null : _delete,
             child: _loading
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: colors.onError,
-                    ),
-                  )
+                ? SmallSpinner(color: colors.onError)
                 : Text(t.deleteForever),
           ),
         ],
