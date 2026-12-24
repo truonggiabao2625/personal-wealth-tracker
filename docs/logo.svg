@@ -1,0 +1,12 @@
+<!-- Logo FinVault, vẽ giống icon app: tọa độ lấy từ ic_launcher_foreground.xml.
+     Đổi icon app thì sửa cả ở đây. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="72" height="72">
+  <clipPath id="cam"><path d="M0 0V108H108Z"/></clipPath>
+  <clipPath id="trang"><path d="M0 0H108V108Z"/></clipPath>
+  <path fill="#fff" d="M0 0H108V108H0Z"/>
+  <path fill="#ff5a1f" d="M0 0V108H108Z"/>
+  <g fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path clip-path="url(#cam)" stroke="#fff" d="M31 68L45 53L55 61L74 38M63 37H74V48"/>
+    <path clip-path="url(#trang)" stroke="#ff5a1f" d="M31 68L45 53L55 61L74 38M63 37H74V48"/>
+  </g>
+</svg>
