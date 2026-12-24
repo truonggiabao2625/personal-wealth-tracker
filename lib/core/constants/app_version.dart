@@ -1,6 +1,6 @@
 /// Phiên bản app, phải giống dòng `version:` trong `pubspec.yaml`.
 /// Tăng phiên bản thì sửa cả hai nơi; quên thì `flutter test` sẽ báo lỗi.
-const appVersion = '1.0.2+3';
+const appVersion = '1.0.4+5';
 
 /// Phiên bản để hiển thị, vd. "1.0.2 (3)".
 String get appVersionLabel {
