@@ -10,16 +10,17 @@
 <main>
   <header class="brand"><div class="logo">F</div><span>FinVault</span></header>
   <h1>Chính sách quyền riêng tư</h1>
-  <p class="muted">Có hiệu lực từ ngày 09/12/2026</p>
+  <p class="muted">Có hiệu lực từ ngày 24/12/2026</p>
 
   <p>Chính sách này giải thích ứng dụng <strong>FinVault</strong> (mã ứng dụng <code>io.github.truonggiabao2625.finvault</code>, sau đây gọi là “ứng dụng”) thu thập những dữ liệu nào, dùng vào việc gì, lưu ở đâu và bạn có những quyền gì với dữ liệu của mình. FinVault do nhóm sinh viên phát triển trong khuôn khổ đồ án môn Lập trình di động.</p>
 
   <div class="card">
     <strong>Tóm tắt</strong>
     <ul>
-      <li>Ứng dụng chỉ lưu những gì bạn tự nhập: tài khoản đăng nhập và số liệu tài sản của bạn.</li>
+      <li>Ứng dụng chỉ lưu những gì bạn tự nhập hoặc tự chọn: tài khoản đăng nhập, số liệu tài sản và cài đặt của bạn.</li>
       <li>Không có quảng cáo, không bán hay chia sẻ dữ liệu cho bên thứ ba để quảng cáo hoặc tiếp thị.</li>
-      <li>Ứng dụng không kết nối với ngân hàng, ví hay sàn giao dịch nào và không chuyển tiền.</li>
+      <li>Ứng dụng không kết nối với tài khoản ngân hàng, ví hay tài khoản chứng khoán của bạn và không chuyển tiền.</li>
+      <li>Giá vàng và tỷ giá là số liệu công khai lấy từ trang khác; ứng dụng không gửi số liệu tài sản của bạn tới các trang đó.</li>
       <li>Bạn có thể xóa tài khoản và toàn bộ dữ liệu ngay trong ứng dụng.</li>
     </ul>
   </div>
@@ -28,7 +29,9 @@
   <table>
     <tr><th>Loại dữ liệu</th><th>Cụ thể</th><th>Mục đích</th></tr>
     <tr><td>Thông tin tài khoản</td><td>Họ tên, địa chỉ email, mật khẩu. Nếu bạn chọn đăng nhập bằng Google: họ tên và địa chỉ email của tài khoản Google (ứng dụng không nhận mật khẩu Google của bạn).</td><td>Tạo tài khoản, đăng nhập, khôi phục mật khẩu. Mật khẩu do Firebase Authentication mã hóa; nhóm phát triển không xem được mật khẩu của bạn.</td></tr>
-    <tr><td>Dữ liệu tài chính do bạn tự nhập</td><td>Tên, loại, giá trị và ghi chú của tài sản; giao dịch nạp/rút/điều chỉnh giá; mục tiêu tích lũy; lịch sử tổng giá trị tài sản theo ngày</td><td>Hiển thị danh sách, báo cáo, biểu đồ và gợi ý số tiền cần để dành. Đây là số liệu bạn tự khai báo, không phải thông tin tài khoản ngân hàng.</td></tr>
+    <tr><td>Dữ liệu tài chính do bạn tự nhập</td><td>Tên, loại, giá trị và ghi chú của tài sản; loại và số lượng vàng; giao dịch nạp/rút/điều chỉnh giá; mục tiêu tích lũy; tỷ trọng tài sản bạn muốn giữ; lịch sử tổng giá trị tài sản theo ngày</td><td>Hiển thị danh sách, báo cáo, biểu đồ, tính giá trị vàng theo giá hôm nay và gợi ý số tiền cần để dành. Đây là số liệu bạn tự khai báo, không phải thông tin tài khoản ngân hàng.</td></tr>
+    <tr><td>Cài đặt của bạn</td><td>Giao diện sáng/tối, ngôn ngữ, ngày giờ nhắc tích lũy hằng tháng</td><td>Giữ nguyên cài đặt khi bạn đăng nhập lại. Thông báo nhắc được hẹn ngay trên điện thoại, không gửi từ máy chủ.</td></tr>
+    <tr><td>Góp ý bạn gửi</td><td>Khi bạn chọn “Gửi góp ý”: địa chỉ email của bạn, nội dung thư, phiên bản ứng dụng và phiên bản hệ điều hành</td><td>Trả lời bạn và tìm lỗi. Ứng dụng chỉ soạn sẵn thư; bạn xem, sửa rồi tự bấm gửi.</td></tr>
     <tr><td>Dữ liệu kỹ thuật</td><td>Mã định danh người dùng do Firebase tạo, thời điểm tạo tài khoản, thời điểm cập nhật dữ liệu</td><td>Gắn dữ liệu với đúng tài khoản và đồng bộ giữa các lần đăng nhập.</td></tr>
   </table>
   <p>Ứng dụng <strong>không</strong> thu thập vị trí, danh bạ, ảnh, số điện thoại, số tài khoản ngân hàng, số thẻ hay giấy tờ tùy thân, và không dùng công cụ quảng cáo.</p>
@@ -36,25 +39,36 @@
   <h2>2. Dữ liệu được lưu ở đâu</h2>
   <p>Dữ liệu được lưu trên dịch vụ <strong>Google Firebase</strong> (Firebase Authentication và Cloud Firestore) của Google LLC. Máy chủ có thể đặt ở ngoài Việt Nam. Dữ liệu được truyền qua kết nối mã hóa (HTTPS/TLS). Luật bảo mật của cơ sở dữ liệu chỉ cho phép chính chủ tài khoản đã đăng nhập đọc và ghi dữ liệu của mình.</p>
   <p>Ứng dụng có lưu tạm một bản sao dữ liệu trên điện thoại để dùng được khi mất mạng; bản sao này nằm trong vùng riêng của ứng dụng và bị xóa khi bạn gỡ ứng dụng.</p>
+  <p>Khi bạn xuất dữ liệu ra CSV, tệp được tạo trên điện thoại và chỉ gửi tới nơi bạn chọn.</p>
 
   <h2>3. Bên thứ ba</h2>
   <p>Ứng dụng dùng các dịch vụ sau của Google để hoạt động. Các dịch vụ này xử lý dữ liệu theo chính sách riêng của Google:</p>
   <ul>
     <li><strong>Firebase Authentication</strong> – đăng nhập, quản lý tài khoản.</li>
     <li><strong>Đăng nhập bằng Google (Google Sign-In)</strong> – chỉ dùng khi bạn chọn "Tiếp tục với Google"; ứng dụng chỉ nhận họ tên, email và mã xác thực đăng nhập, không truy cập Gmail, Drive hay dữ liệu khác của tài khoản Google.</li>
-    <li><strong>Cloud Firestore</strong> – lưu dữ liệu tài sản, giao dịch, mục tiêu.</li>
+    <li><strong>Cloud Firestore</strong> – lưu dữ liệu tài sản, giao dịch, mục tiêu và cài đặt.</li>
     <li><strong>Google Fonts</strong> – tải phông chữ hiển thị; khi tải, Google nhận được địa chỉ IP của thiết bị như mọi yêu cầu Internet thông thường.</li>
+    <li><strong>Google Play</strong> – kiểm tra có bản cập nhật mới của ứng dụng hay không.</li>
   </ul>
   <p>Xem thêm: <a href="https://policies.google.com/privacy?hl=vi">Chính sách quyền riêng tư của Google</a> và <a href="https://firebase.google.com/support/privacy">Quyền riêng tư và bảo mật trong Firebase</a>.</p>
+  <p>Khi bạn mở màn hình giá vàng, tỷ giá hoặc một tài sản vàng, ứng dụng lấy số liệu công khai từ hai nguồn ngoài Google:</p>
+  <ul>
+    <li><strong>vang.today</strong> – giá vàng.</li>
+    <li><strong>Vietcombank</strong> (portal.vietcombank.com.vn) – tỷ giá ngoại tệ.</li>
+  </ul>
+  <p>Ứng dụng không gửi tài khoản hay số liệu tài sản của bạn tới hai nguồn này. Như mọi yêu cầu Internet thông thường, máy chủ của họ nhận được địa chỉ IP của thiết bị.</p>
   <p>Chúng tôi không bán, cho thuê hay chia sẻ dữ liệu của bạn với bên nào khác, trừ khi pháp luật yêu cầu.</p>
 
   <h2>4. Thời gian lưu trữ</h2>
-  <p>Dữ liệu được giữ cho tới khi bạn xóa từng mục trong ứng dụng hoặc xóa tài khoản. Khi xóa tài khoản, toàn bộ tài sản, giao dịch, mục tiêu, lịch sử tài sản, hồ sơ và tài khoản đăng nhập bị xóa vĩnh viễn ngay lập tức và không thể khôi phục.</p>
+  <p>Dữ liệu được giữ cho tới khi bạn xóa từng mục trong ứng dụng hoặc xóa tài khoản. Khi xóa tài khoản, toàn bộ tài sản, giao dịch, mục tiêu, lịch sử tài sản, cài đặt, hồ sơ và tài khoản đăng nhập bị xóa vĩnh viễn ngay lập tức và không thể khôi phục.</p>
+  <p>Thư góp ý bạn đã gửi nằm trong hộp thư của nhóm nên không bị xóa theo tài khoản. Muốn xóa thư, hãy gửi yêu cầu tới email ở mục 8.</p>
 
   <h2>5. Quyền của bạn</h2>
   <ul>
     <li><strong>Xem và sửa:</strong> mọi dữ liệu bạn nhập đều xem và sửa được trực tiếp trong ứng dụng.</li>
-    <li><strong>Xóa từng mục:</strong> xóa tài sản, mục tiêu ngay trong ứng dụng.</li>
+    <li><strong>Xóa từng mục:</strong> xóa tài sản, giao dịch, mục tiêu ngay trong ứng dụng.</li>
+    <li><strong>Lấy dữ liệu ra:</strong> vào <em>Cài đặt → Xuất dữ liệu ra CSV</em> để có tệp tài sản, giao dịch và mục tiêu của bạn.</li>
+    <li><strong>Tắt thông báo nhắc:</strong> tắt <em>Nhắc tích lũy hằng tháng</em> trong Cài đặt, hoặc tắt thông báo của ứng dụng trong cài đặt điện thoại.</li>
     <li><strong>Xóa tài khoản và toàn bộ dữ liệu:</strong> vào <em>Cài đặt → Xóa tài khoản</em>, hoặc làm theo <a href="xoa-tai-khoan.html">hướng dẫn xóa tài khoản</a> nếu bạn không còn cài ứng dụng.</li>
   </ul>
 
